@@ -6,7 +6,7 @@ category: 学习笔记
 tags:
   - vps
   - 自建节点
-draft: false
+draft: true
 password: linuxdo
 passwordHint: 一个知名AI技术网站，小写不含空格
 ---
