@@ -1,19 +1,41 @@
+---
+import siteAppearance from "@/data/site-appearance.json";
+
+const effects = siteAppearance.effects;
+const enabled = effects.welcomeToastEnable !== false;
+const kicker = effects.welcomeKicker?.trim() || "WELCOME";
+const titleSuffix =
+	effects.welcomeTitleSuffix?.trim() ||
+	`欢迎来到${siteAppearance.site.title || "苍蓝回廊"}`;
+const defaultMessage =
+	effects.welcomeDefaultMessage?.trim() || "很高兴在这里遇见你。";
+const showLocation = effects.welcomeShowLocation !== false;
+const locationTemplate =
+	effects.welcomeLocationTemplate?.trim() || "来自 {location}，很高兴遇见你。";
+---
+
+{enabled && (
 <welcome-toast
 	class="welcome-toast"
 	aria-live="polite"
 	aria-atomic="true"
 	data-state="idle"
+	data-title-suffix={titleSuffix}
+	data-default-message={defaultMessage}
+	data-show-location={String(showLocation)}
+	data-location-template={locationTemplate}
 >
 	<div class="welcome-toast-icon" aria-hidden="true">✦</div>
 	<div class="welcome-toast-copy">
-		<span class="welcome-toast-kicker">WELCOME</span>
-		<strong class="welcome-toast-title">欢迎来到苍蓝回廊</strong>
-		<p class="welcome-toast-message">很高兴在这里遇见你。</p>
+		<span class="welcome-toast-kicker">{kicker}</span>
+		<strong class="welcome-toast-title">{titleSuffix}</strong>
+		<p class="welcome-toast-message">{defaultMessage}</p>
 	</div>
 	<button class="welcome-toast-close" type="button" aria-label="关闭欢迎提示">
 		×
 	</button>
 </welcome-toast>
+)}
 
 <style>
 	.welcome-toast {
@@ -215,30 +237,40 @@
 			);
 			const greeting = getTimeGreeting(new Date().getHours());
 
-			if (title) title.textContent = `${greeting}，欢迎来到苍蓝回廊`;
+			const titleSuffix = this.dataset.titleSuffix || "欢迎来到苍蓝回廊";
+			const defaultMessage = this.dataset.defaultMessage || "很高兴在这里遇见你。";
+			const showLocation = this.dataset.showLocation !== "false";
+			const locationTemplate =
+				this.dataset.locationTemplate || "来自 {location}，很高兴遇见你。";
+
+			if (title) title.textContent = `${greeting}，${titleSuffix}`;
 			this.dataset.state = "visible";
 
-			this.abortController = new AbortController();
-			const timeout = window.setTimeout(
-				() => this.abortController?.abort(),
-				3500,
-			);
+			if (showLocation) {
+				this.abortController = new AbortController();
+				const timeout = window.setTimeout(
+					() => this.abortController?.abort(),
+					3500,
+				);
 
-			try {
-				const response = await fetch("https://v2.xxapi.cn/api/ip", {
-					signal: this.abortController.signal,
-				});
-				if (!response.ok) throw new Error("location unavailable");
-				const location = readLocation(await response.json());
-				if (message) {
-					message.textContent = location
-						? `来自 ${location}，很高兴遇见你。`
-						: "很高兴在这里遇见你。";
+				try {
+					const response = await fetch("https://v2.xxapi.cn/api/ip", {
+						signal: this.abortController.signal,
+					});
+					if (!response.ok) throw new Error("location unavailable");
+					const location = readLocation(await response.json());
+					if (message) {
+						message.textContent = location
+							? locationTemplate.replaceAll("{location}", location)
+							: defaultMessage;
+					}
+				} catch {
+					if (message) message.textContent = defaultMessage;
+				} finally {
+					window.clearTimeout(timeout);
 				}
-			} catch {
-				if (message) message.textContent = "很高兴在这里遇见你。";
-			} finally {
-				window.clearTimeout(timeout);
+			} else if (message) {
+				message.textContent = defaultMessage;
 			}
 
 			this.closeTimer = window.setTimeout(() => this.close(), 6500);

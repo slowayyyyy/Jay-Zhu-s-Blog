@@ -6,9 +6,9 @@ import vm from 'node:vm';
 import { musicLibrary, selectTracks, cropStyle, listeningNotes } from '../../src/lib/music-library.mjs';
 const root = new URL('../../',import.meta.url);
 const read = path=>readFileSync(new URL(path,root),'utf8');
-const azure=JSON.parse(read('src/data/azure-content.json'));
+const playlistData=JSON.parse(read('src/data/music-playlist.json'));
 const room=JSON.parse(read('src/data/music-room.json'));
-const library=musicLibrary(azure.playlist);
+const library=musicLibrary(playlistData.playlist);
 
 test('room navigation uses its own width budget and collapses by shell width, not the reading column',()=>{
  const css=read('src/styles/music-room.css');
@@ -28,7 +28,7 @@ test('song notes are maintained beside the song; archived data does not become l
  assert.deepEqual(listeningNotes(musicLibrary([songs[1],songs[0]])).map(n=>[n.id,n.index]),[['b',0],['a',1]]);
  assert.deepEqual(listeningNotes(musicLibrary([{...songs[0],note:{text:''}}])),[]);
  for(const old of room.notes){
-  const track=azure.playlist.find(t=>t.id===old.track);
+  const track=playlistData.playlist.find(t=>t.id===old.track);
   assert.deepEqual(track.note,{title:old.title,text:old.text,example:old.example});
  }
  const template=read('src/pages/music/room/index.astro');
@@ -88,7 +88,7 @@ test('all configured selections and production images resolve; no authored media
  assert.equal(ids.length,new Set(ids).size);
  const selected=[...room.foyer.tracks,...room.collections.flatMap(c=>c.tracks),...room.notes.map(n=>n.track)];
  // Hidden songs may keep their selection references so showing them restores membership.
- const storedIds=azure.playlist.map(track=>track.id);
+ const storedIds=playlistData.playlist.map(track=>track.id);
  for(const id of selected)assert.ok(storedIds.includes(id),id);
  for(const crop of [room.headerImage,room.player.recordImage,room.player.tonearmImage,...room.collections.map(c=>c.cover)])
   assert.ok(existsSync(new URL('public'+crop.src,root)),crop.src);
@@ -100,8 +100,8 @@ test('all configured selections and production images resolve; no authored media
 test('CMS exposes every room setting and retains the incumbent audio widget',()=>{
  const yaml=createRequire(import.meta.resolve('astro/package.json'))('yaml');
  const config=yaml.parse(read('public/admin/config.yml'));
- const settings=config.collections.find(c=>c.name==='site_settings').files;
- const fields=settings.find(f=>f.name==='music_room').fields;
+ const musicFiles=config.collections.find(c=>c.name==='music_studio').files;
+ const fields=musicFiles.find(f=>f.name==='music_room').fields;
  const verify=(data,fields)=>{
   for(const [key,value] of Object.entries(data)){
    const field=fields.find(f=>f.name===key);
@@ -116,8 +116,8 @@ test('CMS exposes every room setting and retains the incumbent audio widget',()=
  for(const field of ['headerImage'])delete data[field];
  data.collections=data.collections.map(({cover,...collection})=>collection);
  verify(data,fields);
- const azureFields=settings.find(f=>f.name==='azure').fields;
- const playlist=azureFields.find(f=>f.name==='playlist');
+ const playlistFields=musicFiles.find(f=>f.name==='music_playlist').fields;
+ const playlist=playlistFields.find(f=>f.name==='playlist');
  assert.equal(playlist.fields.find(f=>f.name==='src').widget,'r2-audio');
  assert.equal(playlist.fields.find(f=>f.name==='id').widget,'hidden');
  assert.equal(playlist.fields.find(f=>f.name==='note').widget,'object');
@@ -133,7 +133,7 @@ test('CMS exposes every room setting and retains the incumbent audio widget',()=
 test('song picker preserves unresolved ids until explicit removal, filters names, and supports single selection',()=>{
  let source=read('src/scripts/admin-music-picker.js').replace(/^import .*;\n/gm,'').replace('export function','function');
  let control;
- const context={window:{CMS:{registerWidget:(name,c)=>{assert.equal(name,'music-track-picker');control=c;}},createClass:value=>value,h:(tag,props,...children)=>({tag,props,children})},musicLibrary:()=>library,azureContent:azure};
+ const context={window:{CMS:{registerWidget:(name,c)=>{assert.equal(name,'music-track-picker');control=c;}},createClass:value=>value,h:(tag,props,...children)=>({tag,props,children})},musicLibrary:()=>library,musicPlaylist:playlistData};
  vm.runInNewContext(source+';setupMusicPicker()',context);
  const changes=[];
  const instance={props:{value:['gone',library[0].id],field:{get:()=>true},onChange:value=>changes.push(value)},state:{query:'',tracks:library,error:''}};

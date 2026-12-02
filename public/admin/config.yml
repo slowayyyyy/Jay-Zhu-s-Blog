@@ -23,10 +23,13 @@ slug:
   sanitize_replacement: "-"
 
 collections:
+  # ───────────────────────────────────────────────────────────────────────────
+  # 一、日常创作（文章 / 说说 / 分区 / 标签）
+  # ───────────────────────────────────────────────────────────────────────────
   - name: posts
     label: 归档文章
     label_singular: 文章
-    description: 发布论文阅读、学习笔记与生活记录；保存后由 Cloudflare 自动构建。
+    description: 发布论文阅读、学习笔记与生活记录；保存后由 Cloudflare Pages 自动构建上线。
     folder: src/content/posts
     create: true
     delete: true
@@ -48,13 +51,13 @@ collections:
           label: 页面描述,
           name: description,
           widget: text,
-          hint: 用于首页摘要、搜索结果和分享预览，建议 30 至 100 字。,
+          hint: 用于首页卡片摘要、站内搜索和分享预览，建议 30 至 100 字。,
         }
       - label: 文章页摘要
         name: aiSummary
         widget: text
         required: false
-        hint: 文章头部展示的摘要；留空时使用“页面描述”。当前由作者维护，接入 AI 后可在后台生成并确认后保存。
+        hint: 显示在文章头部横幅下方；留空时自动使用“页面描述”。
       - label: 发布时间
         name: published
         widget: datetime
@@ -76,12 +79,12 @@ collections:
         display_fields: [name]
         value_field: name
         options_length: 100
-        hint: 在“分区管理”中新建并发布分区后，即可在这里搜索选择。
+        hint: 在“文章分区”新建并发布后，即可在这里选择。
       - label: 标签
         name: tags
         widget: creatable-tags
         required: false
-        hint: 可直接添加新标签，保存文章时自动同步到标签管理；移除文章标签不会删除标签记录。
+        hint: 可直接输入新标签，保存文章时自动同步到“文章标签”；移除标签不会删除标签记录。
       - {
           label: 文章头图,
           name: image,
@@ -102,25 +105,25 @@ collections:
           widget: boolean,
           default: false,
           required: false,
-          hint: 开启后文章仍可在后台编辑，但不会构建到前台。,
+          hint: 开启后文章仅保存在后台，不会构建到前台。,
         }
       - label: 系列文章
         name: series
         widget: string
         required: false
-        hint: 同一系列填写完全相同的名称，文章页会自动显示系列导航。
+        hint: 同一系列填写完全相同的名称，文章页会自动生成系列导航。
       - label: 系列顺序
         name: seriesOrder
         widget: number
         value_type: int
         min: 1
         required: false
-        hint: 仅在填写“系列文章”时使用，数字越小越靠前。
+        hint: 仅在填写“系列文章”时生效，数字越小越靠前。
       - label: 作者署名
         name: author
         widget: string
         required: false
-        hint: 留空时使用网站默认作者。
+        hint: 留空时自动使用“个人资料”中的显示名称。
       - label: 原文或资料来源
         name: sourceLink
         widget: string
@@ -130,7 +133,7 @@ collections:
         name: licenseName
         widget: string
         required: false
-        hint: 例如 CC BY-NC-SA 4.0；留空时使用网站默认设置。
+        hint: 例如 CC BY-NC-SA 4.0；留空时沿用全站默认许可协议。
       - label: 版权协议地址
         name: licenseUrl
         widget: string
@@ -139,7 +142,7 @@ collections:
         name: password
         widget: string
         required: false
-        hint: 留空表示公开阅读；设置后文章正文需要输入密码。
+        hint: 留空表示公开阅读；填写后访客需输入密码才能查看正文。
       - label: 密码提示
         name: passwordHint
         widget: string
@@ -158,12 +161,12 @@ collections:
         name: body
         widget: richtext
         editor_components: [image, enhanced-code-block, latex-block, mermaid-diagram]
-        hint: 直接在正文中选中文字或数字，点击页面底部“上标 x²”“下标 x₂”，或按 ⌘/Ctrl+Shift+. 与 ⌘/Ctrl+Shift+,；无需另起一行。右侧预览显示最终效果；编辑区出现 <sup>、<sub> 标签属于正常现象，保存后会正确排版。Markdown 模式也能使用；公式块请只写一层 $$ 边界。
+        hint: 直接在正文中选中文字，点击页面底部工具栏“上标 x²”“下标 x₂”，或按 ⌘/Ctrl+Shift+. 与 ⌘/Ctrl+Shift+,；支持 Markdown 源码模式与 Typora 快捷键。公式块请只写一层 $$ 边界。
 
   - name: dynamic
-    label: 说说
+    label: 说说动态
     label_singular: 一条说说
-    description: 记录比文章更短的念头和生活片段。
+    description: 记录比文章更短的念头、随拍和生活片段；页面标题和展示样式在“个人与独立页面 → 其他页面文案”调整。
     folder: src/content/dynamic
     create: true
     delete: true
@@ -190,28 +193,14 @@ collections:
       - label: 内容
         name: body
         widget: moment-markdown
-        hint: 可连续粘贴或插入多张图片，选填每张图片的说明。右侧预览与前台共用多图网格：单图保留比例，2 张并排，4 张两行，其余多图按三列排列；前台点击查看完整原图并切换。HEIC/HEIF 粘贴时自动转为 JPEG。图片之间插入文字可分成不同图片组。
-
-  - name: tag_settings
-    label: 标签管理
-    label_singular: 标签
-    description: 文章编辑器中添加的新标签会自动出现在这里；可补充说明或维护已有标签。
-    folder: src/content/tags
-    create: true
-    delete: true
-    extension: json
-    format: json
-    identifier_field: name
-    summary: "{{name}}"
-    slug: "{{slug}}"
-    fields:
-      - { label: 标签名称, name: name, widget: string }
-      - { label: 标签说明, name: description, widget: text, required: false }
+        hint: 可连续粘贴或插入多张图片，选填图片说明。右侧预览与前台共用多图网格：单图保留比例，2 张并排，4 张两行，其余三列。HEIC/HEIF 自动转 JPEG。图片间插入文字即可分组。
 
   - name: category_settings
-    label: 分区管理
+    label: 文章分区
     label_singular: 分区
-    description: 管理文章所属分区。已有文章正在使用的分区不要直接删除，应先修改对应文章。
+    description: 管理文章所属分区。已有文章正在使用的分区请先修改对应文章再删除。
+    editor:
+      preview: false
     folder: src/content/categories
     create: true
     delete: true
@@ -224,220 +213,46 @@ collections:
       - { label: 分区名称, name: name, widget: string }
       - { label: 分区说明, name: description, widget: text, required: false }
 
-  - name: about_settings
-    label: 独立页面正文
-    description: 关于页文案与友链补充正文；姓名、签名、头像和联系方式在“苍蓝回廊设置 → 个人资料与联系入口”维护。
-    files:
-      - label: 关于我
-        name: about
-        file: src/content/spec/about.md
-        format: frontmatter
-        fields:
-          - { label: 页面名称与顶部眉题, name: heroTitle, widget: string }
-          - { label: 关于页身份标签, name: roleLabel, widget: string, required: false }
-          - { label: 关于页详细介绍, name: heroSubtitle, widget: text }
-          - { label: README 上方引言, name: quote, widget: text, required: false }
-          - { label: 兴趣方向介绍, name: interestsIntro, widget: text, required: false }
-          - { label: 技术轨迹说明, name: stackNote, widget: text, required: false }
-          - { label: 结尾标题, name: closingTitle, widget: string }
-          - { label: 结尾说明, name: closingText, widget: text, required: false }
-          - { label: README 正文, name: body, widget: richtext }
-      - label: 友链补充正文
-        name: friends_body
-        file: src/content/spec/friends.mdx
-        format: frontmatter
-        fields:
-          - { label: 旧标题, name: title, widget: hidden, required: false }
-          - { label: 旧介绍, name: description, widget: hidden, required: false }
-          - { label: 补充正文（高级 MDX 编辑）, name: body, widget: markdown, modes: [raw], hint: 开启“友链页面 → 显示补充正文”后展示。此处含布局代码，只修改文字并保留语法；常规友链卡片请在“友链页面”管理。 }
+  - name: tag_settings
+    label: 文章标签
+    label_singular: 标签
+    description: 在文章里新建的标签会自动同步到这里，可补充说明或维护已有标签。
+    editor:
+      preview: false
+    folder: src/content/tags
+    create: true
+    delete: true
+    extension: json
+    format: json
+    identifier_field: name
+    summary: "{{name}}"
+    slug: "{{slug}}"
+    fields:
+      - { label: 标签名称, name: name, widget: string }
+      - { label: 标签说明, name: description, widget: text, required: false }
 
-  - name: site_settings
-    label: 苍蓝回廊设置
-    description: 每个字段注明前台位置。保存会提交 main；等待 Cloudflare 构建成功后刷新前台才生效，无需清理音乐缓存。开场动画保持停用。
+  # ───────────────────────────────────────────────────────────────────────────
+  # 二、站点与视觉（首页与全局外观 / 音乐与聆听室）
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: site_appearance
+    label: 首页与全局外观
+    description: 按前台位置拆分为 4 个独立配置：全站基础与主题、首页横幅与壁纸、侧栏与公告组件、页面开关与导航排版。每项修改均直接同步前台。
+    editor:
+      preview: false
     files:
-      - label: 乐境门厅与聆听室
-        name: music_room
-        file: src/data/music-room.json
+      - label: 站点信息、主题与页脚
+        name: site_core
+        file: src/data/site-appearance.json
         format: json
-        description: 全屏聆听室：夜海背景、桌面与手机取景、动态微光、歌词字号和曲库抽屉均在这里配置。歌曲、真实封面、KRC 和每首手记仍在“全部前台文案与歌单 → 音乐歌单”管理。保存后等待部署更新，不清理音乐缓存。
+        description: 控制站点名称、SEO、主题配色、导航栏样式、樱花特效、访客欢迎弹窗、文章默认许可协议和底部页脚。
         fields:
-          - { label: 开放聆听室入口, name: enabled, widget: boolean, default: true }
-          - { label: 聆听室标题, name: title, widget: string }
-          - { label: 聆听室页面描述, name: intro, widget: text }
-          - { label: 门厅入口按钮文字, name: entryLabel, widget: string }
-          - { label: 门厅入口说明, name: entryDescription, widget: text }
-          - { label: 返回门厅按钮文字, name: backLabel, widget: string }
-          - { label: 旧顶部照片（保留，不参与新版展示）, name: headerImage, widget: hidden, required: false }
-          - { label: 旧顶部照片说明（保留）, name: headerImageAlt, widget: hidden, required: false }
-          - { label: 聆听室强调色, name: accent, widget: color-palette, night_palette: true, hint: "夜海概念图推荐淡紫 #e9bff1。同步作用于进度、歌词高亮和曲库状态；建议选择与深色背景对比清晰的浅色。" }
-          - label: 沉浸背景与展示设置
-            name: appearance
-            widget: object
-            hint: 图片、取景与数据直接对应前台；选用已有素材不会重复上传。曲目封面不在这里更换。
-            fields:
-              - { label: 显示全屏背景, name: showBackground, widget: boolean, default: true }
-              - { label: 桌面背景与取景, name: backgroundImage, widget: image-crop, preview_aspect: "16 / 9", required: false, crop_hint: 概念图使用“聆听室 · 夜海水母”。可直接从素材库选择或上传图片、GIF；桌面全屏铺满，建议 1920×1080 或更大。避开过亮文字区域，原图保留。 }
-              - { label: 手机主画面与取景, name: mobileBackgroundImage, widget: image-crop, preview_aspect: "9 / 16", required: false, crop_hint: 手机独立取景。留空使用桌面背景；可选择同一素材并拖动焦点，无需重复上传。 }
-              - { label: 暗色专用主画面与取景（可留空）, name: darkBackgroundImage, widget: image-crop, preview_aspect: "16 / 9", required: false, crop_hint: 跟随全站暗色偏好时可切换此图。留空使用桌面背景；房间始终保留深色阅读界面。 }
-              - label: 默认背景浓度
-                name: backgroundOpacity
-                widget: number
-                value_type: int
-                min: 0
-                max: 100
-                default: 100
-                hint: 100 保留原图颜色；降低后融入夜色底。阅读对比可通过下方背景压暗调整。
-              - { label: 暗色背景浓度, name: darkBackgroundOpacity, widget: number, value_type: int, min: 0, max: 100, default: 100, hint: 跟随全站暗色偏好时的图片浓度；房间文字保持浅色。 }
-              - { label: 背景压暗程度, name: backgroundDim, widget: number, value_type: int, min: 0, max: 85, default: 32, hint: 数字越大越暗。夜海背景推荐 32；明亮照片可设 45–65，保证歌词清晰。 }
-              - { label: 背景缓慢漂移动效, name: backgroundMotion, widget: boolean, default: true, hint: 让背景轻轻漂移。前台可临时暂停；系统减少动态、节省流量及切到后台时自动暂停。 }
-              - { label: 显示漂浮微光, name: showParticles, widget: boolean, default: true, hint: 少量动态光点，随背景动态开关一起暂停；手机自动减少数量。 }
-              - { label: 正文与当前翻译颜色, name: textColor, widget: color-palette, night_palette: true, default: '#f4edf8', hint: "推荐浅白 #f4edf8，避免在夜色背景使用深色字。" }
-              - { label: 歌手与未唱歌词颜色, name: mutedColor, widget: color-palette, night_palette: true, default: '#c9bdd3', hint: "推荐浅灰紫 #c9bdd3；请保持歌词能看清。" }
-              - { label: 桌面进入时默认展开曲库, name: drawerOpen, widget: boolean, default: true, hint: 首次进入生效。访客手动收起或展开后本机记住；手机始终先收起。 }
-              - label: 桌面曲库宽度
-                name: drawerWidth
-                widget: select
-                default: 380
-                options:
-                  - { label: 紧凑（320 像素）, value: 320 }
-                  - { label: 适中（360 像素）, value: 360 }
-                  - { label: 概念图（380 像素，推荐）, value: 380 }
-                  - { label: 宽松（420 像素）, value: 420 }
-                  - { label: 更宽（460 像素）, value: 460 }
-                hint: 小屏自动缩窄或切换覆盖抽屉，曲库独立滚动，不增加页面长度。
-              - { label: 曲库显示最近播放, name: showRecent, widget: boolean, default: true, hint: 只在访客自己的浏览器保存最近 50 首，不上传账号数据；已隐藏歌曲自动排除。 }
-              - label: 桌面黑胶大小
-                name: recordSize
-                widget: select
-                default: 440
-                options:
-                  - { label: 精巧（360 像素）, value: 360 }
-                  - { label: 适中（400 像素）, value: 400 }
-                  - { label: 概念图比例（440 像素，推荐）, value: 440 }
-                  - { label: 更醒目（480 像素）, value: 480 }
-                  - { label: 最大（520 像素）, value: 520 }
-                hint: 屏幕较小时自动缩小，不会溢出。手机使用单独的自适应比例。
-              - { label: 黑胶后显示当前歌曲封套, name: showSleeve, widget: boolean, default: false, hint: 自动跟随当前歌曲真实封面，不需要重复配置。手机自动收起封套。 }
-              - label: 歌词原文字号
-                name: lyricFontSize
-                widget: select
-                default: 24
-                options:
-                  - { label: 紧凑（18 像素）, value: 18 }
-                  - { label: 适中（20 像素）, value: 20 }
-                  - { label: 舒适（24 像素，推荐）, value: 24 }
-                  - { label: 大字（28 像素）, value: 28 }
-                  - { label: 特大（32 像素）, value: 32 }
-              - label: 翻译字号
-                name: translationFontSize
-                widget: select
-                default: 16
-                options:
-                  - { label: 较小（14 像素）, value: 14 }
-                  - { label: 舒适（16 像素，推荐）, value: 16 }
-                  - { label: 较大（18 像素）, value: 18 }
-                  - { label: 大字（20 像素）, value: 20 }
-              - label: 桌面歌词区域最大高度
-                name: lyricHeight
-                widget: select
-                default: 520
-                options:
-                  - { label: 少量歌词（280 像素）, value: 280 }
-                  - { label: 适中（320 像素）, value: 320 }
-                  - { label: 适中（380 像素）, value: 380 }
-                  - { label: 更多歌词（440 像素）, value: 440 }
-                  - { label: 概念图（520 像素，推荐）, value: 520 }
-              - { label: 旧专注入口（新版默认全屏沉浸）, name: showFocus, widget: hidden, required: false }
-              - { label: 旧唱片架外圈配置, name: sleeveLibrary, widget: hidden, required: false }
-              - { label: 旧唱片架分页配置, name: libraryPageSize, widget: hidden, required: false }
-              - { label: 旧迷你播放器策略, name: miniMode, widget: hidden, required: false }
-          - label: 聆听室按钮与提示文字
-            name: labels
-            widget: object
-            fields:
-              - { label: 底部曲库入口, name: library, widget: string, default: 曲库 }
-              - { label: 歌单范围文字, name: playlists, widget: string, default: 歌单 }
-              - { label: 最近范围文字, name: recent, widget: string, default: 最近 }
-              - { label: 曲库底部收起按钮, name: closeLibrary, widget: string, default: '收起曲库，专注聆听' }
-              - { label: 最近播放为空时提示, name: recentEmpty, widget: text, default: '还没有最近播放，选一首喜欢的歌吧。' }
-              - { label: 歌词页签, name: lyrics, widget: string, default: 歌词 }
-              - { label: 手记页签, name: notes, widget: string, default: 手记 }
-              - { label: 开始专注, name: focus, widget: hidden, required: false }
-              - { label: 退出专注, name: exitFocus, widget: hidden, required: false }
-              - { label: 全部歌曲筛选, name: allTracks, widget: string, default: 全部 }
-              - { label: 列表视图, name: list, widget: hidden, required: false }
-              - { label: 封面视图, name: covers, widget: hidden, required: false }
-              - { label: 歌词收起时的展开按钮, name: openLyrics, widget: string, default: 展开歌词 }
-              - { label: 当前歌曲未填写手记时提示, name: emptyNote, widget: text, default: 这首歌还没有手记。 }
-              - { label: 上一页按钮, name: previousPage, widget: hidden, required: false }
-              - { label: 下一页按钮, name: nextPage, widget: hidden, required: false }
-          - label: 门厅精选歌曲
-            name: foyer
-            widget: object
-            fields:
-              - { label: 精选区域标题, name: title, widget: string }
-              - { label: 精选区域说明, name: description, widget: text, required: false }
-              - { label: 门厅显示哪些歌曲, name: tracks, widget: music-track-picker, multiple: true, required: false }
-          - label: 播放器展示
-            name: player
-            widget: object
-            fields:
-              - { label: 黑胶底图与取景, name: recordImage, widget: image-crop, preview_aspect: "1 / 1", required: false, hint: 通常保留透明黑胶底图。圆盘中心仍自动使用每首歌曲的封面；不影响音乐或歌词。 }
-              - { label: 透明唱臂素材, name: tonearmImage, widget: image-crop, preview_aspect: "1 / 2", required: false, crop_hint: 选择透明唱臂素材。此处可调整素材取景，建议保留完整支点与唱针。 }
-              - { label: 默认展开聆听室歌词, name: openLyrics, widget: boolean, default: true, hint: 只影响尚未手动展开或收起歌词的访客；访客自己的选择跨页面保留。 }
-              - { label: 默认显示翻译, name: defaultTranslation, widget: boolean, default: false, hint: 已经手动选择过的访客沿用自己的选择。没有翻译的歌曲不显示翻译按钮。 }
-              - { label: 播放时旋转唱片封面, name: rotateRecord, widget: boolean, default: true, hint: 系统开启减少动态效果时自动停用。 }
-              - { label: 显示唱臂, name: showTonearm, widget: boolean, default: true }
-              - { label: 旧迷你控件开关（新版始终只有一组底部控制）, name: showMini, widget: hidden, required: false }
-          - label: 门厅与聆听室过渡
-            name: transition
-            widget: object
-            fields:
-              - { label: 启用唱片共享过渡, name: enabled, widget: boolean, default: true }
-              - label: 动画节奏
-                name: duration
-                widget: select
-                options:
-                  - { label: 轻快（0.45 秒）, value: 450 }
-                  - { label: 柔和（0.6 秒，推荐）, value: 600 }
-                  - { label: 舒缓（0.75 秒）, value: 750 }
-              - { label: 返回时记住门厅滚动位置, name: rememberScroll, widget: boolean, default: true }
-          - { label: 显示唱片架情境分类, name: showCollections, widget: boolean, default: true }
-          - { label: 分类导航辅助名称, name: collectionsTitle, widget: string, hint: 用于屏幕阅读器识别分类区，不作为页面可见标题；抽屉标题在下方“曲库抽屉标题”调整。 }
-          - label: 情境歌单
-            name: collections
-            widget: list
-            required: false
-            summary: "{{fields.name}}"
-            hint: 点击前台歌单筛选对应歌曲。选曲直接按歌名勾选；移除歌单不会删除音乐。可自由添加、排序和修改，不限于三个。
-            fields:
-              - { label: 歌单名称, name: name, widget: string }
-              - { label: 歌单描述, name: description, widget: text, required: false }
-              - { label: 旧歌单封面（原数据保留）, name: cover, widget: hidden, required: false, hint: 新版以筛选标签显示歌单，不再叠加三张横幅；原封面保留在数据及素材库中。 }
-              - { label: 包含的歌曲, name: tracks, widget: music-track-picker, multiple: true, required: false }
-              - { label: 标为参考歌单, name: example, widget: boolean, default: false, hint: 示例保留标记；换成你自己的选曲后可以关闭。 }
-          - { label: 显示手记页签, name: showNotes, widget: boolean, default: true }
-          - { label: 手记区域标题, name: notesTitle, widget: string }
-          - { label: 全部手记入口文字, name: allNotesLabel, widget: string, default: 查看全部手记, hint: 主页面只显示当前歌曲的手记；全部手记按需展开，不自动播放。手记内容在“全部前台文案与歌单 → 音乐歌单 → 对应歌曲 → 听歌手记”编辑。 }
-          - { label: 手记检索提示, name: notesSearchPlaceholder, widget: string, default: 寻找歌名、歌手或手记 }
-          - { label: 手记检索无结果提示, name: notesEmptyMessage, widget: text, default: 没有找到对应的手记，换个关键词试试。 }
-          - { label: 迁移前手记归档（不参与展示）, name: notes, widget: hidden, required: false }
-          - { label: 曲库抽屉标题, name: libraryTitle, widget: string }
-          - { label: 搜索框提示, name: searchPlaceholder, widget: string }
-          - { label: 无匹配歌曲提示, name: emptyMessage, widget: text }
-          - { label: 旧曲库视图（新版使用独立滚动列表）, name: defaultView, widget: hidden, required: false }
-      - label: 全部前台文案与歌单
-        name: azure
-        file: src/data/azure-content.json
-        format: json
-        fields:
-          - label: 站点基础信息
+          - label: 站点基础与 SEO
             name: site
             widget: object
             fields:
-              - { label: 站点名称, name: title, widget: string }
-              - { label: 站点副标题, name: subtitle, widget: string }
-              - { label: SEO 描述, name: description, widget: text }
+              - { label: 站点名称, name: title, widget: string, hint: 同步显示在浏览器标签页、导航栏（未单独设置时）和分享元数据。 }
+              - { label: 站点副标题, name: subtitle, widget: string, hint: 显示在首页浏览器标题后缀与友链本站卡片。 }
+              - { label: SEO 简介, name: description, widget: text }
               - {
                   label: SEO 关键词,
                   name: keywords,
@@ -445,121 +260,136 @@ collections:
                   field: { label: 关键词, name: keyword, widget: string },
                 }
               - {
-                  label: 运行起算日期,
+                  label: 建站运行起算日期,
                   name: startDate,
                   widget: datetime,
                   format: YYYY-MM-DD,
                   date_format: YYYY-MM-DD,
                   time_format: false,
-                  hint: 当前为第一篇博客文件创建日 2026-06-23。,
+                  hint: 用于页脚“本站已运行”计时与侧栏站点统计（当前为第一篇博客日期 2026-06-23）。,
                 }
-          - label: 侧栏公告
-            name: announcement
+              - { label: 主题版本署名, name: themeVersion, widget: string, required: false, hint: 显示在站点信息卡片和页脚 Powered by 区域。 }
+          - label: 主题配色、宽度与导航栏外观
+            name: theme
             widget: object
+            collapsed: true
             fields:
-              - { label: 公告标题, name: title, widget: string }
-              - { label: 公告正文, name: content, widget: text }
-              - {
-                  label: 允许访客关闭,
-                  name: closable,
-                  widget: boolean,
-                  default: true,
-                }
-              - label: 公告链接
-                name: link
-                widget: object
-                fields:
-                  - {
-                      label: 显示链接,
-                      name: enable,
-                      widget: boolean,
-                      default: true,
-                    }
-                  - { label: 链接文字, name: text, widget: string }
-                  - { label: 链接地址, name: url, widget: string }
-                  - {
-                      label: 外部链接,
-                      name: external,
-                      widget: boolean,
-                      default: false,
-                    }
-          - label: 今日一言词句池
-            name: dailyQuotes
-            widget: list
-            min: 1
-            summary: "{{fields.text}} · {{fields.author}}"
-            hint: 用于侧栏“今日一言”，按访客本地日期每天轮换，无需每天发布。与首页横幅的“回廊时刻短句池”独立。
-            fields:
-              - { label: 句子, name: text, widget: string }
-              - { label: 作者或出处, name: author, widget: string }
-          - label: 壁纸与背景媒体
-            name: visuals
+              - { label: 默认主题色相（0–360）, name: hue, widget: number, value_type: int, min: 0, max: 360, default: 220, hint: 220 为苍蓝色，200 偏青蓝，250 偏蓝紫，345 偏樱粉。 }
+              - { label: 锁定主题色（隐藏访客调色盘）, name: fixed, widget: boolean, default: false }
+              - label: 默认深浅色模式
+                name: defaultMode
+                widget: select
+                default: system
+                options:
+                  - { label: 跟随访客系统（推荐）, value: system }
+                  - { label: 默认亮色, value: light }
+                  - { label: 默认暗色, value: dark }
+              - { label: 页面最大宽度（rem）, name: pageWidth, widget: number, value_type: int, min: 70, max: 120, default: 96, hint: 双侧栏推荐 90–100 rem；数值越大主内容区越宽。 }
+              - { label: 开启卡片立体边框与阴影, name: cardBorder, widget: boolean, default: true }
+              - { label: 卡片表面跟随主题色微染, name: cardFollowTheme, widget: boolean, default: false }
+              - { label: 导航栏自定义标题（选填）, name: navbarTitle, widget: string, required: false, hint: 留空时自动沿用“站点名称”。 }
+              - label: 导航栏 Logo 类型
+                name: navbarLogoType
+                widget: select
+                default: icon
+                options:
+                  - { label: 矢量图标（推荐）, value: icon }
+                  - { label: 自定义图片, value: image }
+              - { label: 导航栏矢量图标, name: navbarLogoIcon, widget: icon-picker, required: false, hint: 当 Logo 类型为“矢量图标”时生效。 }
+              - { label: 导航栏 Logo 图片, name: navbarLogoImage, widget: image, required: false, hint: 当 Logo 类型为“自定义图片”时生效。 }
+              - { label: 导航栏铺满屏幕全宽, name: navbarWidthFull, widget: boolean, default: false }
+              - label: 导航菜单对齐方式
+                name: navbarMenuAlign
+                widget: select
+                default: center
+                options:
+                  - { label: 居中对齐（推荐）, value: center }
+                  - { label: 左对齐, value: left }
+              - { label: 导航栏图标与标题跟随主题色, name: navbarFollowTheme, widget: boolean, default: false }
+              - { label: 导航栏吸顶固定, name: stickyNavbar, widget: boolean, default: true }
+              - label: 导航栏透明模式
+                name: navbarTransparentMode
+                widget: select
+                default: semifull
+                options:
+                  - { label: 动态半透明（滚动后变实，推荐）, value: semifull }
+                  - { label: 始终半透明, value: semi }
+                  - { label: 顶部全透明, value: full }
+              - { label: 导航栏开启毛玻璃模糊, name: navbarEnableBlur, widget: boolean, default: true }
+              - { label: 毛玻璃模糊强度（px）, name: navbarBlur, widget: number, value_type: int, min: 0, max: 24, default: 5 }
+          - label: 樱花特效与访客欢迎弹窗
+            name: effects
             widget: object
+            collapsed: true
             fields:
-              - label: 桌面轮播图片与取景
-                name: desktopWallpapers
-                widget: list
-                min: 1
-                label_singular: 桌面轮播图
-                hint: 可从站内已有素材中选择，或从 Mac 上传新图；选好后调整焦点和缩放。只改变前台取景，不会破坏原图。建议始终让人物脸部位于虚线安全区内。
-                fields:
-                  - label: 桌面轮播图取景
-                    name: crop
-                    widget: image-crop
-                    preview_aspect: "16 / 9"
-                    crop_hint: 首页沉浸首屏按屏幕比例取景，这里以常见的 16:9 屏幕预览。其他比例的屏幕会适当裁切，请让人物脸部留在安全区内。
-              - label: 手机轮播图片与取景
-                name: mobileWallpapers
-                widget: list
-                min: 1
-                label_singular: 手机轮播图
-                hint: 手机与桌面取景相互独立，可以使用同一张图并分别调整。
-                fields:
-                  - label: 手机轮播图取景
-                    name: crop
-                    widget: image-crop
-                    preview_aspect: "9 / 16"
-                    crop_hint: 这里按手机竖屏比例预览。优先保留完整脸部和发梢，避免眼睛靠近边缘。
-              - label: 时间卡片图片与取景
-                name: timeGreetingImages
-                widget: list
-                min: 1
-                label_singular: 时间卡片图
-                hint: 时间文字由网页实时生成，不需要写进图片。请上传无时间、无水印的原图，再调整卡片内的可见区域。
-                fields:
-                  - label: 时间卡片图取景
-                    name: crop
-                    widget: image-crop
-                    preview_aspect: "7 / 3"
-                    crop_hint: 这里按时间卡片的短横幅比例预览。调整到脸部完整、主体清楚即可。
-              - {
-                  label: 可选背景视频地址,
-                  name: backgroundVideo,
-                  widget: string,
-                  required: false,
-                }
-          - label: 旧开场数据（保留，不渲染）
-            name: opening
-            widget: hidden
-            required: false
-          - label: 首页横幅文字
+              - { label: 启用樱花飘落特效, name: sakuraEnable, widget: boolean, default: true }
+              - { label: 允许访客在显示设置里开关樱花, name: sakuraSwitchable, widget: boolean, default: true }
+              - { label: 樱花花瓣数量, name: sakuraNum, widget: number, value_type: int, min: 5, max: 60, default: 21 }
+              - { label: 开启右下角访客欢迎弹窗, name: welcomeToastEnable, widget: boolean, default: true, hint: 每次浏览器会话首次进入站点时显示一次。 }
+              - { label: 欢迎弹窗英文小标, name: welcomeKicker, widget: string, required: false, default: WELCOME }
+              - { label: 欢迎弹窗标题后缀, name: welcomeTitleSuffix, widget: string, default: 欢迎来到苍蓝回廊, hint: 前台会自动拼接时段问候，例如“晚上好，欢迎来到苍蓝回廊”。 }
+              - { label: 欢迎弹窗默认副文案, name: welcomeDefaultMessage, widget: string, default: 很高兴在这里遇见你。 }
+              - { label: 尝试显示访客所在城市, name: welcomeShowLocation, widget: boolean, default: true }
+              - { label: 带城市名的欢迎语模板, name: welcomeLocationTemplate, widget: string, default: "来自 {location}，很高兴遇见你。", hint: "用 {location} 代表识别到的城市名。" }
+          - label: 文章默认版权许可协议
+            name: license
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 在文章底部显示版权声明, name: enable, widget: boolean, default: true }
+              - { label: 默认许可协议名称, name: name, widget: string, default: CC BY-NC-SA 4.0 }
+              - { label: 默认许可协议链接, name: url, widget: string, default: https://creativecommons.org/licenses/by-nc-sa/4.0/ }
+          - label: 底部页脚展示
+            name: footer
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 显示页脚小动物装饰图, name: showAnimals, widget: boolean, default: true }
+              - { label: 显示页脚技术栈徽章, name: showTechStack, widget: boolean, default: true }
+              - { label: 版权署名（选填）, name: copyrightName, widget: string, required: false, hint: 留空时自动使用“个人资料”中的显示名称。 }
+              - { label: 技术栈末尾许可短标, name: licenseBadge, widget: string, required: false, default: BY-NC-SA }
+              - { label: 运行计时前缀文字, name: runtimePrefix, widget: string, default: 本站已运行 }
+              - { label: 底部主题署名（选填）, name: poweredByLabel, widget: string, required: false, hint: 留空时显示“Aemeath + 主题版本署名”。 }
+              - { label: 底部补充说明 / 备案号（选填）, name: customNotice, widget: text, required: false, hint: 填写后会以柔和纯文本显示在页脚底部，支持备案号或个人寄语。 }
+
+      - label: 首页横幅与壁纸
+        name: home_banner
+        file: src/data/home-banner.json
+        format: json
+        description: 专管首页首屏视觉：横幅主标题、打字机短句池、沉浸首屏、文章区导语、壁纸模式/水波纹/轮播动效、桌面与手机轮播取景及背景视频。
+        fields:
+          - label: 首页横幅主标题与打字机
             name: hero
             widget: object
-            hint: 首页顶部大图上的文字，不是开场动画。访客需要开启“横幅文字”并使用横幅或全屏壁纸模式才能看到。
             fields:
-              - { label: 横幅主标题, name: title, widget: string }
-              - { label: 短句池为空时的备用介绍, name: subtitle, widget: text, hint: 下方“回廊时刻短句池”有内容时，优先轮播短句。 }
-              - { label: 旧座右铭, name: note, widget: hidden, required: false }
-              - { label: 旧主按钮, name: primaryCta, widget: hidden, required: false }
-              - { label: 旧次按钮, name: secondaryCta, widget: hidden, required: false }
-          - label: 首页短句与文章区
+              - { label: 显示首页横幅文字, name: enable, widget: boolean, default: true }
+              - { label: 允许访客隐藏横幅文字, name: switchable, widget: boolean, default: true }
+              - { label: 横幅主标题, name: title, widget: string, hint: 首页首屏正中的大标题。 }
+              - { label: 短句池为空时的备用介绍, name: subtitle, widget: text, hint: 下方“回廊时刻短句池”有内容时，优先循环播放短句池。 }
+              - { label: 主标题字号, name: titleSize, widget: string, default: 3.8rem }
+              - { label: 副标题字号, name: subtitleSize, widget: string, default: 1.15rem, hint: 如 1.15rem，移动端自动按屏幕宽度收敛，避免溢出。 }
+              - { label: 开启打字机动画, name: typewriterEnable, widget: boolean, default: true }
+              - { label: 打字速度（毫秒/字）, name: typewriterSpeed, widget: number, value_type: int, min: 30, max: 300, default: 100 }
+              - { label: 退字速度（毫秒/字）, name: typewriterDeleteSpeed, widget: number, value_type: int, min: 20, max: 200, default: 50 }
+              - { label: 整句停留时间（毫秒）, name: typewriterPauseTime, widget: number, value_type: int, min: 500, max: 8000, default: 2000 }
+              - { label: 旧座右铭（保留）, name: note, widget: hidden, required: false }
+              - { label: 旧主按钮（保留）, name: primaryCta, widget: hidden, required: false }
+              - { label: 旧次按钮（保留）, name: secondaryCta, widget: hidden, required: false }
+          - label: 沉浸首屏、短句池与文章区标题
             name: home
             widget: object
             fields:
-              - { label: 首页大图铺满首屏, name: immersive, widget: boolean, default: true, required: false, hint: 开启后首页图片占满第一屏，文章从下一屏开始；其他页面保持原有高度。 }
-              - { label: 首页导航按需显示, name: navigationOnDemand, widget: boolean, default: true, required: false, hint: 首屏导航默认隐藏；鼠标移至屏幕顶部、点击导航入口或向下滚动时显示。 }
-              - { label: 最近文章标题, name: recentTitle, widget: string, hint: 出现在首页文章列表上方。 }
-              - { label: 最近文章介绍, name: recentIntro, widget: text, required: false }
+              - { label: 首页大图铺满首屏, name: immersive, widget: boolean, default: true, required: false, hint: 开启后首屏大图铺满视口高度，文章从下一屏开始；内页保持原有高度。 }
+              - { label: 首页导航按需显示, name: navigationOnDemand, widget: boolean, default: true, required: false, hint: 首屏顶部导航默认收起；鼠标移到顶边、点导航入口或向下滚动时滑出。 }
+              - { label: 最近文章区标题, name: recentTitle, widget: string, hint: 显示在首页文章列表正上方。 }
+              - { label: 最近文章区导语, name: recentIntro, widget: text, required: false }
+              - label: 回廊时刻短句池
+                name: momentQuotes
+                widget: list
+                required: false
+                default: []
+                hint: 首页首屏半透明框中循环打字的短句，拖动可排序。每句退场时与下一张轮播壁纸同步切换。
+                field: { label: 短句, name: quote, widget: string }
               - { label: 旧分支眉题, name: branchesKicker, widget: hidden, required: false }
               - { label: 旧分支标题, name: branchesTitle, widget: hidden, required: false }
               - { label: 旧分支介绍, name: branchesIntro, widget: hidden, required: false }
@@ -570,76 +400,305 @@ collections:
               - { label: 旧追番入口, name: animeTitle, widget: hidden, required: false }
               - { label: 旧追番状态, name: animeStatus, widget: hidden, required: false }
               - { label: 旧关于入口, name: aboutTitle, widget: hidden, required: false }
-              - label: 回廊时刻短句池
-                name: momentQuotes
+          - label: 桌面/手机轮播壁纸与背景视频
+            name: visuals
+            widget: object
+            fields:
+              - label: 桌面轮播图片与取景
+                name: desktopWallpapers
                 widget: list
-                required: false
-                default: []
-                hint: 首页大图中半透明文字框的短句。每句打完、停留并退场后，下一句与下一张图片同步开始，时长按字数自适应。前台可手动切换或暂停；清空后使用“备用介绍”。
-                field: { label: 短句, name: quote, widget: string }
-          - label: 说说页面展示
-            name: dynamic
+                min: 1
+                label_singular: 桌面轮播图
+                hint: 可从站内素材选择或上传新图，调整焦点与缩放不破坏原图。建议让主体留在虚线安全区内。
+                fields:
+                  - label: 桌面轮播图取景
+                    name: crop
+                    widget: image-crop
+                    preview_aspect: "16 / 9"
+                    crop_hint: 以 16:9 常见桌面比例预览，请确保人物面部或视觉重心位于安全区内。
+              - label: 手机轮播图片与取景
+                name: mobileWallpapers
+                widget: list
+                min: 1
+                label_singular: 手机轮播图
+                hint: 手机与桌面相互独立，可选同一张图片单独调整竖屏构图。
+                fields:
+                  - label: 手机轮播图取景
+                    name: crop
+                    widget: image-crop
+                    preview_aspect: "9 / 16"
+                    crop_hint: 按手机竖屏比例预览，优先保留完整人脸与主体。
+              - {
+                  label: 可选背景视频地址,
+                  name: backgroundVideo,
+                  widget: string,
+                  required: false,
+                  hint: 填写后导航栏会显示背景视频播放按钮；留空则自动隐藏按钮。,
+                }
+          - label: 壁纸模式、水波纹与轮播动效
+            name: wallpaper
             widget: object
+            collapsed: true
             fields:
-              - { label: 页面标题, name: title, widget: string }
-              - { label: 页面介绍, name: description, widget: text }
-              - label: 展示样式
-                name: layout
+              - label: 默认壁纸模式
+                name: mode
                 widget: select
-                default: timeline
+                default: banner
                 options:
-                  - { label: 朋友圈时间线（推荐）, value: timeline }
-                  - { label: 独立卡片, value: cards }
-          - label: 乐境页面文案
-            name: musicPage
+                  - { label: 顶部横幅壁纸（推荐）, value: banner }
+                  - { label: 全屏背景壁纸, value: fullscreen }
+                  - { label: 全屏半透明覆盖, value: overlay }
+                  - { label: 纯色背景无壁纸, value: none }
+              - { label: 允许访客切换壁纸模式, name: switchable, widget: boolean, default: true }
+              - { label: 壁纸遮罩暗度（0–0.8）, name: dimOpacity, widget: number, value_type: float, min: 0, max: 0.8, step: 0.05, default: 0.2, hint: 数值越大压暗越明显，横幅白色文字越清晰。 }
+              - { label: 旧横幅对齐位置（每张轮播图已由上方可视化取景控制）, name: bannerPosition, widget: hidden, required: false, default: "center 38%" }
+              - { label: 桌面端水波纹动画, name: wavesDesktop, widget: boolean, default: true }
+              - { label: 移动端水波纹动画, name: wavesMobile, widget: boolean, default: true }
+              - { label: 允许访客开关水波纹, name: wavesSwitchable, widget: boolean, default: true }
+              - { label: 桌面端底部渐变过渡, name: gradientDesktop, widget: boolean, default: true }
+              - { label: 移动端底部渐变过渡, name: gradientMobile, widget: boolean, default: true }
+              - { label: 允许访客开关渐变过渡, name: gradientSwitchable, widget: boolean, default: true }
+              - { label: 渐变过渡高度, name: gradientHeight, widget: string, default: 10% }
+              - { label: 开启多图壁纸轮播, name: carouselEnable, widget: boolean, default: true }
+              - { label: 非首页轮播间隔（毫秒）, name: carouselInterval, widget: number, value_type: int, min: 2000, max: 20000, default: 5000 }
+              - label: 壁纸切换过渡动画
+                name: carouselEffect
+                widget: select
+                default: zoom
+                options:
+                  - { label: 轻微缩放（zoom，推荐）, value: zoom }
+                  - { label: 柔和淡入（fade）, value: fade }
+                  - { label: 水平滑动（slide）, value: slide }
+                  - { label: 电影推拉（kenburns）, value: kenburns }
+              - { label: 允许访客开关轮播, name: carouselSwitchable, widget: boolean, default: true }
+          - { label: 旧开场数据（保留，不渲染）, name: opening, widget: hidden, required: false }
+
+      - label: 侧栏、公告与小组件
+        name: sidebar_widgets
+        file: src/data/sidebar-widgets.json
+        format: json
+        description: 统一管理左右侧栏的布局、所有小卡片开关，以及公告、今日一言、时段问候卡片、时间进度卡片文案与配图。
+        fields:
+          - label: 侧栏公告卡片
+            name: announcement
             widget: object
             fields:
-              - { label: 页面标题, name: title, widget: string }
-              - { label: 页面介绍, name: intro, widget: text }
-              - { label: 乐境顶部图片或动图, name: heroImage, widget: image, required: false, hint: 只控制乐境页顶部右侧图片，不影响唱片封面。 }
-              - { label: 顶部图片说明, name: heroImageAlt, widget: string, required: false }
-              - { label: 无歌词提示, name: emptyLyrics, widget: string, hint: 全站播放器中无歌词曲目的提示文字；不会覆盖歌词加载失败提示。 }
-              - { label: 播放器上方说明标题, name: referenceTitle, widget: string, required: false, hint: 留空则隐藏整个说明区。 }
-              - { label: 播放器上方说明正文, name: referenceText, widget: text, required: false }
-              - { label: 播放器上方说明标记, name: referenceMeta, widget: string, required: false }
-          - label: 外部服务
-            name: integrations
+              - { label: 公告标题, name: title, widget: string }
+              - { label: 公告正文, name: content, widget: text }
+              - { label: 允许访客关闭公告, name: closable, widget: boolean, default: true }
+              - label: 公告跳转按钮
+                name: link
+                widget: object
+                fields:
+                  - { label: 显示跳转按钮, name: enable, widget: boolean, default: true }
+                  - { label: 按钮文字, name: text, widget: string }
+                  - { label: 跳转地址, name: url, widget: string }
+                  - { label: 新标签页打开（外链）, name: external, widget: boolean, default: false }
+          - label: 今日一言卡片与词句池
+            name: dailyQuotes
             widget: object
-            hint: Bilibili UID 和 Umami Website ID 均可稍后填写；留空不会影响其他页面。
+            collapsed: true
             fields:
-              - {
-                  label: Bilibili UID,
-                  name: bilibiliUid,
-                  widget: string,
-                  required: false,
-                  hint: 填写个人空间数字 UID，追番页将使用 Firefly 原生数据组件。,
-                }
-              - {
-                  label: Bangumi 用户 ID,
-                  name: bangumiUserId,
-                  widget: string,
-                  required: false,
-                  hint: 仅用于“番组计划”页面；与 Bilibili 追番是两套独立数据源。,
-                }
-              - {
-                  label: Umami Website ID,
-                  name: umamiWebsiteId,
-                  widget: string,
-                  required: false,
-                  hint: 填写后加载统计脚本；这是公开 ID，不是 API 密钥。访问量报表在你自己的 Umami 控制台查看。,
-                }
-              - {
-                  label: Umami 脚本地址,
-                  name: umamiScriptUrl,
-                  widget: string,
-                  default: https://cloud.umami.is/script.js,
-                }
+              - { label: 卡片标题, name: title, widget: string, default: 今日一言 }
+              - label: 词句池
+                name: items
+                widget: list
+                min: 1
+                summary: "{{fields.text}} · {{fields.author}}"
+                hint: 按访客本地日期每天自动轮换一条，与首页横幅短句池独立。
+                fields:
+                  - { label: 句子, name: text, widget: string }
+                  - { label: 作者或出处, name: author, widget: string }
+          - label: 时段问候卡片（文案与配图）
+            name: timeGreeting
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 深夜问候（00:00–05:59）, name: lateNight, widget: string }
+              - { label: 清晨问候（06:00–08:59）, name: morning, widget: string }
+              - { label: 上午问候（09:00–11:59）, name: forenoon, widget: string }
+              - { label: 中午问候（12:00–13:59）, name: noon, widget: string }
+              - { label: 下午问候（14:00–17:59）, name: afternoon, widget: string }
+              - { label: 晚间问候（18:00–23:59）, name: evening, widget: string }
+              - label: 时间卡片风景图与取景
+                name: images
+                widget: list
+                min: 1
+                label_singular: 时间卡片图
+                hint: 时间和问候语由网页实时绘制，请选用无水印原图并调整横幅取景。
+                fields:
+                  - label: 时间卡片图取景
+                    name: crop
+                    widget: image-crop
+                    preview_aspect: "7 / 3"
+                    crop_hint: 按时间卡片短横幅比例预览，确保主体清晰。
+          - label: 时间进度与节日倒计时卡片
+            name: schedule
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 卡片标题, name: title, widget: string, default: 时间进度 }
+              - { label: 节日倒计时小标, name: nextLabel, widget: string, default: 距离下一站 }
+          - label: 侧栏布局与各组件开关
+            name: layout
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 启用侧边栏, name: enable, widget: boolean, default: true }
+              - label: 桌面端侧栏模式
+                name: position
+                widget: select
+                default: both
+                options:
+                  - { label: 左右双侧栏（推荐）, value: both }
+                  - { label: 仅左侧栏, value: left }
+                  - { label: 仅右侧栏, value: right }
+              - label: 平板端显示哪一侧
+                name: tabletSidebar
+                widget: select
+                default: left
+                options:
+                  - { label: 左侧栏, value: left }
+                  - { label: 右侧栏, value: right }
+              - { label: 文章详情页隐藏侧边栏, name: hideSidebarOnPostPage, widget: boolean, default: false }
+              - { label: 单侧栏时在文章页仍显示双侧栏, name: showBothSidebarsOnPostPage, widget: boolean, default: true }
+              - { label: “站点信息”构建平台显示文字, name: buildPlatform, widget: string, default: Cloudflare Pages · Astro 静态构建 }
+              - { label: 分类卡片折叠阈值（超过几项自动折叠）, name: categoriesCollapseThreshold, widget: number, value_type: int, min: 1, max: 30, default: 5 }
+              - { label: 标签卡片折叠阈值（超过几项自动折叠）, name: tagsCollapseThreshold, widget: number, value_type: int, min: 1, max: 50, default: 10 }
+              - { label: 日历卡片显示年度热力图, name: calendarShowHeatmap, widget: boolean, default: true }
+              - label: 侧栏各小卡片显示开关
+                name: widgets
+                widget: object
+                fields:
+                  - { label: 个人资料卡片, name: profile, widget: boolean, default: true }
+                  - { label: 公告卡片, name: announcement, widget: boolean, default: true }
+                  - { label: 今日一言卡片, name: quoteOfTheDay, widget: boolean, default: true }
+                  - { label: 侧栏音乐播放器, name: music, widget: boolean, default: true }
+                  - { label: 分类卡片, name: categories, widget: boolean, default: true }
+                  - { label: 标签卡片, name: tags, widget: boolean, default: true }
+                  - { label: 时段问候实时时钟卡片, name: timeGreeting, widget: boolean, default: true }
+                  - { label: 站点统计卡片, name: stats, widget: boolean, default: true }
+                  - { label: 站点信息卡片, name: siteInfo, widget: boolean, default: true }
+                  - { label: 站点日历卡片, name: calendar, widget: boolean, default: true }
+                  - { label: 文章页目录卡片, name: sidebarToc, widget: boolean, default: true }
+                  - { label: 时间进度与倒计时卡片, name: scheduleProgress, widget: boolean, default: true }
+
+      - label: 页面开关、导航与排版
+        name: navigation_pages
+        file: src/data/navigation-pages.json
+        format: json
+        description: 控制各功能页面启用开关、顶部导航栏菜单名称，以及文章列表与文章详情页的排版选项。
+        fields:
+          - label: 功能页面开关
+            name: pages
+            widget: object
+            hint: 关闭某个页面后，顶部导航会自动隐藏对应入口，直接访问也会跳转到 404。
+            fields:
+              - { label: 开启友链页面（/friends/）, name: friends, widget: boolean, default: true }
+              - { label: 开启打赏页面（/sponsor/）, name: sponsor, widget: boolean, default: false }
+              - { label: 开启留言板页面（/guestbook/）, name: guestbook, widget: boolean, default: true }
+              - { label: 开启相册页面（/gallery/）, name: gallery, widget: boolean, default: true }
+              - { label: 开启追番页面（/anime/）, name: anime, widget: boolean, default: true }
+              - { label: 开启番组计划页面（/bangumi/）, name: bangumi, widget: boolean, default: true }
+          - label: 顶部导航栏菜单名称
+            name: navLabels
+            widget: object
+            collapsed: true
+            hint: 直接修改桌面端顶部导航栏和移动端抽屉菜单的显示名称。
+            fields:
+              - { label: 主页, name: home, widget: string, default: 主页 }
+              - { label: 说说, name: dynamic, widget: string, default: 说说 }
+              - { label: 乐境, name: music, widget: string, default: 乐境 }
+              - { label: “文章”下拉菜单名, name: articlesGroup, widget: string, default: 文章 }
+              - { label: 归档, name: archive, widget: string, default: 归档 }
+              - { label: 分类, name: categories, widget: string, default: 分类 }
+              - { label: 标签, name: tags, widget: string, default: 标签 }
+              - { label: 更新日志, name: changelog, widget: string, default: 更新日志 }
+              - { label: 友链, name: friends, widget: string, default: 友链 }
+              - { label: 朋友圈, name: moments, widget: string, default: 朋友圈 }
+              - { label: 留言, name: guestbook, widget: string, default: 留言 }
+              - { label: “我的”下拉菜单名, name: myGroup, widget: string, default: 我的 }
+              - { label: 相册, name: gallery, widget: string, default: 相册 }
+              - { label: 追番, name: anime, widget: string, default: 追番 }
+              - { label: 番组计划, name: bangumi, widget: string, default: 番组计划 }
+              - { label: 工具, name: tools, widget: string, default: 工具 }
+              - { label: “关于”下拉菜单名, name: aboutGroup, widget: string, default: 关于 }
+              - { label: 打赏, name: sponsor, widget: string, default: 打赏 }
+              - { label: 关于我, name: about, widget: string, default: 关于我 }
+          - label: 文章列表与归档排版
+            name: postList
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 在首页和归档页顶部显示分类快捷栏, name: categoryBar, widget: boolean, default: true }
+              - { label: 归档页自动折叠往年文章, name: foldArticle, widget: boolean, default: true }
+              - { label: 首页每页显示文章数, name: postsPerPage, widget: number, value_type: int, min: 4, max: 36, default: 12 }
+              - label: 桌面端默认列表布局
+                name: defaultMode
+                widget: select
+                default: grid
+                options:
+                  - { label: 多列网格（grid）, value: grid }
+                  - { label: 单列列表（list）, value: list }
+              - label: 移动端默认列表布局
+                name: mobileDefaultMode
+                widget: select
+                default: grid
+                options:
+                  - { label: 网格（grid）, value: grid }
+                  - { label: 列表（list）, value: list }
+              - { label: 允许访客切换网格/列表, name: allowSwitch, widget: boolean, default: true }
+              - { label: 网格模式启用瀑布流, name: gridMasonry, widget: boolean, default: false }
+              - { label: 网格卡片最小宽度（px）, name: gridColumnWidth, widget: number, value_type: int, min: 240, max: 460, default: 340 }
+              - { label: 卡片上显示标签, name: showTags, widget: boolean, default: true }
+              - { label: 每张卡片最多显示几个标签, name: tagCount, widget: number, value_type: int, min: 1, max: 6, default: 2 }
+              - { label: 卡片摘要最多显示几行（0 不截断）, name: descriptionLines, widget: number, value_type: int, min: 0, max: 6, default: 2 }
+              - { label: 卡片底部显示日期和统计图标, name: showStatsIcons, widget: boolean, default: true }
+          - label: 文章详情页显示
+            name: postDetail
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 在文章正文顶部展示封面头图, name: enableCoverInPost, widget: boolean, default: true }
+              - { label: 显示“上次编辑时间”提示卡片, name: showLastModified, widget: boolean, default: true }
+              - { label: 超过多少天标记为可能过时, name: outdatedThreshold, widget: number, value_type: int, min: 1, max: 365, default: 30 }
+              - { label: 开启文章分享海报生成功能, name: sharePoster, widget: boolean, default: true }
+
+  - name: music_studio
+    label: 音乐与聆听室
+    description: 音乐相关的所有内容集中在此：曲库与音频/歌词/手记单独维护，门厅与聆听室视觉单独维护，互不干扰。
+    editor:
+      preview: false
+    files:
+      - label: 音乐曲库与歌单
+        name: music_playlist
+        file: src/data/music-playlist.json
+        format: json
+        description: 管理全站播放器的默认行为，以及每一首歌曲的 R2 音频、封面、唱片架取景、歌词、中文翻译与单曲手记。
+        fields:
+          - label: 全站播放器默认设置
+            name: player
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 顶部导航栏显示音乐入口按钮, name: showInNavbar, widget: boolean, default: true }
+              - { label: 初始默认音量（0–100%）, name: volume, widget: number, value_type: int, min: 0, max: 100, default: 65 }
+              - label: 默认播放模式
+                name: playMode
+                widget: select
+                default: list
+                options:
+                  - { label: 列表顺序播放（推荐）, value: list }
+                  - { label: 单曲循环, value: one }
+                  - { label: 随机播放, value: random }
+              - { label: 启用歌词显示功能, name: showLyrics, widget: boolean, default: true }
+              - { label: 无歌词曲目提示文案, name: emptyLyrics, widget: string, default: 这首歌暂时没有歌词，旋律仍会继续。 }
           - label: 音乐歌单
             name: playlist
             widget: list
             required: false
             default: []
-            hint: 一条记录对应一首歌。拖动可排序；临时下架请打开“隐藏这首歌”，恢复时关闭即可，原位置与文件保留。保存并部署完成后前台生效；已打开的页面需刷新。保存其他文案不会删除或清理音乐。
+            hint: 一条记录对应一首歌，拖动可排序。临时下架请打开“隐藏这首歌”，恢复时关闭即可，原位置与文件全部保留。不会自动删除 R2 音频。
             summary: "{{fields.name}} · {{fields.artist}}"
             fields:
               - { label: 歌名, name: name, widget: string }
@@ -650,7 +709,7 @@ collections:
                 widget: boolean
                 default: false
                 required: false
-                hint: 打开后不在前台展示，也不会被顺序播放或随机播放选中；精选、情境分类和听歌手记同步隐藏。音频、封面、歌词、翻译、手记及分类关联全部保留。关闭即可按原位置恢复；未设置的旧歌曲默认显示。
+                hint: 打开后不在前台展示，也不会被顺序或随机播放选中；精选、歌单分类和听歌手记同步隐藏。音频、封面、歌词与手记全部保留。
               - label: 听歌手记
                 name: note
                 widget: object
@@ -666,21 +725,21 @@ collections:
                   name: src,
                   widget: r2-audio,
                   required: false,
-                  hint: 上传后与本条封面、歌词和翻译配对。没有音乐地址的条目不进入前台播放队列。,
+                  hint: 上传到 Cloudflare R2 后与本条封面、歌词和翻译自动配对。没有音乐地址的条目不进入播放队列。,
                 }
               - {
                   label: 唱片封面,
                   name: cover,
                   widget: image,
                   required: false,
-                  hint: "在同一条曲目内上传，播放器会自动与该音乐对应。建议使用 1:1 正方形图片。",
+                  hint: 建议使用 1:1 正方形图片，自动与本首歌对应。,
                 }
               - label: 唱片架封面取景（去白边）
                 name: shelfCrop
                 widget: object
                 required: false
                 collapsed: true
-                hint: 唱片架统一显示圆形，默认使用上方封面。图片自带白边时提高放大比例，再选择焦点；原始封面文件保留。
+                hint: 唱片架统一显示圆形，图片自带白边时可放大并调整焦点，原始封面保留。
                 fields:
                   - label: 画面放大比例
                     name: zoom
@@ -723,60 +782,224 @@ collections:
                   name: lrc,
                   widget: text,
                   required: false,
-                  hint: "支持完整 LRC 文本、以 / 开头的站内歌词地址或 HTTPS 地址。现有 .json 为 KRC 转换后的逐字歌词；原始 KRC 需转换后使用，不能直接粘贴文件。LRC 如 [00:12.50] 会按时间同步。",
+                  hint: 支持直接粘贴 LRC 文本、以 / 开头的站内歌词路径（如 .json 逐字歌词）或 HTTPS 地址。,
                 }
               - label: 逐行中文翻译
                 name: translations
                 widget: list
                 required: false
-                hint: 必须与歌词原文逐行对应；第 1 条翻译对应第 1 行歌词。访客可在播放器中自由开关显示。
+                hint: 与歌词原文逐行对应（第 1 条对应第 1 行）；访客可在播放器中自由开关。
                 field: { label: 中文翻译, name: translation, widget: string }
-      - label: 个人资料与联系入口
+
+      - label: 乐境门厅与聆听室
+        name: music_room
+        file: src/data/music-room.json
+        format: json
+        description: 配置 /music/ 乐境门厅页与 /music/room/ 全屏聆听室：门厅标题动图、精选曲目、夜海背景、黑胶唱臂、歌词字号、情境歌单与界面文案。
+        fields:
+          - label: 乐境门厅顶部文案（/music/）
+            name: foyerPage
+            widget: object
+            fields:
+              - { label: 门厅页面标题, name: title, widget: string }
+              - { label: 门厅页面介绍, name: intro, widget: text }
+              - { label: 门厅顶部右侧图片或动图, name: heroImage, widget: image, required: false, hint: 只控制 /music/ 门厅页顶部插图，不影响唱片封面。 }
+              - { label: 顶部图片替代文字, name: heroImageAlt, widget: string, required: false }
+              - { label: 旧说明标题（保留，不渲染）, name: referenceTitle, widget: hidden, required: false }
+              - { label: 旧说明正文（保留，不渲染）, name: referenceText, widget: hidden, required: false }
+              - { label: 旧说明标记（保留，不渲染）, name: referenceMeta, widget: hidden, required: false }
+          - { label: 开放聆听室入口（/music/room/）, name: enabled, widget: boolean, default: true }
+          - { label: 聆听室标题, name: title, widget: string }
+          - { label: 聆听室页面描述, name: intro, widget: text }
+          - { label: 门厅入口按钮文字, name: entryLabel, widget: string }
+          - { label: 门厅入口说明, name: entryDescription, widget: text }
+          - { label: 返回门厅按钮文字, name: backLabel, widget: string }
+          - { label: 旧顶部照片（保留）, name: headerImage, widget: hidden, required: false }
+          - { label: 旧顶部照片说明（保留）, name: headerImageAlt, widget: hidden, required: false }
+          - { label: 聆听室强调色, name: accent, widget: color-palette, night_palette: true, hint: "夜海背景推荐淡紫 #e9bff1，同步作用于进度条、歌词高亮与曲库选中态。" }
+          - label: 门厅精选歌曲
+            name: foyer
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 精选区域标题, name: title, widget: string }
+              - { label: 精选区域说明, name: description, widget: text, required: false }
+              - { label: 门厅展示哪些歌曲, name: tracks, widget: music-track-picker, multiple: true, required: false }
+          - label: 沉浸背景与展示设置
+            name: appearance
+            widget: object
+            collapsed: true
+            hint: 聆听室背景图片、取景、文字配色、黑胶尺寸与抽屉宽度。
+            fields:
+              - { label: 显示全屏背景, name: showBackground, widget: boolean, default: true }
+              - { label: 桌面背景与取景, name: backgroundImage, widget: image-crop, preview_aspect: "16 / 9", required: false, crop_hint: 桌面全屏铺满，建议 1920×1080 或更大；避开过亮文字区域。 }
+              - { label: 手机主画面与取景, name: mobileBackgroundImage, widget: image-crop, preview_aspect: "9 / 16", required: false, crop_hint: 手机独立取景；留空则复用桌面背景。 }
+              - { label: 暗色专用主画面与取景（选填）, name: darkBackgroundImage, widget: image-crop, preview_aspect: "16 / 9", required: false, crop_hint: 留空则复用桌面背景。 }
+              - { label: 默认背景浓度, name: backgroundOpacity, widget: number, value_type: int, min: 0, max: 100, default: 100 }
+              - { label: 暗色背景浓度, name: darkBackgroundOpacity, widget: number, value_type: int, min: 0, max: 100, default: 100 }
+              - { label: 背景压暗程度, name: backgroundDim, widget: number, value_type: int, min: 0, max: 85, default: 32, hint: 数值越大越暗；明亮图片推荐 45–65 以保证歌词清晰。 }
+              - { label: 背景缓慢漂移动效, name: backgroundMotion, widget: boolean, default: true }
+              - { label: 显示漂浮微光粒子, name: showParticles, widget: boolean, default: true }
+              - { label: 正文与当前翻译颜色, name: textColor, widget: color-palette, night_palette: true, default: "#f4edf8" }
+              - { label: 歌手与未唱歌词颜色, name: mutedColor, widget: color-palette, night_palette: true, default: "#c9bdd3" }
+              - { label: 桌面首次进入默认展开曲库, name: drawerOpen, widget: boolean, default: true }
+              - label: 桌面曲库宽度
+                name: drawerWidth
+                widget: select
+                default: 380
+                options:
+                  - { label: 紧凑（320 像素）, value: 320 }
+                  - { label: 适中（360 像素）, value: 360 }
+                  - { label: 推荐（380 像素）, value: 380 }
+                  - { label: 宽松（420 像素）, value: 420 }
+                  - { label: 更宽（460 像素）, value: 460 }
+              - { label: 曲库显示最近播放, name: showRecent, widget: boolean, default: true }
+              - label: 桌面黑胶大小
+                name: recordSize
+                widget: select
+                default: 440
+                options:
+                  - { label: 精巧（360 像素）, value: 360 }
+                  - { label: 适中（400 像素）, value: 400 }
+                  - { label: 推荐（440 像素）, value: 440 }
+                  - { label: 更醒目（480 像素）, value: 480 }
+                  - { label: 最大（520 像素）, value: 520 }
+              - { label: 黑胶后显示当前歌曲封套, name: showSleeve, widget: boolean, default: false }
+              - label: 歌词原文字号
+                name: lyricFontSize
+                widget: select
+                default: 24
+                options:
+                  - { label: 紧凑（18 像素）, value: 18 }
+                  - { label: 适中（20 像素）, value: 20 }
+                  - { label: 舒适（24 像素，推荐）, value: 24 }
+                  - { label: 大字（28 像素）, value: 28 }
+                  - { label: 特大（32 像素）, value: 32 }
+              - label: 翻译字号
+                name: translationFontSize
+                widget: select
+                default: 16
+                options:
+                  - { label: 较小（14 像素）, value: 14 }
+                  - { label: 舒适（16 像素，推荐）, value: 16 }
+                  - { label: 较大（18 像素）, value: 18 }
+                  - { label: 大字（20 像素）, value: 20 }
+              - label: 桌面歌词区域最大高度
+                name: lyricHeight
+                widget: select
+                default: 520
+                options:
+                  - { label: 少量歌词（280 像素）, value: 280 }
+                  - { label: 适中（320 像素）, value: 320 }
+                  - { label: 适中（380 像素）, value: 380 }
+                  - { label: 更多歌词（440 像素）, value: 440 }
+                  - { label: 宽阔（520 像素，推荐）, value: 520 }
+              - { label: 旧专注入口（保留）, name: showFocus, widget: hidden, required: false }
+              - { label: 旧唱片架外圈配置, name: sleeveLibrary, widget: hidden, required: false }
+              - { label: 旧唱片架分页配置, name: libraryPageSize, widget: hidden, required: false }
+              - { label: 旧迷你播放器策略, name: miniMode, widget: hidden, required: false }
+          - label: 唱片机与唱臂设置
+            name: player
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 黑胶底图与取景, name: recordImage, widget: image-crop, preview_aspect: "1 / 1", required: false }
+              - { label: 透明唱臂素材, name: tonearmImage, widget: image-crop, preview_aspect: "1 / 2", required: false }
+              - { label: 默认展开聆听室歌词, name: openLyrics, widget: boolean, default: true }
+              - { label: 默认显示中文翻译, name: defaultTranslation, widget: boolean, default: false }
+              - { label: 播放时旋转唱片封面, name: rotateRecord, widget: boolean, default: true }
+              - { label: 显示唱臂, name: showTonearm, widget: boolean, default: true }
+              - { label: 旧迷你控件开关（保留）, name: showMini, widget: hidden, required: false }
+          - label: 情境歌单分类
+            name: collections
+            widget: list
+            required: false
+            summary: "{{fields.name}}"
+            hint: 点击前台歌单标签筛选对应歌曲；移除歌单不会删除音乐。
+            fields:
+              - { label: 歌单名称, name: name, widget: string }
+              - { label: 歌单描述, name: description, widget: text, required: false }
+              - { label: 旧歌单封面（保留）, name: cover, widget: hidden, required: false }
+              - { label: 包含的歌曲, name: tracks, widget: music-track-picker, multiple: true, required: false }
+              - { label: 标为参考歌单, name: example, widget: boolean, default: false }
+          - label: 聆听室按钮与提示文字
+            name: labels
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 底部曲库入口, name: library, widget: string, default: 曲库 }
+              - { label: 歌单范围文字, name: playlists, widget: string, default: 歌单 }
+              - { label: 最近范围文字, name: recent, widget: string, default: 最近 }
+              - { label: 曲库底部收起按钮, name: closeLibrary, widget: string, default: "收起曲库，专注聆听" }
+              - { label: 最近播放为空时提示, name: recentEmpty, widget: text, default: "还没有最近播放，选一首喜欢的歌吧。" }
+              - { label: 歌词页签, name: lyrics, widget: string, default: 歌词 }
+              - { label: 手记页签, name: notes, widget: string, default: 手记 }
+              - { label: 开始专注（保留）, name: focus, widget: hidden, required: false }
+              - { label: 退出专注（保留）, name: exitFocus, widget: hidden, required: false }
+              - { label: 全部歌曲筛选, name: allTracks, widget: string, default: 全部 }
+              - { label: 列表视图（保留）, name: list, widget: hidden, required: false }
+              - { label: 封面视图（保留）, name: covers, widget: hidden, required: false }
+              - { label: 歌词收起时的展开按钮, name: openLyrics, widget: string, default: 展开歌词 }
+              - { label: 当前歌曲未填写手记时提示, name: emptyNote, widget: text, default: 这首歌还没有手记。 }
+              - { label: 上一页按钮（保留）, name: previousPage, widget: hidden, required: false }
+              - { label: 下一页按钮（保留）, name: nextPage, widget: hidden, required: false }
+          - label: 门厅与聆听室过渡动效
+            name: transition
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 启用唱片共享过渡, name: enabled, widget: boolean, default: true }
+              - label: 动画节奏
+                name: duration
+                widget: select
+                options:
+                  - { label: 轻快（0.45 秒）, value: 450 }
+                  - { label: 柔和（0.6 秒，推荐）, value: 600 }
+                  - { label: 舒缓（0.75 秒）, value: 750 }
+              - { label: 返回时记住门厅滚动位置, name: rememberScroll, widget: boolean, default: true }
+          - { label: 显示情境歌单筛选, name: showCollections, widget: boolean, default: true }
+          - { label: 分类导航辅助名称, name: collectionsTitle, widget: string }
+          - { label: 显示手记页签, name: showNotes, widget: boolean, default: true }
+          - { label: 手记区域标题, name: notesTitle, widget: string }
+          - { label: 全部手记入口文字, name: allNotesLabel, widget: string, default: 查看全部手记, hint: 每首歌的手记内容在“音乐与聆听室 → 音乐曲库与歌单”对应歌曲下编辑。 }
+          - { label: 手记检索提示, name: notesSearchPlaceholder, widget: string, default: 寻找歌名、歌手或手记 }
+          - { label: 手记检索无结果提示, name: notesEmptyMessage, widget: text, default: 没有找到对应的手记，换个关键词试试。 }
+          - { label: 迁移前手记归档（保留）, name: notes, widget: hidden, required: false }
+          - { label: 曲库抽屉标题, name: libraryTitle, widget: string }
+          - { label: 曲库搜索提示, name: searchPlaceholder, widget: string }
+          - { label: 无匹配歌曲提示, name: emptyMessage, widget: text }
+          - { label: 旧曲库视图（保留）, name: defaultView, widget: hidden, required: false }
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 三、个人与独立页面（一页对应一项，告别跨区寻找）
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: pages_content
+    label: 个人与独立页面
+    description: 所有独立页面的正文与数据都在这里成对收纳：关于我、相册、友链、留言板、更新日志、工具页、打赏页以及其他页面标题文案。
+    editor:
+      preview: false
+    files:
+      - label: 个人资料与项目卡片
         name: profile
         file: src/data/profile.json
         format: json
+        description: 头像、显示名称、签名、联系入口（侧栏/首页横幅/关于页/页脚共用），以及关于页的兴趣、技术栈、项目与最近动态。
         fields:
-          - {
-              label: 头像,
-              name: avatar,
-              widget: image,
-              hint: 首页资料组件和“关于”页共用此头像；上传后保存即可同步更新。,
-            }
-          - { label: 显示名称, name: name, widget: string, hint: 侧栏、关于页姓名与默认文章署名共用。 }
-          - { label: 个性签名, name: bio, widget: text, hint: 同步显示在侧栏个人卡片和关于页状态行；关于页的长介绍在“独立页面正文”维护。 }
-          - label: 联系入口
+          - { label: 头像, name: avatar, widget: image, hint: 侧栏个人卡片、说说页和关于页共用此头像。 }
+          - { label: 显示名称, name: name, widget: string, hint: 侧栏、关于页、默认文章署名和默认页脚版权共用。 }
+          - { label: 个性签名, name: bio, widget: text, hint: 显示在侧栏卡片和关于页状态行。 }
+          - label: 社交与联系入口
             name: links
             widget: list
-            hint: 侧栏个人卡片和关于页联系方式共用；GitHub 地址也用于关于页顶部按钮。
             summary: "{{fields.name}} · {{fields.url}}"
+            hint: 侧栏、首页横幅与关于页共用；支持普通链接、mailto:邮箱 或 copy:点击复制的文本。
             fields:
               - { label: 名称, name: name, widget: string }
-              - {
-                  label: 图标,
-                  name: icon,
-                  widget: icon-picker,
-                  hint: 从可视化图标库中选择；也支持搜索用途和高级自定义。,
-                }
+              - { label: 图标, name: icon, widget: icon-picker }
               - { label: 地址, name: url, widget: string }
-              - {
-                  label: 在个人卡片显示文字,
-                  name: showName,
-                  widget: boolean,
-                  default: false,
-                  required: false,
-                }
-          - {
-              label: 兴趣方向,
-              name: interests,
-              widget: list,
-              field: { label: 兴趣, name: interest, widget: string },
-            }
-          - {
-              label: 技术栈,
-              name: stack,
-              widget: list,
-              field: { label: 技术, name: technology, widget: string },
-            }
+              - { label: 在个人卡片显示名称文字, name: showName, widget: boolean, default: false, required: false }
+          - { label: 兴趣方向, name: interests, widget: list, field: { label: 兴趣, name: interest, widget: string } }
+          - { label: 技术栈, name: stack, widget: list, field: { label: 技术, name: technology, widget: string } }
           - label: 关于页项目卡片
             name: projects
             widget: list
@@ -784,12 +1007,7 @@ collections:
             fields:
               - { label: 标题, name: title, widget: string }
               - { label: 说明, name: description, widget: text }
-              - {
-                  label: 标签,
-                  name: tags,
-                  widget: list,
-                  field: { label: 标签, name: tag, widget: string },
-                }
+              - { label: 标签, name: tags, widget: list, field: { label: 标签, name: tag, widget: string } }
               - label: 配色
                 name: tone
                 widget: select
@@ -798,7 +1016,7 @@ collections:
                   - { label: 薄荷（成长与工具）, value: mint }
                   - { label: 暖金（成果与重点）, value: gold }
                   - { label: 淡紫（创意与生活）, value: violet }
-              - { label: 图标, name: icon, widget: icon-picker, hint: 选择最能代表项目内容的图标。 }
+              - { label: 图标, name: icon, widget: icon-picker }
           - label: 最近动态入口
             name: recentActivity
             widget: list
@@ -807,26 +1025,110 @@ collections:
               - label: 类型
                 name: kind
                 widget: select
-                options:
-                  - 文章
-                  - 研究
-                  - 读书
-                  - 项目
-                  - 博客
-                  - 系统
-                  - 说说
-                  - 相册
-                  - 音乐
-                  - 番剧
-                  - 生活
-                  - 工具
-                  - 公告
+                options: [文章, 研究, 读书, 项目, 博客, 系统, 说说, 相册, 音乐, 番剧, 生活, 工具, 公告]
               - { label: 标题, name: title, widget: string }
               - { label: 链接, name: href, widget: string }
+
+      - label: 关于我 · 正文与头图文案
+        name: about
+        file: src/content/spec/about.md
+        format: frontmatter
+        editor:
+          preview: true
+        description: 编辑 /about/ 页面的顶部头图文案、引言、README 长正文与结尾；头像和联系方式在上方“个人资料与项目卡片”修改。
+        fields:
+          - { label: 页面名称与顶部眉题, name: heroTitle, widget: string }
+          - { label: 关于页身份标签, name: roleLabel, widget: string, required: false }
+          - { label: 关于页副标题介绍, name: heroSubtitle, widget: text }
+          - { label: README 上方引言, name: quote, widget: text, required: false }
+          - { label: 兴趣方向介绍, name: interestsIntro, widget: text, required: false }
+          - { label: 技术轨迹说明, name: stackNote, widget: text, required: false }
+          - { label: 结尾标题, name: closingTitle, widget: string }
+          - { label: 结尾说明, name: closingText, widget: text, required: false }
+          - { label: README 正文, name: body, widget: richtext }
+
+      - label: 画廊与相册
+        name: gallery
+        file: src/data/gallery.json
+        format: json
+        description: 管理 /gallery/ 画廊页面的标题、瀑布流列宽，以及每个相册的封面、照片列表与访问密码。
+        fields:
+          - { label: 页面标题, name: title, widget: string }
+          - { label: 页面介绍, name: description, widget: text }
+          - { label: 瀑布流最小列宽（px）, name: columnWidth, widget: number, value_type: int, min: 180, max: 420, default: 240 }
+          - label: 相册列表
+            name: albums
+            widget: list
+            summary: "{{fields.name}} · {{fields.id}}"
+            fields:
+              - { label: 相册标识, name: id, widget: string, hint: 只用英文、数字和短横线（如 campus-2026），发布后不要随意修改。 }
+              - { label: 相册名称, name: name, widget: string }
+              - { label: 相册说明, name: description, widget: text, required: false }
+              - { label: 日期, name: date, widget: string, required: false, hint: 可填 2026-09 或“研一秋季”。 }
+              - { label: 地点, name: location, widget: string, required: false }
+              - { label: 标签, name: tags, widget: list, required: false, field: { label: 标签, name: tag, widget: string } }
+              - { label: 相册封面, name: cover, widget: image, required: false }
+              - label: 相册照片
+                name: photos
+                widget: list
+                required: false
+                hint: 这里直接对应前台相册照片，支持新增、替换、删除和拖动排序。
+                field: { label: 照片, name: photo, widget: image }
+              - { label: 访问密码, name: password, widget: string, required: false }
+              - { label: 密码提示, name: passwordHint, widget: string, required: false }
+
+      - label: 友链列表与页面设置
+        name: friends
+        file: src/data/friends.json
+        format: json
+        description: 管理 /friends/ 友链页的标题、导语和朋友卡片；友链申请说明在下方“友链补充正文”编辑。
+        fields:
+          - { label: 页面标题, name: title, widget: string }
+          - { label: 页面介绍, name: description, widget: text }
+          - { label: 顶部横幅推荐导语, name: bannerNote, widget: text, required: false, hint: 显示在友链页横幅提示框和移动端导语卡片中。 }
+          - { label: 显示补充正文, name: showCustomContent, widget: boolean, default: false, hint: 开启后展示“友链补充正文（MDX）”中的申请模板。 }
+          - { label: 显示评论, name: showComment, widget: hidden, default: false }
+          - { label: 每次随机排序友链, name: randomizeSort, widget: boolean, default: false }
+          - label: 友链列表
+            name: items
+            widget: list
+            summary: "{{fields.title}} · {{fields.siteurl}}"
+            fields:
+              - { label: 名称, name: title, widget: string }
+              - { label: 头像, name: imgurl, widget: image }
+              - { label: 简介, name: desc, widget: text }
+              - { label: 网址, name: siteurl, widget: string }
+              - { label: 标签, name: tags, widget: list, required: false, field: { label: 标签, name: tag, widget: string } }
+              - { label: 排序权重（数字越大越靠前）, name: weight, widget: number, value_type: int, default: 0 }
+              - { label: 启用展示, name: enabled, widget: boolean, default: true }
+
+      - label: 友链补充正文（高级 MDX）
+        name: friends_body
+        file: src/content/spec/friends.mdx
+        format: frontmatter
+        description: 开启“友链列表与页面设置 → 显示补充正文”后展示，包含本站互换信息卡片与申请说明。
+        fields:
+          - { label: 旧标题, name: title, widget: hidden, required: false }
+          - { label: 旧介绍, name: description, widget: hidden, required: false }
+          - { label: 补充正文（高级 MDX）, name: body, widget: markdown, modes: [raw], hint: 含 MDX 布局代码，建议只改文字内容并保留原有组件语法。 }
+
+      - label: 留言板页面
+        name: guestbook
+        file: src/content/spec/guestbook.md
+        format: frontmatter
+        editor:
+          preview: true
+        description: 管理 /guestbook/ 留言板的页面标题、副标题和顶部留言须知；评论服务开关在“系统集成与素材库 → 外部服务、评论与统计”配置。
+        fields:
+          - { label: 页面标题, name: title, widget: string, default: 留言板 }
+          - { label: 页面简介, name: description, widget: text, required: false, default: 在这里留下你的足迹 }
+          - { label: 留言须知正文, name: body, widget: richtext }
+
       - label: 更新日志
         name: changelog
         file: src/data/changelog.json
         format: json
+        description: 管理 /changelog/ 更新日志时间线（最新 4 条也会自动同步展示在“关于我”页面）。
         fields:
           - { label: 页面标题, name: title, widget: string }
           - { label: 页面介绍, name: description, widget: text }
@@ -836,39 +1138,19 @@ collections:
             widget: list
             summary: "{{fields.date}} · {{fields.title}}"
             fields:
-              - {
-                  label: 日期,
-                  name: date,
-                  widget: datetime,
-                  format: YYYY-MM-DD,
-                  date_format: YYYY-MM-DD,
-                  time_format: false,
-                }
+              - { label: 日期, name: date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
               - { label: 标题, name: title, widget: string }
               - { label: 摘要, name: description, widget: text }
-              - {
-                  label: 标签,
-                  name: tags,
-                  widget: list,
-                  field: { label: 标签, name: tag, widget: string },
-                }
-              - { label: 图标, name: icon, widget: icon-picker, hint: 直接按用途搜索并选择；“闪光 / 大更新”适合综合性更新。 }
-              - {
-                  label: 强调色,
-                  name: accent,
-                  widget: color-palette,
-                  hint: 从带用途说明的色板中选择，也可以打开系统颜色选择器。,
-                }
-              - {
-                  label: 变更内容,
-                  name: changes,
-                  widget: list,
-                  field: { label: 变更, name: change, widget: string },
-                }
+              - { label: 标签, name: tags, widget: list, field: { label: 标签, name: tag, widget: string } }
+              - { label: 图标, name: icon, widget: icon-picker }
+              - { label: 强调色, name: accent, widget: color-palette }
+              - { label: 变更内容, name: changes, widget: list, field: { label: 变更, name: change, widget: string } }
+
       - label: 工具页
         name: tools
         file: src/data/tools.json
         format: json
+        description: 管理 /tools/ 工具导航页的分组与快捷卡片。
         fields:
           - { label: 页面标题, name: title, widget: string }
           - { label: 页面介绍, name: description, widget: text }
@@ -880,154 +1162,235 @@ collections:
             fields:
               - { label: 分组标题, name: title, widget: string }
               - { label: 分组说明, name: description, widget: text }
-              - label: 工具
+              - label: 工具列表
                 name: items
                 widget: list
                 summary: "{{fields.name}}"
                 fields:
                   - { label: 名称, name: name, widget: string }
                   - { label: 说明, name: description, widget: text }
-                  - { label: 图标, name: icon, widget: icon-picker, hint: 可按工具用途或品牌名称搜索。 }
+                  - { label: 图标, name: icon, widget: icon-picker }
                   - { label: 链接, name: url, widget: string }
-                  - {
-                      label: 标签,
-                      name: tags,
-                      widget: list,
-                      field: { label: 标签, name: tag, widget: string },
-                    }
-                  - {
-                      label: 强调色,
-                      name: accent,
-                      widget: color-palette,
-                      hint: 选择工具卡片的识别色；苍蓝适合通用站内工具。,
-                    }
-      - label: 图库与相册
-        name: gallery
-        file: src/data/gallery.json
-        format: json
-        fields:
-          - { label: 页面标题, name: title, widget: string }
-          - { label: 页面介绍, name: description, widget: text }
-          - {
-              label: 瀑布流最小列宽,
-              name: columnWidth,
-              widget: number,
-              value_type: int,
-              min: 180,
-              max: 420,
-              default: 240,
-            }
-          - label: 相册
-            name: albums
-            widget: list
-            summary: "{{fields.name}} · {{fields.id}}"
-            fields:
-              - {
-                  label: 相册标识,
-                  name: id,
-                  widget: string,
-                  hint: 只使用英文、数字和短横线，例如 campus-2026；发布后不要随意修改。,
-                }
-              - { label: 相册名称, name: name, widget: string }
-              - {
-                  label: 相册说明,
-                  name: description,
-                  widget: text,
-                  required: false,
-                }
-              - {
-                  label: 日期,
-                  name: date,
-                  widget: string,
-                  required: false,
-                  hint: 可填写 2026-09 或“研一秋季”。,
-                }
-              - { label: 地点, name: location, widget: string, required: false }
-              - {
-                  label: 标签,
-                  name: tags,
-                  widget: list,
-                  required: false,
-                  field: { label: 标签, name: tag, widget: string },
-                }
-              - { label: 封面, name: cover, widget: image, required: false }
-              - label: 相册照片
-                name: photos
-                widget: list
-                required: false
-                hint: 这里就是前台相册中的照片，可新增、替换、删除和拖动排序；保存发布后前台自动同步。
-                field: { label: 照片, name: photo, widget: image }
-              - {
-                  label: 访问密码,
-                  name: password,
-                  widget: string,
-                  required: false,
-                }
-              - {
-                  label: 密码提示,
-                  name: passwordHint,
-                  widget: string,
-                  required: false,
-                }
-      - label: 友链页面
-        name: friends
-        file: src/data/friends.json
-        format: json
-        fields:
-          - { label: 页面标题, name: title, widget: string }
-          - { label: 页面介绍, name: description, widget: text }
-          - {
-              label: 显示补充正文,
-              name: showCustomContent,
-              widget: boolean,
-              default: false,
-              hint: 正文在“独立页面正文 → 友链补充正文”编辑。,
-            }
-          - {
-              label: 显示评论,
-              name: showComment,
-              widget: hidden,
-              default: false,
-            }
-          - {
-              label: 随机排序,
-              name: randomizeSort,
-              widget: boolean,
-              default: false,
-            }
-          - label: 友链列表
-            name: items
-            widget: list
-            summary: "{{fields.title}} · {{fields.siteurl}}"
-            fields:
-              - { label: 名称, name: title, widget: string }
-              - { label: 头像, name: imgurl, widget: image }
-              - { label: 简介, name: desc, widget: text }
-              - { label: 网址, name: siteurl, widget: string }
-              - {
-                  label: 标签,
-                  name: tags,
-                  widget: list,
-                  required: false,
-                  field: { label: 标签, name: tag, widget: string },
-                }
-              - {
-                  label: 排序权重,
-                  name: weight,
-                  widget: number,
-                  value_type: int,
-                  default: 0,
-                }
-              - { label: 启用, name: enabled, widget: boolean, default: true }
+                  - { label: 标签, name: tags, widget: list, field: { label: 标签, name: tag, widget: string } }
+                  - { label: 强调色, name: accent, widget: color-palette }
 
-  - name: media_library
-    label: 视觉素材索引
-    description: 统一查找素材路径和用途，不是前台配置。更换前台图片需到对应的壁纸、个人资料、乐境、歌单或相册字段选择图片。修改索引不会自动替换页面，也不会删除原文件。
+      - label: 打赏支持页面
+        name: sponsor
+        file: src/data/sponsor.json
+        format: json
+        description: 管理 /sponsor/ 打赏页的说明、二维码收款方式和鸣谢名单（需在“首页与全局外观 → 页面开关、导航与排版”中开启打赏页面）。
+        fields:
+          - { label: 页面标题（留空使用默认）, name: title, widget: string, required: false }
+          - { label: 页面介绍（留空使用默认）, name: description, widget: text, required: false }
+          - { label: 打赏用途说明, name: usage, widget: text, required: false }
+          - { label: 在文章底部显示打赏入口按钮, name: showButtonInPost, widget: boolean, default: true }
+          - { label: 显示打赏鸣谢名单, name: showSponsorsList, widget: boolean, default: false }
+          - { label: 允许页面底部评论, name: showComment, widget: boolean, default: true }
+          - label: 收款方式
+            name: methods
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { label: 方式名称, name: name, widget: string }
+              - { label: 图标, name: icon, widget: icon-picker }
+              - { label: 收款二维码图片, name: qrCode, widget: image, required: false }
+              - { label: 外部打赏链接（选填）, name: link, widget: string, required: false }
+              - { label: 引导说明, name: description, widget: string, required: false }
+              - { label: 启用此方式, name: enabled, widget: boolean, default: true }
+          - label: 打赏鸣谢名单
+            name: sponsors
+            widget: list
+            required: false
+            summary: "{{fields.name}} · {{fields.amount}}"
+            fields:
+              - { label: 昵称, name: name, widget: string }
+              - { label: 金额, name: amount, widget: string, required: false }
+              - { label: 日期, name: date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, required: false }
+              - { label: 头像（选填）, name: avatar, widget: image, required: false }
+              - { label: 留言（选填）, name: message, widget: string, required: false }
+
+      - label: 其他页面文案（说说/朋友圈/追番/番组/归档/RSS/404）
+        name: pages_copy
+        file: src/data/pages-copy.json
+        format: json
+        description: 集中编辑其余全部前台页面的标题、导语和空状态提示，让前台每一页的文案都能在后台同步修改。
+        fields:
+          - label: 说说页面（/dynamic/）
+            name: dynamic
+            widget: object
+            fields:
+              - { label: 页面标题, name: title, widget: string }
+              - { label: 页面介绍, name: description, widget: text }
+              - label: 展示样式
+                name: layout
+                widget: select
+                default: timeline
+                options:
+                  - { label: 朋友圈时间线（推荐）, value: timeline }
+                  - { label: 独立卡片, value: cards }
+              - { label: 空状态标题, name: emptyTitle, widget: string, required: false }
+              - { label: 空状态说明, name: emptyText, widget: text, required: false }
+              - { label: 底部结束语, name: endLabel, widget: string, required: false }
+          - label: 朋友圈页面（/moments/）
+            name: moments
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 页面标题, name: title, widget: string }
+              - { label: 页面元数据描述, name: description, widget: text }
+              - { label: 页面头部副标题, name: headerSubtitle, widget: text }
+              - { label: 随机文章卡片主标, name: randomTitle, widget: string }
+              - { label: 随机文章卡片副标, name: randomSubLabel, widget: string }
+              - { label: 未订阅站点提示后缀, name: unsubscribedSuffix, widget: string }
+          - label: 追番页面（/anime/）
+            name: anime
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 页面标题, name: title, widget: string }
+              - { label: 页面简介, name: description, widget: text }
+          - label: 番组计划页面（/bangumi/）
+            name: bangumi
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 页面标题, name: title, widget: string }
+              - { label: 页面简介, name: description, widget: text }
+          - label: 归档 / 分类 / 标签 / 搜索页面
+            name: archive
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 归档页标题, name: title, widget: string }
+              - { label: 分类页标题, name: categoriesTitle, widget: string }
+              - { label: 分类页副标题, name: categoriesSubtitle, widget: string }
+              - { label: 标签页标题, name: tagsTitle, widget: string }
+              - { label: 标签页副标题, name: tagsSubtitle, widget: string }
+              - { label: 搜索页标题, name: searchTitle, widget: string }
+              - { label: 搜索页简介（选填）, name: searchDescription, widget: text, required: false }
+          - label: RSS 订阅页面（/rss/）
+            name: rss
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 页面标题, name: title, widget: string }
+              - { label: 页面元数据描述, name: description, widget: string }
+              - { label: 头部引导副标题, name: subtitle, widget: text }
+              - { label: “什么是 RSS”小标题, name: whatIsTitle, widget: string }
+              - { label: “什么是 RSS”介绍文案, name: whatIsDescription, widget: text }
+              - { label: 推荐阅读器提示, name: howToUse, widget: text }
+          - label: 404 未找到页面
+            name: notFound
+            widget: object
+            collapsed: true
+            fields:
+              - { label: 404 主标题, name: title, widget: string }
+              - { label: 404 说明文案, name: description, widget: text }
+              - { label: 返回首页按钮文字, name: backButton, widget: string }
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 四、系统集成与素材库（外部服务 / 视觉素材索引）
+  # ───────────────────────────────────────────────────────────────────────────
+  - name: system_assets
+    label: 系统集成与素材库
+    description: 管理 Bilibili、Bangumi、Umami、评论系统等外部公开接入参数，以及站内图片/动图的检索台账。请勿在此填写私密密钥。
+    editor:
+      preview: false
     files:
-      - label: 网站视觉素材
+      - label: 外部服务、评论与统计
+        name: integrations
+        file: src/data/integrations.json
+        format: json
+        description: 配置追番/番组数据源、Umami 统计、评论系统和随机文章封面回退。仅填写公开 ID/URL，切勿写入私密 Token。
+        fields:
+          - {
+              label: Bilibili 公开 UID（追番页）,
+              name: bilibiliUid,
+              widget: string,
+              required: false,
+              hint: 填写 B 站个人空间公开数字 UID，留空则不拉取 B 站追番。,
+            }
+          - label: Bangumi 番组计划配置
+            name: bangumi
+            widget: object
+            fields:
+              - { label: Bangumi 用户名 / ID, name: userId, widget: string, required: false }
+              - label: 数据拉取模式
+                name: mode
+                widget: select
+                default: dynamic
+                options:
+                  - { label: 浏览器实时获取（dynamic，推荐）, value: dynamic }
+                  - { label: 构建时静态拉取（static）, value: static }
+              - { label: Bangumi API 地址, name: apiUrl, widget: string, default: https://bgmapi.anibt.net }
+              - { label: 条目详情页基地址, name: subjectBaseUrl, widget: string, default: https://bgmmi.anibt.net/subject/ }
+              - {
+                  label: 分类标签显示顺序,
+                  name: categoryOrder,
+                  widget: list,
+                  default: [anime, book, music, game],
+                  field: { label: 类型（anime/book/music/game）, name: category, widget: string },
+                }
+          - label: Umami 访问统计（公开配置）
+            name: umami
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Umami Website ID, name: websiteId, widget: string, required: false, hint: 留空即关闭 Umami 统计。 }
+              - { label: Umami 脚本地址, name: scriptUrl, widget: string, default: https://cloud.umami.is/script.js }
+              - { label: Umami Share ID（公开分享用，选填）, name: shareId, widget: string, required: false }
+              - { label: Umami Share API 地址, name: shareApiBase, widget: string, default: https://cloud.umami.is/analytics/us }
+              - { label: 在侧栏个人卡片显示访客统计, name: showSiteStats, widget: boolean, default: false }
+              - { label: 在文章页显示阅读量, name: showPageViews, widget: boolean, default: false }
+              - { label: 追踪外链点击, name: trackOutboundLinks, widget: boolean, default: true }
+          - label: 评论系统配置（留言板与文章评论）
+            name: comment
+            widget: object
+            collapsed: true
+            fields:
+              - label: 评论系统类型
+                name: type
+                widget: select
+                default: none
+                options:
+                  - { label: 暂不启用（none）, value: none }
+                  - { label: Waline, value: waline }
+                  - { label: Twikoo, value: twikoo }
+                  - { label: Giscus（GitHub Discussions）, value: giscus }
+                  - { label: Artalk, value: artalk }
+                  - { label: Disqus, value: disqus }
+              - { label: Waline 服务端 URL, name: walineServerUrl, widget: string, required: false }
+              - label: Waline 登录模式
+                name: walineLogin
+                widget: select
+                default: enable
+                options:
+                  - { label: 允许匿名与登录（enable）, value: enable }
+                  - { label: 仅允许匿名（disable）, value: disable }
+                  - { label: 强制登录（force）, value: force }
+              - { label: Twikoo 环境地址（envId）, name: twikooEnvId, widget: string, required: false }
+              - { label: Giscus 仓库（owner/repo）, name: giscusRepo, widget: string, required: false }
+              - { label: Giscus Repo ID, name: giscusRepoId, widget: string, required: false }
+              - { label: Giscus Category 名称, name: giscusCategory, widget: string, required: false }
+              - { label: Giscus Category ID, name: giscusCategoryId, widget: string, required: false }
+              - { label: Artalk 服务端地址, name: artalkServer, widget: string, required: false }
+              - { label: Disqus Shortname, name: disqusShortname, widget: string, required: false }
+          - label: 随机文章封面回退设置
+            name: randomCover
+            widget: object
+            collapsed: true
+            hint: 仅当文章头图填写 "api" 时启用随机封面图。
+            fields:
+              - { label: 开启随机封面 API, name: enable, widget: boolean, default: false }
+              - { label: 接口失败时的兜底图片, name: fallback, widget: image, required: false }
+              - { label: 显示加载动画, name: showLoading, widget: boolean, default: false }
+              - { label: 随机图 API 列表, name: apis, widget: list, required: false, field: { label: 接口地址, name: api, widget: string } }
+
+      - label: 视觉素材索引
         name: site_visual_assets
         file: src/data/media-library.json
         format: json
+        description: 统一登记图片/动图名称和用途，方便在壁纸与聆听室取景器的“从已有素材选择”里快速搜索。修改台账不会自动替换前台图片，也不会删除原文件。
         fields:
           - { label: 素材库名称, name: title, widget: string }
           - { label: 使用说明, name: description, widget: text }
@@ -1036,24 +1399,12 @@ collections:
             widget: list
             summary: "{{fields.name}} · {{fields.kind}}"
             fields:
-              - {
-                  label: 素材标识,
-                  name: id,
-                  widget: string,
-                  hint: 建议使用英文、数字和短横线，发布后不要随意修改。,
-                }
+              - { label: 素材标识, name: id, widget: string, hint: 建议使用英文、数字和短横线，发布后不要随意修改。 }
               - { label: 素材名称, name: name, widget: string }
-              - {
-                  label: 类型,
-                  name: kind,
-                  widget: select,
-                  options: [图片, 动图],
-                }
+              - label: 类型
+                name: kind
+                widget: select
+                options: [图片, 动图]
               - { label: 图片或动图, name: src, widget: image }
               - { label: 当前用途, name: usage, widget: text }
-              - {
-                  label: 备注,
-                  name: note,
-                  widget: text,
-                  required: false,
-                }
+              - { label: 备注, name: note, widget: text, required: false }

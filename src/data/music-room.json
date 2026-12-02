@@ -1,4 +1,13 @@
 {
+  "foyerPage": {
+    "title": "乐境",
+    "intro": "回忆这片海，让音乐带你游。",
+    "heroImage": "/assets/images/roxy/roxy-motion-loop.gif",
+    "heroImageAlt": "洛琪希与流动的水光",
+    "referenceTitle": "第一段乐境：旅人の唄",
+    "referenceText": "心怀仁慈思慕，爱意触手可得。",
+    "referenceMeta": "旅人の唄"
+  },
   "enabled": true,
   "title": "聆听室",
   "intro": "把时间留给一首歌。",

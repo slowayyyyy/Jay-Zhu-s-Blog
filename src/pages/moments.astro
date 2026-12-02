@@ -1,14 +1,26 @@
 ---
 import { Icon } from "astro-icon/components";
 import { getEnabledFriends, siteConfig } from "@/config";
+import pagesCopy from "@/data/pages-copy.json";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { loadFriendsFeed } from "@/utils/friends-feed";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
 const friends = getEnabledFriends();
 const feed = await loadFriendsFeed(friends);
-const title = "朋友圈";
-const description = "把友链博客最近写下的文章，收进一条轻盈的时间线。";
+const momentsCopy = pagesCopy.moments;
+const title = momentsCopy.title?.trim() || "朋友圈";
+const description =
+	momentsCopy.description?.trim() ||
+	"把友链博客最近写下的文章，收进一条轻盈的时间线。";
+const headerSubtitle =
+	momentsCopy.headerSubtitle?.trim() ||
+	"来自友链站点的最近更新，偶尔路过，也别忘了留下你的脚印。";
+const randomTitle = momentsCopy.randomTitle?.trim() || "随机一篇文章";
+const randomSubLabel = momentsCopy.randomSubLabel?.trim() || "随手翻翻";
+const unsubscribedSuffix =
+	momentsCopy.unsubscribedSuffix?.trim() ||
+	"如有需要，请与本站站长联系添加 RSS/Atom";
 
 const normalizeFriendUrl = (url: string | undefined | null) =>
 	(url ?? "")
@@ -55,8 +67,8 @@ const randomArticleItems = JSON.stringify(
 					<Icon is:inline name="material-symbols:rss-feed-rounded" />
 				</div>
 				<div>
-					<h1 id="moments-title">朋友圈</h1>
-					<p>来自友链站点的最近更新，偶尔路过，也别忘了留下你的脚印。</p>
+					<h1 id="moments-title">{title}</h1>
+					<p>{headerSubtitle}</p>
 				</div>
 			</div>
 			<div class="moments-stats" aria-label="朋友圈更新统计">
@@ -73,7 +85,7 @@ const randomArticleItems = JSON.stringify(
 				<p class="moments-unsubscribed" role="status">
 					<Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" />
 					<span>
-						未订阅的站点：{unsubscribedFriends.map((friend) => friend.title).join("、")}，如有需要，请与本站站长联系添加 RSS/Atom
+						未订阅的站点：{unsubscribedFriends.map((friend) => friend.title).join("、")}，{unsubscribedSuffix}
 					</span>
 				</p>
 			)}
@@ -82,7 +94,7 @@ const randomArticleItems = JSON.stringify(
 				data-random-article
 				data-items={randomArticleItems}
 				data-state="loading"
-				aria-label="随机一篇文章"
+				aria-label={randomTitle}
 			>
 				<svg class="moments-random-article__filters" aria-hidden="true" focusable="false" width="0" height="0">
 					<defs>
@@ -110,8 +122,8 @@ const randomArticleItems = JSON.stringify(
 				</div>
 				<div class="moments-random-article__body">
 					<div class="moments-random-article__eyebrow">
-						<span>随机一篇文章</span>
-						<span>随手翻翻</span>
+						<span>{randomTitle}</span>
+						<span>{randomSubLabel}</span>
 						<span
 							class="moment-identity-badge moments-random-article__badge"
 							data-random-article-badge

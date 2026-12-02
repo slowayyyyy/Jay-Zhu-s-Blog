@@ -1,19 +1,22 @@
+import integrations from "../data/integrations.json";
 import type { AnalyticsConfig } from "../types/analyticsConfig";
-import azureContent from "../data/azure-content.json";
+
+const umami = integrations.umami;
 
 export const analyticsConfig: AnalyticsConfig = {
 	googleAnalyticsId: "",
 	microsoftClarityId: "",
 	umamiAnalytics: {
-		websiteId: azureContent.integrations.umamiWebsiteId?.trim() || "",
-		scriptUrl: azureContent.integrations.umamiScriptUrl,
-		shareId: "",
-		shareApiBase: "https://cloud.umami.is/analytics/us",
+		websiteId: umami.websiteId?.trim() || "",
+		scriptUrl: umami.scriptUrl?.trim() || "https://cloud.umami.is/script.js",
+		shareId: umami.shareId?.trim() || "",
+		shareApiBase:
+			umami.shareApiBase?.trim() || "https://cloud.umami.is/analytics/us",
 		historicalStats: { visitors: 0, pageviews: 0 },
-		showPageViews: false,
-		showSiteStats: false,
+		showPageViews: Boolean(umami.showPageViews),
+		showSiteStats: Boolean(umami.showSiteStats),
 		replaysScriptUrl: "",
-		trackOutboundLinks: true,
+		trackOutboundLinks: umami.trackOutboundLinks !== false,
 		collectWebVitals: false,
 		replays: {
 			enabled: false,

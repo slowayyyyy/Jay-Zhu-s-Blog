@@ -1,12 +1,17 @@
 ---
 import { Icon } from "astro-icon/components";
+import pagesCopy from "@/data/pages-copy.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/url-utils";
+
+const notFoundTitle = pagesCopy.notFound.title?.trim() || i18n(I18nKey.notFoundTitle);
+const notFoundDesc = pagesCopy.notFound.description?.trim() || i18n(I18nKey.notFoundDescription);
+const backButton = pagesCopy.notFound.backButton?.trim() || i18n(I18nKey.backToHome);
 ---
 
-<MainGridLayout title={i18n(I18nKey.notFound)} description={i18n(I18nKey.notFoundDescription)}>
+<MainGridLayout title={i18n(I18nKey.notFound)} description={notFoundDesc}>
     <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-96">
         <div class="card-base z-10 px-9 py-12 relative w-full flex flex-col items-center justify-center text-center">
             <!-- 404 大号数字 -->
@@ -21,12 +26,12 @@ import { url } from "@/utils/url-utils";
             
             <!-- 标题 -->
             <div class="text-3xl md:text-4xl font-bold mb-4 text-90">
-                {i18n(I18nKey.notFoundTitle)}
+                {notFoundTitle}
             </div>
             
             <!-- 描述 -->
             <p class="text-lg text-75 mb-8 max-w-md">
-                {i18n(I18nKey.notFoundDescription)}
+                {notFoundDesc}
             </p>
             
             <!-- 返回首页按钮 -->
@@ -35,7 +40,7 @@ import { url } from "@/utils/url-utils";
                 class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-white rounded-(--radius-large) hover:bg-(--btn-content) transition-colors duration-200 font-medium"
             >
                 <Icon is:inline name="material-symbols:home" class="text-xl" />
-                {i18n(I18nKey.backToHome)}
+                {backButton}
             </a>
             
             <!-- 装饰性元素 -->

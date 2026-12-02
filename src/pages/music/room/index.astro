@@ -2,11 +2,11 @@
 import { Icon } from "astro-icon/components";
 import MusicPlayer from "@/components/features/MusicPlayer.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import azureContent from "@/data/azure-content.json";
+import musicPlaylist from "@/data/music-playlist.json";
 import room from "@/data/music-room.json";
 import { musicLibrary, selectTracks, cropStyle, coverFocusStyle, listeningNotes } from "@/lib/music-library.mjs";
 import { roomPresentation } from "@/lib/music-room-settings.mjs";
-const library = musicLibrary(azureContent.playlist);
+const library = musicLibrary(musicPlaylist.playlist);
 const collections = room.collections || [];
 const notes = listeningNotes(library);
 const firstNote = notes.find(note=>note.index===0);

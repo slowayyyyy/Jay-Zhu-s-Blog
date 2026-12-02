@@ -12,6 +12,7 @@ import {
 	getEnabledFriends,
 	siteConfig,
 } from "@/config";
+import friendsData from "@/data/friends.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -59,7 +60,9 @@ const friendsAiRecommendationSegments: Array<{
 	href?: string;
 }> = [
 	{
-		text: "友链会连接到同样认真写作的人。当前名单仍在整理；添加朋友后，这里会自动生成卡片、订阅动态，并加入桌面端的友链漫游舱。",
+		text:
+			friendsData.bannerNote?.trim() ||
+			"友链会连接到同样认真写作的人。当前名单仍在整理；添加朋友后，这里会自动生成卡片、订阅动态，并加入桌面端的友链漫游舱。",
 	},
 ];
 const friendsAiRecommendation = friendsAiRecommendationSegments

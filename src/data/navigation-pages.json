@@ -1,0 +1,51 @@
+{
+  "pages": {
+    "friends": true,
+    "sponsor": false,
+    "guestbook": true,
+    "bangumi": true,
+    "gallery": true,
+    "anime": true
+  },
+  "navLabels": {
+    "home": "主页",
+    "dynamic": "说说",
+    "music": "乐境",
+    "articlesGroup": "文章",
+    "archive": "归档",
+    "categories": "分类",
+    "tags": "标签",
+    "changelog": "更新日志",
+    "friends": "友链",
+    "moments": "朋友圈",
+    "guestbook": "留言",
+    "myGroup": "我的",
+    "gallery": "相册",
+    "anime": "追番",
+    "bangumi": "番组计划",
+    "tools": "工具",
+    "aboutGroup": "关于",
+    "sponsor": "打赏",
+    "about": "关于我"
+  },
+  "postList": {
+    "categoryBar": true,
+    "foldArticle": true,
+    "postsPerPage": 12,
+    "defaultMode": "grid",
+    "mobileDefaultMode": "grid",
+    "allowSwitch": true,
+    "gridMasonry": false,
+    "gridColumnWidth": 340,
+    "showTags": true,
+    "tagCount": 2,
+    "descriptionLines": 2,
+    "showStatsIcons": true
+  },
+  "postDetail": {
+    "enableCoverInPost": true,
+    "showLastModified": true,
+    "outdatedThreshold": 30,
+    "sharePoster": true
+  }
+}

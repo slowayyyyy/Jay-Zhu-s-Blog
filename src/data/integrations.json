@@ -1,0 +1,46 @@
+{
+  "bilibiliUid": "398487766",
+  "bangumi": {
+    "userId": "",
+    "mode": "dynamic",
+    "apiUrl": "https://bgmapi.anibt.net",
+    "subjectBaseUrl": "https://bgmmi.anibt.net/subject/",
+    "categoryOrder": [
+      "anime",
+      "book",
+      "music",
+      "game"
+    ]
+  },
+  "umami": {
+    "websiteId": "",
+    "scriptUrl": "https://cloud.umami.is/script.js",
+    "shareId": "",
+    "shareApiBase": "https://cloud.umami.is/analytics/us",
+    "showSiteStats": false,
+    "showPageViews": false,
+    "trackOutboundLinks": true
+  },
+  "comment": {
+    "type": "none",
+    "walineServerUrl": "",
+    "walineLogin": "enable",
+    "twikooEnvId": "https://twikoo.vercel.app",
+    "giscusRepo": "slowayyyyy/Jay-Zhu-s-Blog",
+    "giscusRepoId": "",
+    "giscusCategory": "General",
+    "giscusCategoryId": "",
+    "artalkServer": "https://artalk.example.com/",
+    "disqusShortname": ""
+  },
+  "randomCover": {
+    "enable": false,
+    "fallback": "/assets/images/roxy/field-journey.jpg",
+    "showLoading": false,
+    "apis": [
+      "https://t.alcy.cc/pc",
+      "https://www.dmoe.cc/random.php",
+      "https://uapis.cn/api/v1/random/image?category=acg&type=pc"
+    ]
+  }
+}

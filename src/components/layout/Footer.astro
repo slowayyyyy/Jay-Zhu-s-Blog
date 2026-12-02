@@ -2,9 +2,21 @@
 import { Icon } from "astro-icon/components";
 import animalsImage from "@/assets/images/footer-animals.webp";
 import { profileConfig, siteConfig } from "@/config";
+import siteAppearance from "@/data/site-appearance.json";
 import { url } from "@/utils/url-utils";
 
 import "@/styles/footer.css";
+
+const footerSettings = siteAppearance.footer;
+const showAnimals = footerSettings.showAnimals !== false;
+const showTechStack = footerSettings.showTechStack !== false;
+const copyrightName = footerSettings.copyrightName?.trim() || profileConfig.name;
+const licenseBadge = footerSettings.licenseBadge?.trim() || "BY-NC-SA";
+const runtimePrefix = footerSettings.runtimePrefix?.trim() || "本站已运行";
+const poweredByLabel =
+	footerSettings.poweredByLabel?.trim() ||
+	`Aemeath ${siteConfig.themeVersion || "V1.1.1"}`;
+const customNotice = footerSettings.customNotice?.trim() || "";
 
 const currentYear = new Date().getFullYear();
 const startAt = new Date(`${siteConfig.siteStartDate}T00:00:00+08:00`);
@@ -53,11 +65,15 @@ const techStack = [
 ---
 
 <div class="site-footer-stage" data-pagefind-ignore="all">
+	{(showAnimals || showTechStack) && (
 	<section class="site-footer-kept-layers" aria-label="页脚装饰与技术栈">
+		{showAnimals && (
 		<div class="site-footer-animals" aria-label="一排可爱的动物装饰">
 			<img src={animalsImage.src} alt="一排可爱的动物装饰" width="852" height="109" loading="lazy" />
 		</div>
+		)}
 
+		{showTechStack && (
 		<div class="site-footer-stack" aria-label="本站使用的技术">
 			{techStack.map((item) => (
 				<span class={`site-footer-stack__badge site-footer-stack__badge--${item.tone}`}>
@@ -65,10 +81,12 @@ const techStack = [
 					<span>{item.label}</span>
 				</span>
 			))}
-			<span class="site-footer-stack__badge site-footer-stack__badge--quiet">© {currentYear} / BY-NC-SA</span>
+			<span class="site-footer-stack__badge site-footer-stack__badge--quiet">© {currentYear} / {licenseBadge}</span>
 		</div>
+		)}
 
 	</section>
+	)}
 
 	<footer id="site-footer" class="site-footer transition" aria-label="网站页脚">
 		<div class="site-footer__inner-border" aria-hidden="true"></div>
@@ -154,7 +172,7 @@ const techStack = [
 					</svg>
 				</div>
 				<time data-runtime datetime={siteConfig.siteStartDate} title={`起算日期：${siteConfig.siteStartDate}`}>
-					本站已运行 <strong>{initialDays}</strong> 天 <strong>{initialHours}</strong> 小时 <strong>{initialMinutes}</strong> 分 <strong>{initialSeconds}</strong> 秒
+					{runtimePrefix} <strong>{initialDays}</strong> 天 <strong>{initialHours}</strong> 小时 <strong>{initialMinutes}</strong> 分 <strong>{initialSeconds}</strong> 秒
 				</time>
 				<span class="site-footer__runtime-sparkle" aria-hidden="true">✦</span>
 			</div>
@@ -166,7 +184,7 @@ const techStack = [
 			</div>
 
 			<div class="site-footer__meta">
-				<span>© {currentYear} {profileConfig.name}. All Rights Reserved.</span>
+				<span>© {currentYear} {copyrightName}. All Rights Reserved.</span>
 				<span class="site-footer__meta-separator" aria-hidden="true"></span>
 				<a href={url("rss.xml")}>
 					<Icon name="material-symbols:rss-feed-rounded" aria-hidden="true" />
@@ -191,15 +209,16 @@ const techStack = [
 				<span>Powered by</span>
 				<a href="https://astro.build" target="_blank" rel="noreferrer">Astro</a>
 				<span>&amp;</span>
-				<span class="site-footer__powered-name">Aemeath {siteConfig.themeVersion || "V1.1.1"}</span>
+				<span class="site-footer__powered-name">{poweredByLabel}</span>
 				<span class="site-footer__powered-star" aria-hidden="true">✦</span>
 				<span class="site-footer__powered-dots" aria-hidden="true">• • •</span>
 			</div>
+			{customNotice && <p class="site-footer__custom-notice" style="margin:.45rem 0 0;font-size:.76rem;opacity:.82;text-align:center">{customNotice}</p>}
 		</div>
 	</footer>
 </div>
 
-<script is:inline define:vars={{ startAt: startAt.getTime() }}>
+<script is:inline define:vars={{ startAt: startAt.getTime(), runtimePrefix }}>
 	const renderFooterRuntime = () => {
 		const runtime = document.querySelector("[data-runtime]");
 		if (!runtime) return;
@@ -209,7 +228,17 @@ const techStack = [
 		const hours = Math.floor((seconds % 86400) / 3600);
 		const minutes = Math.floor((seconds % 3600) / 60);
 		const secs = seconds % 60;
-		runtime.innerHTML = `本站已运行 <strong>${days}</strong> 天 <strong>${hours}</strong> 小时 <strong>${minutes}</strong> 分 <strong>${secs}</strong> 秒`;
+		runtime.replaceChildren(
+			document.createTextNode(`${runtimePrefix} `),
+			Object.assign(document.createElement("strong"), { textContent: String(days) }),
+			document.createTextNode(" 天 "),
+			Object.assign(document.createElement("strong"), { textContent: String(hours) }),
+			document.createTextNode(" 小时 "),
+			Object.assign(document.createElement("strong"), { textContent: String(minutes) }),
+			document.createTextNode(" 分 "),
+			Object.assign(document.createElement("strong"), { textContent: String(secs) }),
+			document.createTextNode(" 秒"),
+		);
 	};
 
 	if (window.__siteFooterRuntimeInterval) window.clearInterval(window.__siteFooterRuntimeInterval);

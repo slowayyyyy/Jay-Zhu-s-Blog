@@ -126,7 +126,7 @@ body.is-home.immersive-home .banner-home-text-overlay { padding: 1.25rem !import
 	display: grid;
 	flex: 1;
 	min-width: 0;
-	font-size: clamp(1rem, 1.35vw, 1.15rem) !important;
+	font-size: min(var(--banner-subtitle-size, 1.15rem), 4.8vw) !important;
 	line-height: 1.7 !important;
 	font-weight: 500;
 	translate: none;

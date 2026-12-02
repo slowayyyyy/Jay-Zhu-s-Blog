@@ -58,6 +58,11 @@ export const ADMIN_ICON_OPTIONS = [
 		recommended: true,
 	},
 	{
+		value: 'material-symbols:water-drop-outline-rounded',
+		label: '水滴描边 / 导航标志',
+		group: '状态与更新',
+	},
+	{
 		value: 'material-symbols:edit-note-rounded',
 		label: '写作 / 博客',
 		group: '内容与创作',
@@ -244,6 +249,7 @@ export const ADMIN_ICON_OPTIONS = [
 	{ value: 'fa7-brands:x-twitter', label: 'X / Twitter', group: '品牌与订阅' },
 	{ value: 'fa7-brands:linkedin', label: 'LinkedIn', group: '品牌与订阅' },
 	{ value: 'fa7-brands:weixin', label: '微信', group: '品牌与订阅' },
+	{ value: 'fa7-brands:alipay', label: '支付宝', group: '品牌与订阅' },
 	{ value: 'fa7-brands:weibo', label: '微博', group: '品牌与订阅' },
 	{ value: 'fa7-brands:discord', label: 'Discord', group: '品牌与订阅' },
 	{ value: 'fa7-brands:youtube', label: 'YouTube', group: '品牌与订阅' },

@@ -1,5 +1,6 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import sidebarWidgets from "@/data/sidebar-widgets.json";
 import type { WidgetComponentConfig } from "@/types/config";
 
 interface Props {
@@ -9,15 +10,17 @@ interface Props {
 }
 
 const { class: className, style } = Astro.props;
+const scheduleTitle = sidebarWidgets.schedule?.title?.trim() || "时间进度";
+const nextLabel = sidebarWidgets.schedule?.nextLabel?.trim() || "距离下一站";
 ---
 
 <WidgetLayout
 	id="schedule-progress"
-	name="时间进度"
+	name={scheduleTitle}
 	class={className}
 	style={style}
 >
-	<schedule-progress>
+	<schedule-progress data-next-label={nextLabel}>
 		<div class="progress-list">
 			<div class="progress-row" data-kind="year">
 				<span class="progress-percent">--%</span>
@@ -487,12 +490,13 @@ const { class: className, style } = Astro.props;
 				this.querySelector<HTMLElement>(".milestone");
 			const isToday = days === 0;
 
+			const nextLabelBase = this.dataset.nextLabel || "距离下一站";
 			if (milestoneElement)
 				milestoneElement.classList.toggle("milestone--today", isToday);
 			if (labelElement)
 				labelElement.textContent = isToday
 					? "今天是"
-					: `距离下一站 · ${next.kind}`;
+					: `${nextLabelBase} · ${next.kind}`;
 			if (nameElement)
 				nameElement.textContent = isToday ? `${next.name}快乐~` : next.name;
 			if (daysElement) daysElement.textContent = isToday ? "" : String(days);

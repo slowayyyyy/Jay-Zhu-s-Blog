@@ -1,7 +1,7 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import type { WidgetComponentConfig } from "@/types/config";
-import azureContent from "@/data/azure-content.json";
+import sidebarWidgets from "@/data/sidebar-widgets.json";
 import { profileConfig } from "@/config/profileConfig";
 
 interface Props {
@@ -11,14 +11,15 @@ interface Props {
 }
 
 const { class: className, style } = Astro.props;
-const dailyQuotes = azureContent.dailyQuotes?.length > 0
-	? azureContent.dailyQuotes
+const quoteTitle = sidebarWidgets.dailyQuotes?.title?.trim() || "今日一言";
+const dailyQuotes = sidebarWidgets.dailyQuotes?.items?.length > 0
+	? sidebarWidgets.dailyQuotes.items
 	: [{ text: "慢一点，也是在向前走。", author: profileConfig.name }];
 ---
 
 <WidgetLayout
 	id="quote-of-the-day"
-	name="今日一言"
+	name={quoteTitle}
 	class={className}
 	style={style}
 >

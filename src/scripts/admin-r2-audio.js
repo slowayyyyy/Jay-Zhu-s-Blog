@@ -93,7 +93,7 @@ export function setupR2AudioWidget({ getGithubAccessToken, isLocalPreview, showS
 				this.props.onChange(payload.path);
 				this.setState({ uploading: false, error: '' });
 				showStatus(
-					`${file.name} 已上传到 R2。请继续保存“全部前台文案与歌单”，等待部署完成后生效。`,
+					`${file.name} 已上传到 R2。请继续保存“音乐曲库与歌单”，等待部署完成后生效。`,
 					'success',
 					7600,
 				);
@@ -128,9 +128,9 @@ export function setupR2AudioWidget({ getGithubAccessToken, isLocalPreview, showS
 				{
 					style: {
 						padding: '14px',
-						border: '1px solid #d7dfe3',
-						borderRadius: '8px',
-						background: '#f8fafb',
+						border: '1px solid #dde5ef',
+						borderRadius: '12px',
+						background: '#f7f9fc',
 					},
 				},
 				value
@@ -165,9 +165,9 @@ export function setupR2AudioWidget({ getGithubAccessToken, isLocalPreview, showS
 							style: {
 								display: 'inline-flex',
 								alignItems: 'center',
-								padding: '8px 13px',
-								borderRadius: '6px',
-								background: this.state.uploading ? '#aab7bc' : '#376d7b',
+								padding: '8px 14px',
+								borderRadius: '8px',
+								background: this.state.uploading ? '#9db2c4' : '#1d6fa5',
 								color: '#fff',
 								cursor: this.state.uploading ? 'wait' : 'pointer',
 								fontWeight: 600,

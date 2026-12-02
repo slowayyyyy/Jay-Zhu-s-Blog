@@ -90,7 +90,7 @@ const controlLabelStyle = {
 
 const rangeStyle = {
 	width: "100%",
-	accentColor: "#2f7283",
+	accentColor: "#1d6fa5",
 };
 
 export function setupImageCropWidget({
@@ -135,6 +135,9 @@ export function setupImageCropWidget({
 		},
 
 		isValid() {
+			const isRequired =
+				readFieldOption(this.props.field, "required", true) !== false;
+			if (!isRequired) return true;
 			return Boolean(normalizeCropValue(this.props.value).src.trim());
 		},
 
@@ -397,9 +400,9 @@ export function setupImageCropWidget({
 					className: this.props.classNameWrapper,
 					style: {
 						padding: "14px",
-						border: "1px solid #d6e0e4",
+						border: "1px solid #dde5ef",
 						borderRadius: "12px",
-						background: "#f8fafb",
+						background: "#f7f9fc",
 					},
 				},
 				h(
@@ -486,9 +489,9 @@ export function setupImageCropWidget({
 							style: {
 								display: "inline-flex",
 								alignItems: "center",
-								padding: "9px 13px",
+								padding: "9px 14px",
 								borderRadius: "8px",
-								background: this.state.uploading ? "#9aabb1" : "#2f7283",
+								background: this.state.uploading ? "#9db2c4" : "#1d6fa5",
 								color: "#fff",
 								cursor: this.state.uploading ? "wait" : "pointer",
 								fontWeight: 650,

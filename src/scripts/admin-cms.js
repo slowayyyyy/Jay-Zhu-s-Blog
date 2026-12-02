@@ -18,6 +18,7 @@ import { setupTagsWidget } from './admin-tags-widget.js';
 import { setupTyporaShortcuts } from './admin-typora-shortcuts.js';
 import { prepareWebImage } from '../lib/web-image.mjs';
 import { setupMomentPreview } from './admin-moment-preview.js';
+import { setupAdminStudioUi } from './admin-studio-ui.js';
 import momentGalleryStyles from '../styles/moment-gallery.css?raw';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -1280,7 +1281,8 @@ export function setupAdminCms() {
 		}
 	};
 
-	const showIdleStatus = (duration = 9600) => {
+	const showIdleStatus = (duration = 4200) => {
+		if (window.innerWidth <= 768) return;
 		showStatus(idleMessage(), 'info', duration);
 	};
 
@@ -1310,9 +1312,13 @@ export function setupAdminCms() {
 	const collectionLabel = (collection) =>
 		({
 			posts: '文章',
-			checkins: '每日打卡',
-			tag_settings: '标签',
-			site_settings: '站点设置',
+			dynamic: '说说',
+			category_settings: '文章分区',
+			tag_settings: '文章标签',
+			site_appearance: '首页与全局外观',
+			music_studio: '音乐与聆听室',
+			pages_content: '个人与独立页面',
+			system_assets: '系统集成与素材',
 		})[collection] ?? '内容';
 
 	const handleContentUpdate = async ({ entry }) => {
@@ -1365,6 +1371,7 @@ export function setupAdminCms() {
 		}, 420);
 	};
 
+	setupAdminStudioUi({ isLocalPreview });
 	idleTimer = window.setTimeout(() => showIdleStatus(), 280);
 	hydratePreviewImages();
 	localizeImageCaptionFields();

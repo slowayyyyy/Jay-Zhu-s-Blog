@@ -332,11 +332,14 @@ R2 桶绑定不含密钥，已在 `wrangler.jsonc` 中声明为
 
 前台个人与站点内容应只从后台管理的数据文件读取，禁止再复制一份硬编码资料：
 
-- `src/data/azure-content.json`：站点信息、公告、每日一言、壁纸、首页、音乐和外部服务。
-- `src/data/profile.json`：个人资料、联系入口、兴趣、技术栈和关于页项目。
-- `src/data/changelog.json`：更新日志。
-- `src/data/tools.json`：工具页。
-- `src/data/gallery.json`、`friends.json`：相册和友链。
+- `src/data/site-appearance.json`：站点 SEO、主题色相/模式、导航栏外观、樱花特效、欢迎弹窗、版权协议与页脚设置。
+- `src/data/home-banner.json`：首页横幅标题/短句池、沉浸首屏开关、壁纸模式/动效、桌面与手机轮播取景及背景视频。
+- `src/data/sidebar-widgets.json`：侧栏公告、今日一言、时段问候、时间进度及 12 个侧栏组件开关。
+- `src/data/navigation-pages.json`：独立页面总开关、19 项顶部导航名称、文章列表排版与详情页开关。
+- `src/data/music-playlist.json`、`src/data/music-room.json`：全站播放器与 16 首曲库、乐境门厅与聆听室视觉。
+- `src/data/profile.json`、`src/data/changelog.json`、`src/data/tools.json`、`src/data/gallery.json`、`src/data/friends.json`、`src/data/sponsor.json`、`src/data/pages-copy.json`：个人资料与各独立页面。
+- `src/data/integrations.json`、`src/data/media-library.json`：外部服务、评论系统、统计与站内视觉素材索引。
+- `src/content/spec/about.md`、`src/content/spec/guestbook.md`：关于我与留言板正文及头图文案。
 
 音乐每条记录同时保存 `src`、`cover` 与 `lrc`，以歌单条目为配对单位。LRC 支持
 直接文本或站内文件地址。每日一言按访客本地日期自动轮换，无需每日发布。
@@ -375,3 +378,11 @@ R2 桶绑定不含密钥，已在 `wrangler.jsonc` 中声明为
 - 2026-09-04 将 `remarkTightInlineFormatting` 接入 Astro 正式 Markdown 管线，使中文标点或汉字紧邻的 `*斜体*`、`**粗体**` 与后台预览一致，不再把分隔星号显示到文章里。
 - 不修改文章源文件；代码、HTML、未配对星号和分隔符内首尾带空格的文本保持原样。
 - 恢复分支：`codex/restore-before-cjk-italic-20260904-024129`；恢复标签：`pre-cjk-italic-20260904-024129`。
+
+## 2026-12-02 后台控制台重构与前后台全量联动
+
+- 操作前基线：`54a9f73e`；恢复分支 `restore/before-admin-overhaul-20261202`；恢复标签 `pre-admin-overhaul-20261202`。
+- 离线配置备份：`/Users/jayzhu/.codex/project-storage/canglan-blog/backups/pre-admin-overhaul-20261202`。
+- 原巨石文件 `src/data/azure-content.json` 已无损拆分为 `site-appearance.json`、`home-banner.json`、`sidebar-widgets.json`、`navigation-pages.json`、`music-playlist.json`、`integrations.json`（及新增 `sponsor.json`、`pages-copy.json`、`guestbook.md` 接入），并在 `public/admin/config.yml` 中重组为 4 大分组 / 8 个集合 / 18 份托管文件。
+- 后台控制台与 Typora 导入页样式物理隔离至 `public/admin/studio.css`，仅由 `/admin/` 与 `/admin/typora/` 按需加载，前台博客页面 0 字节加载后台样式；新增顶部工作栏与 `Alt+K` 前台位置速查面板（`src/scripts/admin-studio-ui.js`）。
+- 仍禁止重新启用 CMS 保存后的 R2 自动清理；详细字段对照见 `docs/BACKEND_CONTENT_MAP.md`。

@@ -1,7 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { musicPlayerConfig } from "@/config/musicConfig";
-import azureContent from "@/data/azure-content.json";
+import musicPlaylist from "@/data/music-playlist.json";
 import roomConfig from "@/data/music-room.json";
 import { cropStyle } from "@/lib/music-library.mjs";
 import I18nKey from "@/i18n/i18nKey";
@@ -26,7 +26,7 @@ const viewConfigStr = JSON.stringify({
 	i18n: {
 		noPlaying: i18n(I18nKey.musicNoPlaying),
 		lyrics: i18n(I18nKey.musicLyrics),
-		noLyrics: azureContent.musicPage.emptyLyrics || i18n(I18nKey.musicNoLyrics),
+		noLyrics: musicPlaylist.player?.emptyLyrics || i18n(I18nKey.musicNoLyrics),
 		loadingLyrics: i18n(I18nKey.musicLoadingLyrics),
 		failedLyrics: i18n(I18nKey.musicFailedLyrics),
 		noSongs: i18n(I18nKey.musicNoSongs),

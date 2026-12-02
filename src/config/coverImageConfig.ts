@@ -1,36 +1,23 @@
+import integrations from "../data/integrations.json";
+import navigationPages from "../data/navigation-pages.json";
 import type { CoverImageConfig } from "../types/coverImageConfig";
 
-/**
- * 文章封面图配置
- *
- * enableInPost - 是否在文章详情页显示封面图
- *
- * 随机封面图使用说明：
- * 1. 在文章的 Frontmatter 中添加 image: "api" 即可使用随机图功能
- * 2. 系统会依次尝试所有配置的 API，全部失败后使用备用图片
- *
- * // 文章 Frontmatter 示例：
- * ---
- * title: 文章标题
- * image: "api"
- * ---
- */
+const randomCover = integrations.randomCover;
+
 export const coverImageConfig: CoverImageConfig = {
-	// 是否在文章详情页显示封面图
-	enableInPost: true,
+	enableInPost: navigationPages.postDetail.enableCoverInPost !== false,
 
 	randomCoverImage: {
-		// 随机封面图功能开关
-		enable: false,
-		// 封面图API列表
-		apis: [
-			"https://t.alcy.cc/pc",
-			"https://www.dmoe.cc/random.php",
-			"https://uapis.cn/api/v1/random/image?category=acg&type=pc",
-		],
-		// API失败时的回退图片路径（相对于src目录或以/开头的public目录路径）
-		fallback: "/assets/images/roxy/field-journey.jpg",
-		// 是否显示加载动画
-		showLoading: false,
+		enable: Boolean(randomCover.enable),
+		apis: randomCover.apis?.length
+			? randomCover.apis
+			: [
+					"https://t.alcy.cc/pc",
+					"https://www.dmoe.cc/random.php",
+					"https://uapis.cn/api/v1/random/image?category=acg&type=pc",
+				],
+		fallback:
+			randomCover.fallback?.trim() || "/assets/images/roxy/field-journey.jpg",
+		showLoading: Boolean(randomCover.showLoading),
 	},
 };

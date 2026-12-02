@@ -1,216 +1,159 @@
 import type { SiteConfig } from "@/types/siteConfig";
-import azureContent from "../data/azure-content.json";
+import integrations from "../data/integrations.json";
+import navigationPages from "../data/navigation-pages.json";
+import siteAppearance from "../data/site-appearance.json";
 
-// 定义站点语言
-// 语言代码，例如：'zh_CN', 'zh_TW', 'en', 'ja', 'ru'。
 const SITE_LANG = "zh_CN";
 
+const logoType =
+	siteAppearance.theme.navbarLogoType === "image" &&
+	siteAppearance.theme.navbarLogoImage?.trim()
+		? "image"
+		: "icon";
+
 export const siteConfig: SiteConfig = {
-	// 站点标题
-	title: azureContent.site.title,
-
-	// 站点副标题
-	subtitle: azureContent.site.subtitle,
-
-	// Aemeath 主题版本
-	themeVersion: "Roxy Edition",
-
-	// 站点 URL
+	title: siteAppearance.site.title,
+	subtitle: siteAppearance.site.subtitle,
+	themeVersion: siteAppearance.site.themeVersion || "Roxy Edition",
 	site_url: "https://jay-zhu-s-blog.pages.dev",
+	description: siteAppearance.site.description,
+	keywords: siteAppearance.site.keywords,
 
-	// 站点描述
-	description: azureContent.site.description,
-
-	// 站点关键词
-	keywords: azureContent.site.keywords,
-
-	// 主题色
 	themeColor: {
-		// 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
-		hue: 220,
-		// 是否对访问者隐藏主题色选择器
-		fixed: false,
-		// 默认模式："light" 亮色，"dark" 暗色，"system" 跟随系统
-		defaultMode: "system",
+		hue: Number.isFinite(siteAppearance.theme.hue)
+			? Math.max(0, Math.min(360, siteAppearance.theme.hue))
+			: 220,
+		fixed: Boolean(siteAppearance.theme.fixed),
+		defaultMode: (["light", "dark", "system"].includes(
+			siteAppearance.theme.defaultMode,
+		)
+			? siteAppearance.theme.defaultMode
+			: "system") as "light" | "dark" | "system",
 	},
 
-	// 页面整体宽度（单位：rem）
-	// 数值越大可以让页面内容区域更宽
-	// 在使用单侧栏边栏时，建议调低一些宽度以获得更好的视觉效果。
-	pageWidth: 96,
+	pageWidth: Number.isFinite(siteAppearance.theme.pageWidth)
+		? Math.max(70, Math.min(120, siteAppearance.theme.pageWidth))
+		: 96,
 
-	// 网站Card样式配置
 	card: {
-		// 是否开启卡片边框和阴影，开启后让网站更有立体感
-		border: true,
-		// 是否让卡片风格跟随主题色相
-		followTheme: false,
+		border: siteAppearance.theme.cardBorder !== false,
+		followTheme: Boolean(siteAppearance.theme.cardFollowTheme),
 	},
 
-	// Favicon 配置
 	favicon: [
 		{ src: "/favicon/azure-corridor-192.png", sizes: "192x192" },
 		{ src: "/favicon/azure-corridor-32.png", sizes: "32x32" },
 	],
 
-	// 导航栏配置
 	navbar: {
-		// 导航栏Logo
-		// 支持三种类型：
-		// 1. Astro图标库: { type: "icon", value: "material-symbols:home-pin-outline" }
-		// 2. 本地图片（public目录，不优化）: { type: "image", value: "/assets/images/logo.webp", alt: "Logo" }
-		// 3. 本地图片（src目录，自动优化但会增加构建时间）: { type: "image", value: "assets/images/logo.webp", alt: "Logo" }
-		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
-		logo: {
-			type: "icon",
-			value: "material-symbols:water-drop-outline-rounded",
-		},
-		// 导航栏标题
-		title: azureContent.site.title,
-		// 全宽导航栏，导航栏是否占满屏幕宽度
-		widthFull: false,
-		// 导航菜单对齐方式，left：左对齐，center：居中
-		menuAlign: "center",
-		// 导航栏图标和标题是否跟随主题色
-		followTheme: false,
-		// 导航栏是否固定在顶部并始终可见
-		stickyNavbar: true,
+		logo:
+			logoType === "image"
+				? {
+						type: "image",
+						value: siteAppearance.theme.navbarLogoImage.trim(),
+						alt: siteAppearance.site.title,
+					}
+				: {
+						type: "icon",
+						value:
+							siteAppearance.theme.navbarLogoIcon?.trim() ||
+							"material-symbols:water-drop-outline-rounded",
+					},
+		title:
+			siteAppearance.theme.navbarTitle?.trim() || siteAppearance.site.title,
+		widthFull: Boolean(siteAppearance.theme.navbarWidthFull),
+		menuAlign:
+			siteAppearance.theme.navbarMenuAlign === "left" ? "left" : "center",
+		followTheme: Boolean(siteAppearance.theme.navbarFollowTheme),
+		stickyNavbar: siteAppearance.theme.stickyNavbar !== false,
 	},
 
-	// 原博客已使用的起算日期（第一篇博客文件创建日），不是 Aemeath 模板默认值
-	siteStartDate: azureContent.site.startDate,
-
-	// 站点时区（IANA 时区字符串），用于格式化bangumi、rss里的构建日期时间等等..
-	// 示例："Asia/Shanghai", "UTC", 如果为空，则按照构建服务器的时区进行时区转换
+	siteStartDate: siteAppearance.site.startDate,
 	timezone: "Asia/Shanghai",
 
-	// 页面开关配置 - 控制特定页面的访问权限，设为false会返回404并自动隐藏对应的导航栏菜单项
 	pages: {
-		// 友链页面开关
-		friends: true,
-		// 打赏页面开关
-		sponsor: false,
-		// 留言板页面开关，需要配置评论系统
-		guestbook: true,
-		// 番组计划页面开关，含追番、游戏、书籍和音乐
-		bangumi: true,
-		// 相册页面开关
-		gallery: true,
-		// 追番页面开关
-		anime: true,
+		friends: navigationPages.pages.friends !== false,
+		sponsor: Boolean(navigationPages.pages.sponsor),
+		guestbook: navigationPages.pages.guestbook !== false,
+		bangumi: navigationPages.pages.bangumi !== false,
+		gallery: navigationPages.pages.gallery !== false,
+		anime: navigationPages.pages.anime !== false,
 	},
 
-	// 分类导航栏开关，在首页和归档页顶部显示分类快捷导航
-	categoryBar: true,
+	categoryBar: navigationPages.postList.categoryBar !== false,
+	foldArticle: navigationPages.postList.foldArticle !== false,
 
-	// 归档页是否折叠非最新年份文章，禁用后默认展开全部年份
-	foldArticle: true,
-
-	// 文章列表布局配置
 	postListLayout: {
-		// 默认布局模式："list" 列表模式（单列布局），"grid" 网格模式（多列布局）
-		defaultMode: "grid",
-		// 移动端默认布局模式，不设置则跟随 defaultMode
-		mobileDefaultMode: "grid",
-		// 是否在文章列表中显示标签
-		showTags: true,
-		// 文章列表中最多显示的标签数量
-		tagCount: 2,
-		// 文章简介显示行数，设为 0 则不截断
-		descriptionLines: 2,
-		// 文章卡片底部统计和发布日期是否显示图标
-		showStatsIcons: true,
-		// 是否允许用户切换布局
-		allowSwitch: true,
-		// 网格布局配置，仅在 defaultMode 为 "grid" 或允许切换布局时生效
+		defaultMode:
+			navigationPages.postList.defaultMode === "list" ? "list" : "grid",
+		mobileDefaultMode:
+			navigationPages.postList.mobileDefaultMode === "list" ? "list" : "grid",
+		showTags: navigationPages.postList.showTags !== false,
+		tagCount: Number.isFinite(navigationPages.postList.tagCount)
+			? Math.max(1, Math.min(6, navigationPages.postList.tagCount))
+			: 2,
+		descriptionLines: Number.isFinite(navigationPages.postList.descriptionLines)
+			? Math.max(0, Math.min(6, navigationPages.postList.descriptionLines))
+			: 2,
+		showStatsIcons: navigationPages.postList.showStatsIcons !== false,
+		allowSwitch: navigationPages.postList.allowSwitch !== false,
 		grid: {
-			// 是否开启瀑布流布局，同时有封面图和无封面图的混合文章推荐开启
-			masonry: false,
-			// 网格模式卡片最小宽度(px)，浏览器根据容器宽度自动计算列数
-			columnWidth: 340,
+			masonry: Boolean(navigationPages.postList.gridMasonry),
+			columnWidth: Number.isFinite(navigationPages.postList.gridColumnWidth)
+				? Math.max(240, Math.min(460, navigationPages.postList.gridColumnWidth))
+				: 340,
 		},
 	},
 
-	// 文章内容页配置
 	post: {
-		// 提醒框（Admonitions）配置，修改后需要重启开发服务器才能生效
-		// 主题：'github' | 'obsidian' | 'vitepress' | 'docusaurus'，每个主题风格和语法不同，可根据喜好选择
 		rehypeCallouts: {
 			theme: "github",
-			// 是否启用兼容 Python-Markdown 风格的 admonition 语法（!!!和???语法）
-			// 注意：只有 theme 配置成 obsidian 主题才能基本支持这些语法，其他主题会有样式问题或不兼容的情况
 			enablePythonMarkdownAdmonitions: false,
 		},
-		// 文章页底部的"上次编辑时间"卡片开关
-		showLastModified: true,
-		// 文章过期阈值（天数），超过此天数才显示"上次编辑"卡片
-		outdatedThreshold: 30,
-		// 是否开启分享海报生成功能
-		sharePoster: true,
-		// OpenGraph图片功能，注意开启后要渲染很长时间，不建议本地调试的时候开启
+		showLastModified: navigationPages.postDetail.showLastModified !== false,
+		outdatedThreshold: Number.isFinite(
+			navigationPages.postDetail.outdatedThreshold,
+		)
+			? Math.max(1, navigationPages.postDetail.outdatedThreshold)
+			: 30,
+		sharePoster: navigationPages.postDetail.sharePoster !== false,
 		generateOgImages: false,
 	},
 
-	// bangumi配置
 	bangumi: {
-		// Bangumi用户ID
-		userId: azureContent.integrations.bangumiUserId,
-		// 数据模式：static=构建时获取，dynamic=客户端实时获取
-		// static 模式在构建时获取数据并静态渲染，部署后数据不更新
-		// dynamic 模式在浏览器中实时请求 API，始终显示最新数据
-		mode: "dynamic",
-		// Bangumi API 地址
-		apiUrl: "https://bgmapi.anibt.net",
-		// 详情页地址
-		subjectBaseUrl: "https://bgmmi.anibt.net/subject/",
-		// 条目类型排序，数组中的类型将按顺序优先展示
-		// 可选值: "anime" | "book" | "music" | "game" | "real" (暂不支持"real"类型)
-		// 未列出的类型将按默认顺序排在后面
-		categoryOrder: ["anime", "book", "music", "game"],
+		userId: integrations.bangumi.userId?.trim() || "",
+		mode: integrations.bangumi.mode === "static" ? "static" : "dynamic",
+		apiUrl: integrations.bangumi.apiUrl?.trim() || "https://bgmapi.anibt.net",
+		subjectBaseUrl:
+			integrations.bangumi.subjectBaseUrl?.trim() ||
+			"https://bgmmi.anibt.net/subject/",
+		categoryOrder: (integrations.bangumi.categoryOrder?.length
+			? integrations.bangumi.categoryOrder
+			: ["anime", "book", "music", "game"]) as (
+			| "anime"
+			| "book"
+			| "music"
+			| "game"
+		)[],
 	},
 
-	// 追番配置（Bilibili + TMDB）
 	anime: {
-		// Bilibili 配置
 		bilibili: {
-			// 只需要公开的数字 UID，无需 API Key；可在后台“外部服务”中维护
-			uid: azureContent.integrations.bilibiliUid,
+			uid: integrations.bilibiliUid?.trim() || "",
 		},
-		// TMDB 配置（可选，需要翻墙）
-		// tmdb: {
-		//   // TMDB API 密钥
-		//   apiKey: "your_tmdb_api_key",
-		//   // TMDB 列表 ID
-		//   listId: "your_list_id",
-		// },
 	},
 
-	// 分页配置
 	pagination: {
-		// 每页显示的文章数量
-		// 当前公开文章数量不足以形成第二页时，保持首页完整展示，避免出现只剩一篇的孤立分页。
-		postsPerPage: 12,
+		postsPerPage: Number.isFinite(navigationPages.postList.postsPerPage)
+			? Math.max(4, Math.min(36, navigationPages.postList.postsPerPage))
+			: 12,
 	},
 
-	// 图像优化及响应式配置
-	// 图像优化压缩只保留avif或webp
-	// 响应式图像是为在不同设备上提高性能而调整的图像。这些图像可以调整大小以适应其容器，并且可以根据访问者的屏幕尺寸和分辨率以不同的大小提供。
-	// Astro 仅能对 src 目录下的图像进行优化，src 目录下的图像越多，构建时间会越长
-	// Astro 图像文档 https://docs.astro.build/zh-cn/guides/images/
 	imageOptimization: {
-		// 输出图片格式
-		// - "avif": 仅输出 AVIF 格式（最新技术，最小体积，目前兼容性较低）
-		// - "webp": 仅输出 WebP 格式（体积适中，兼容性好）
-		// - "both": 同时输出 AVIF 和 WebP（推荐，浏览器自动选择最佳格式）
 		formats: "webp",
-		// 图片压缩质量 (1-100)，值越低体积越小但质量越差，推荐 70-85
 		quality: 85,
-		// 为特定域名的图片添加 referrerpolicy="no-referrer" 属性
-		// 支持通配符 *，例如：["i0.hdslb.com", "*.bilibili.com"]
-		// 可解决指定域名图片加载时的 403 问题（如防盗链图片）
 		noReferrerDomains: ["*.hdslb.com", "*.bilibili.com"],
 	},
 
-	// 站点语言，在本配置文件顶部SITE_LANG定义
 	lang: SITE_LANG,
 };

@@ -37,6 +37,8 @@ type DynamicData = {
 };
 
 type SpecData = {
+	title?: string;
+	description?: string;
 	heroTitle?: string;
 	heroSubtitle?: string;
 	quote?: string;
@@ -86,6 +88,8 @@ const postsCollection: PostsCollection = defineCollection({
 const specCollection: SpecCollection = defineCollection({
 	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/spec" }),
 	schema: z.object({
+		title: z.string().optional(),
+		description: z.string().optional(),
 		heroTitle: z.string().optional(),
 		heroSubtitle: z.string().optional(),
 		quote: z.string().optional(),

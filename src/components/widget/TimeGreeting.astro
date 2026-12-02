@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import azureContent from "@/data/azure-content.json";
+import sidebarWidgets from "@/data/sidebar-widgets.json";
 import type { WidgetComponentConfig } from "@/types/config";
 
 interface Props {
@@ -10,13 +10,23 @@ interface Props {
 }
 
 const { class: className, style } = Astro.props;
-const timeGreetingImages = azureContent.visuals.timeGreetingImages;
+const timeGreeting = sidebarWidgets.timeGreeting;
+const timeGreetingImages = timeGreeting?.images || [];
+const timeGreetingMessages = {
+	"late-night": timeGreeting?.lateNight?.trim() || "夜深了，早点休息！",
+	morning: timeGreeting?.morning?.trim() || "早上好，新的一天！",
+	forenoon: timeGreeting?.forenoon?.trim() || "上午好，充满活力！",
+	noon: timeGreeting?.noon?.trim() || "中午好，记得午休！",
+	afternoon: timeGreeting?.afternoon?.trim() || "下午好，继续加油！",
+	evening: timeGreeting?.evening?.trim() || "晚上好，放松一下！",
+};
 ---
 
 <time-greeting-widget
 	class:list={["time-greeting-card card-base", className]}
 	style={style}
 	data-images={JSON.stringify(timeGreetingImages)}
+	data-messages={JSON.stringify(timeGreetingMessages)}
 >
 	<div class="time-greeting-info">
 		<div class="time-greeting-copy">
@@ -398,11 +408,18 @@ const timeGreetingImages = azureContent.visuals.timeGreetingImages;
 				".time-greeting-month",
 			);
 
+			let customMessages: Record<string, string> = {};
+			try {
+				customMessages = JSON.parse(this.dataset.messages || "{}");
+			} catch {
+				customMessages = {};
+			}
+
 			if (clock) {
 				clock.dateTime = `${dateValue}T${hours}:${minutes}:00+08:00`;
 				clock.textContent = `${hours}:${minutes}`;
 			}
-			if (message) message.textContent = period.message;
+			if (message) message.textContent = customMessages[period.id] || period.message;
 			if (week) week.textContent = weekDays[now.getDay()];
 			if (dayDisplay) dayDisplay.textContent = day;
 			if (monthDisplay) monthDisplay.textContent = `/${month}`;

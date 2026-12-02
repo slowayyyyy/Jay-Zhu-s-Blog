@@ -1,6 +1,6 @@
 ---
 import { musicPlayerConfig } from "@/config/musicConfig";
-import azureContent from "@/data/azure-content.json";
+import musicPlaylist from "@/data/music-playlist.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/url-utils";
@@ -45,7 +45,7 @@ const managerConfigStr = JSON.stringify({
 		prev: i18n(I18nKey.musicPrev),
 		next: i18n(I18nKey.musicNext),
 		playlist: i18n(I18nKey.musicPlaylist),
-		noLyrics: azureContent.musicPage.emptyLyrics || i18n(I18nKey.musicNoLyrics),
+		noLyrics: musicPlaylist.player?.emptyLyrics || i18n(I18nKey.musicNoLyrics),
 		loadingLyrics: i18n(I18nKey.musicLoadingLyrics),
 		failedLyrics: i18n(I18nKey.musicFailedLyrics),
 		noSongs: i18n(I18nKey.musicNoSongs),

@@ -18,7 +18,7 @@ const links = profileConfig.links.filter((link) => link.url?.trim());
 	<div class="home-hero-panel">
 		<div class="home-hero-quote">
 			<span class="home-hero-quote-mark" aria-hidden="true">“</span>
-			<div id="banner-subtitle" class="banner-subtitle banner-subtitle--home home-hero-quote-stage" data-subtitles={JSON.stringify(homeText?.subtitle)}>
+			<div id="banner-subtitle" class="banner-subtitle banner-subtitle--home home-hero-quote-stage" style={{ "--banner-subtitle-size": homeText?.subtitleSize || "1.15rem" }} data-subtitles={JSON.stringify(homeText?.subtitle)}>
 				{quotes.map((text) => <span class="home-hero-quote-sizing" aria-hidden="true">{text}</span>)}
 				<div class="home-hero-quote-playing">
 					{homeText?.typewriter?.enable ? <TypewriterText text={quotes} syncCarousel={true} speed={homeText.typewriter.speed} deleteSpeed={homeText.typewriter.deleteSpeed} pauseTime={homeText.typewriter.pauseTime} /> : quotes[0]}

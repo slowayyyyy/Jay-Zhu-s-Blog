@@ -1,6 +1,7 @@
 {
   "title": "友链",
   "description": "沿着彼此留下的链接，去往不同的文字与世界。",
+  "bannerNote": "友链会连接到同样认真写作的人。当前名单仍在整理；添加朋友后，这里会自动生成卡片、订阅动态，并加入桌面端的友链漫游舱。",
   "showCustomContent": false,
   "showComment": false,
   "randomizeSort": false,

@@ -8,6 +8,7 @@ import { url as formatUrl } from "@/utils/url-utils";
 
 export let title = i18n(I18nKey.search);
 export let description = "";
+export let siteTitle = "苍蓝回廊";
 type Post = { url:string; title:string; description:string; image:string; published:number; category:string; tags:string[]; searchText:string };
 type Result = SearchResult & { image?:string; published?:number; category?:string; tags?:string[]; page?:boolean };
 let keyword = "", results:Result[] = [], loading = false, ready = false, timer:NodeJS.Timeout, cache:Post[]|null = null;
@@ -32,13 +33,13 @@ const input=()=>{clearTimeout(timer);timer=setTimeout(search,260);};
 
 <section class="search-page" aria-labelledby="search-page-title">
  <header class="hero">
-  <p class="eyebrow"><i></i>RAIN'S ARCHIVE</p>
+  <p class="eyebrow"><i></i>{siteTitle} · ARCHIVE</p>
   <h1 id="search-page-title">{title}</h1>
-  <p>{description || "从项目复盘、博客改造到零散思考，把写过的内容重新找回来。"}</p>
+  <p>{description || "从论文阅读、读书笔记到零散思考，把写过的内容重新找回来。"}</p>
   <div class="field">
    <label class="sr-only" for="search-input">{title}</label><Icon icon="material-symbols:search-rounded" />
    <input id="search-input" type="search" placeholder="输入关键词，搜索文章与页面" bind:value={keyword} on:input={input} />
-   <small>{keyword ? (loading ? "正在检索" : "找到 "+results.length+" 条") : "试试：AI、自动上架、博客"}</small>
+   <small>{keyword ? (loading ? "正在检索" : "找到 "+results.length+" 条") : "试试：论文、读书、博客"}</small>
   </div>
  </header>
  <div class="result-head">{#if keyword && !loading && results.length}<p><strong>{results.length}</strong> 条和「{keyword}」有关的记录</p><span>文章和站内页面按相关度排列</span>{:else if !keyword}<p>输入一个词，开始翻找这座小小的内容档案室。</p>{/if}</div>

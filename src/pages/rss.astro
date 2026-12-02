@@ -3,14 +3,22 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { Icon } from "astro-icon/components";
+import pagesCopy from "@/data/pages-copy.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 
 const posts = await getSortedPosts();
 const recentPosts = posts.slice(0, 6);
+const rssCopy = pagesCopy.rss;
+const rssTitle = rssCopy.title?.trim() || i18n(I18nKey.rss);
+const rssDescription = rssCopy.description?.trim() || i18n(I18nKey.rssDescription);
+const rssSubtitle = rssCopy.subtitle?.trim() || i18n(I18nKey.rssSubtitle);
+const rssWhatIsTitle = rssCopy.whatIsTitle?.trim() || i18n(I18nKey.rssWhatIsRSS);
+const rssWhatIsDesc = rssCopy.whatIsDescription?.trim() || i18n(I18nKey.rssWhatIsRSSDescription);
+const rssHowToUse = rssCopy.howToUse?.trim() || i18n(I18nKey.rssHowToUse);
 ---
 
-<MainGridLayout title={i18n(I18nKey.rss)} description={i18n(I18nKey.rssDescription)}>
+<MainGridLayout title={rssTitle} description={rssDescription}>
     <div class="onload-animation">
         <!-- RSS 标题和介绍 -->
         <div class="card-base rounded-(--radius-large) p-8 mb-6">
@@ -18,9 +26,9 @@ const recentPosts = posts.slice(0, 6);
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-(--primary) rounded-2xl mb-4">
                     <Icon is:inline name="material-symbols:rss-feed" class="text-white text-3xl" />
                 </div>
-                <div class="text-3xl font-bold text-(--primary) mb-3">{i18n(I18nKey.rss)}</div>
+                <div class="text-3xl font-bold text-(--primary) mb-3">{rssTitle}</div>
                 <p class="text-75 max-w-2xl mx-auto">
-                    {i18n(I18nKey.rssSubtitle)}
+                    {rssSubtitle}
                 </p>
             </div>
         </div>
@@ -87,11 +95,11 @@ const recentPosts = posts.slice(0, 6);
         <div class="card-base rounded-(--radius-large) p-6">
             <h2 class="text-xl font-bold text-90 mb-4 flex items-center">
                 <Icon is:inline name="material-symbols:help-outline" class="mr-2 text-(--primary)" />
-                {i18n(I18nKey.rssWhatIsRSS)}
+                {rssWhatIsTitle}
             </h2>
             <div class="text-75 space-y-3">
                 <p>
-                    {i18n(I18nKey.rssWhatIsRSSDescription)}
+                    {rssWhatIsDesc}
                 </p>
                 <ul class="list-disc list-inside space-y-1 ml-4">
                     <li>{i18n(I18nKey.rssBenefit1)}</li>
@@ -100,7 +108,7 @@ const recentPosts = posts.slice(0, 6);
                     <li>{i18n(I18nKey.rssBenefit4)}</li>
                 </ul>
                 <p class="text-sm">
-                    {i18n(I18nKey.rssHowToUse)}
+                    {rssHowToUse}
                 </p>
             </div>
         </div>

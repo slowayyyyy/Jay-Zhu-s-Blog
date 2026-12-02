@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import BangumiGrid from "@/components/pages/bangumi/BangumiGrid.svelte";
 import { siteConfig } from "@/config";
+import pagesCopy from "@/data/pages-copy.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -202,7 +203,7 @@ if (!isDynamic) {
 const activeTab = tabs[0]?.id || "anime";
 ---
 
-<MainGridLayout title={i18n(I18nKey.bangumi)} description={i18n(I18nKey.bangumiSubtitle)}>
+<MainGridLayout title={pagesCopy.bangumi.title || i18n(I18nKey.bangumi)} description={pagesCopy.bangumi.description || i18n(I18nKey.bangumiSubtitle)}>
   <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
     <div class="card-base z-10 px-9 py-6 relative w-full">
         <!-- 页面标题 -->
@@ -213,11 +214,11 @@ const activeTab = tabs[0]?.id || "anime";
                         <Icon is:inline name="material-symbols:movie" class="text-[1.5rem]"></Icon>
                     </div>
                     <div class="text-3xl font-bold text-neutral-900 dark:text-neutral-100">
-                        {i18n(I18nKey.bangumi)}
+                        {pagesCopy.bangumi.title || i18n(I18nKey.bangumi)}
                     </div>
                 </div>
                 <p class="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    {i18n(I18nKey.bangumiSubtitle)}
+                    {pagesCopy.bangumi.description || i18n(I18nKey.bangumiSubtitle)}
                 </p>
                 {!isDynamic && (
                 <p class="text-xs text-neutral-500 dark:text-neutral-500 mt-2">
@@ -238,7 +239,7 @@ const activeTab = tabs[0]?.id || "anime";
                 未配置 Bangumi 用户ID
               </h2>
               <p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
-                请在 src/config/siteConfig.ts 中配置你的 Bangumi 用户ID
+                请在后台「系统集成与素材库 → 外部服务、评论与统计」中配置你的 Bangumi 用户 ID
               </p>
             </div>
           ) : (
@@ -283,7 +284,7 @@ const activeTab = tabs[0]?.id || "anime";
             {isUserIdConfigured ? i18n(I18nKey.bangumiEmpty) : "未配置 Bangumi 用户ID"}
           </h2>
           <p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
-            {isUserIdConfigured ? i18n(I18nKey.bangumiEmptyReason) : "请在 src/config/siteConfig.ts 中配置你的 Bangumi 用户ID"}
+            {isUserIdConfigured ? i18n(I18nKey.bangumiEmptyReason) : "请在后台「系统集成与素材库 → 外部服务、评论与统计」中配置你的 Bangumi 用户 ID"}
           </p>
         </div>
       )}

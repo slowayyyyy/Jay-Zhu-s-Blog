@@ -94,11 +94,11 @@ test('moving a connected persistent widget preserves sync; true removal disposes
 });
 
 test('room and manager retain the authored song order and default list mode', () => {
-  const azure = JSON.parse(read('src/data/azure-content.json'));
-  const names = azure.playlist.filter(track=>track.hidden!==true&&track.src?.trim()).map(track=>track.name);
-  assert.deepEqual(musicLibrary(azure.playlist).map(track => track.name), names);
+  const musicData = JSON.parse(read('src/data/music-playlist.json'));
+  const names = musicData.playlist.filter(track=>track.hidden!==true&&track.src?.trim()).map(track=>track.name);
+  assert.deepEqual(musicLibrary(musicData.playlist).map(track => track.name), names);
+  assert.equal(musicData.player.playMode, 'list');
   const config = read('src/config/musicConfig.ts');
-  assert.match(config, /playMode: "list"/);
   assert.doesNotMatch(config, /\.sort\(|\.reverse\(/);
 });
 

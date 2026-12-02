@@ -8,14 +8,14 @@ description: "与优秀的朋友们一起成长"
 {/* ========== 站点信息 ========= */}
 
 import { siteConfig, profileConfig } from "@/config";
-import azureContent from "@/data/azure-content.json";
+import homeBanner from "@/data/home-banner.json";
 
 export const site = {
   name: siteConfig.title,
   desc: siteConfig.subtitle,
   url: siteConfig.site_url,
   avatar: new URL(profileConfig.avatar || "/favicon/azure-corridor.svg", siteConfig.site_url).href,
-  screenshot: new URL(azureContent.visuals.desktopWallpapers[0]?.crop?.src || "/favicon/azure-corridor.svg", siteConfig.site_url).href,
+  screenshot: new URL(homeBanner.visuals.desktopWallpapers[0]?.crop?.src || "/favicon/azure-corridor.svg", siteConfig.site_url).href,
   email: (profileConfig.links.find((link) => link.url.startsWith("mailto:"))?.url || "").replace(/^mailto:/, ""),
 };
 

@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "@/config";
-import azureContent from "@/data/azure-content.json";
+import pagesCopy from "@/data/pages-copy.json";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/url-utils";
 import "@/styles/moment-gallery.css";
@@ -19,7 +19,14 @@ const formatter = new Intl.DateTimeFormat("zh-CN", {
 	timeZone: "UTC",
 	year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
 });
-const { title, description, layout } = azureContent.dynamic;
+const {
+	title,
+	description,
+	layout,
+	emptyTitle = "这里正等着第一圈水纹",
+	emptyText = "在后台“说说动态”写下的想法，会按时间出现在这里。",
+	endLabel = "暂时记录到这里。",
+} = pagesCopy.dynamic;
 ---
 
 <MainGridLayout title={title} description={description}>
@@ -51,10 +58,10 @@ const { title, description, layout } = azureContent.dynamic;
 				</article>
 			))}
 		</div>
-		{!moments.length && <div class="dynamic-empty"><Icon is:inline name="material-symbols:ink-pen-outline-rounded" /><h2>这里正等着第一圈水纹</h2><p>在后台“说说”写下的想法，会按时间出现在这里。</p></div>}
+		{!moments.length && <div class="dynamic-empty"><Icon is:inline name="material-symbols:ink-pen-outline-rounded" /><h2>{emptyTitle}</h2><p>{emptyText}</p></div>}
 		<div class="dynamic-feed-end">
 			<button type="button" class="dynamic-load-more" hidden>加载更多</button>
-			{moments.length > 0 && <p class="dynamic-end-label">暂时记录到这里。</p>}
+			{moments.length > 0 && <p class="dynamic-end-label">{endLabel}</p>}
 			<span class="dynamic-copy-status sr-only" role="status"></span>
 		</div>
 	</section>

@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import pagesCopy from "@/data/pages-copy.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -7,6 +8,8 @@ import { getTagList } from "@/utils/content-utils";
 import { getTagUrl } from "@/utils/url-utils";
 
 const tags = await getTagList();
+const pageTitle = pagesCopy.archive.tagsTitle?.trim() || i18n(I18nKey.tags);
+const pageSubtitle = pagesCopy.archive.tagsSubtitle?.trim() || i18n(I18nKey.allTags);
 
 // 计算标签颜色深度 0~1：数量越多颜色越深
 const maxCount = Math.max(...tags.map((t) => t.count), 1);
@@ -21,14 +24,14 @@ const topTags = [...tags].sort((a, b) => b.count - a.count).slice(0, 10);
 const topMaxCount = topTags.length > 0 ? topTags[0].count : 1;
 ---
 
-<MainGridLayout title={i18n(I18nKey.tags)} description={i18n(I18nKey.allTags)}>
+<MainGridLayout title={pageTitle} description={pageSubtitle}>
     <!-- 页面标题 -->
     <div class="card-base px-8 py-6 mb-4">
         <div class="text-2xl font-bold text-(--primary) mb-2">
-            {i18n(I18nKey.tags)}
+            {pageTitle}
         </div>
         <p class="text-30 text-sm">
-            {i18n(I18nKey.allTags)} · {tags.length} {i18n(I18nKey.tagsCount)}
+            {pageSubtitle} · {tags.length} {i18n(I18nKey.tagsCount)}
         </p>
     </div>
 

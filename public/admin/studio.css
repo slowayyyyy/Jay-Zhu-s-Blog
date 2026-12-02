@@ -1,0 +1,1365 @@
+/* 苍蓝回廊 · 内容控制台样式（独立托管于 /admin/studio.css，仅后台加载，且严格限定在后台 body 类下） */
+
+body.admin-cms-page,
+body.typora-import-page {
+	--studio-bg: #f3f6fa;
+	--studio-sidebar: #f8fafd;
+	--studio-surface: #ffffff;
+	--studio-surface-subtle: #f7f9fc;
+	--studio-border: #dde5ef;
+	--studio-border-strong: #c2d1e0;
+	--studio-ink: #132234;
+	--studio-ink-secondary: #475d73;
+	--studio-ink-muted: #62788e;
+	--studio-accent: #1d6fa5;
+	--studio-accent-hover: #155986;
+	--studio-accent-soft: #eaf4fb;
+	--studio-accent-border: #a7cee8;
+	--studio-success-bg: #eaf7f1;
+	--studio-success-ink: #15664b;
+	--studio-warn-bg: #fff6e6;
+	--studio-warn-ink: #8a5210;
+	--studio-danger-bg: #fdf1f0;
+	--studio-danger-ink: #ab2f2b;
+	--studio-bar-height: 48px;
+	--studio-radius: 12px;
+	--studio-radius-sm: 8px;
+	--studio-shadow-sm: 0 1px 2px rgb(19 34 52 / 0.05);
+	--studio-shadow-md: 0 12px 30px rgb(19 34 52 / 0.1);
+	--studio-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+	margin: 0;
+	min-height: 100vh;
+	background: var(--studio-bg);
+	color: var(--studio-ink);
+	font-family: var(--studio-font);
+	-webkit-font-smoothing: antialiased;
+}
+
+body.admin-cms-page *,
+body.typora-import-page * {
+	box-sizing: border-box;
+}
+
+body.admin-cms-page :focus-visible,
+body.typora-import-page :focus-visible {
+	outline: 2px solid var(--studio-accent);
+	outline-offset: 2px;
+}
+
+/* ── 顶部工作台工具栏 ─────────────────────────────────────────────────── */
+body.admin-cms-page .jay-studio-bar,
+body.typora-import-page .jay-studio-bar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 1200;
+	height: var(--studio-bar-height);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 0 16px;
+	background: rgb(255 255 255 / 0.95);
+	border-bottom: 1px solid var(--studio-border);
+	backdrop-filter: blur(12px);
+	color: var(--studio-ink);
+	overflow: hidden;
+}
+
+body.admin-cms-page .jay-studio-brand-wrap,
+body.typora-import-page .jay-studio-brand-wrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	flex: 1 1 auto;
+	overflow: hidden;
+}
+
+body.admin-cms-page .jay-studio-brand,
+body.typora-import-page .jay-studio-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+	text-decoration: none;
+	color: var(--studio-ink);
+}
+
+body.admin-cms-page .jay-studio-brand__mark,
+body.typora-import-page .jay-studio-brand__mark {
+	width: 26px;
+	height: 26px;
+	border-radius: 7px;
+	display: grid;
+	place-items: center;
+	background: var(--studio-accent-soft);
+	color: var(--studio-accent);
+	flex: none;
+}
+
+body.admin-cms-page .jay-studio-brand__mark svg,
+body.typora-import-page .jay-studio-brand__mark svg {
+	width: 16px;
+	height: 16px;
+}
+
+body.admin-cms-page .jay-studio-brand__title,
+body.typora-import-page .jay-studio-brand__title {
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+body.admin-cms-page .jay-studio-brand__sub,
+body.typora-import-page .jay-studio-brand__sub {
+	font-size: 12px;
+	color: var(--studio-ink-muted);
+	white-space: nowrap;
+}
+
+body.admin-cms-page .jay-studio-env {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	flex: none;
+	background: var(--studio-surface-subtle);
+	border: 1px solid var(--studio-border);
+	color: var(--studio-ink-secondary);
+}
+
+body.admin-cms-page .jay-studio-env__dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: #1b8a64;
+}
+
+body.admin-cms-page .jay-studio-env[data-mode="local"] .jay-studio-env__dot {
+	background: #d98218;
+}
+
+body.admin-cms-page .jay-studio-actions,
+body.typora-import-page .jay-studio-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+body.admin-cms-page .jay-studio-btn,
+body.typora-import-page .jay-studio-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 11px;
+	border-radius: var(--studio-radius-sm);
+	border: 1px solid var(--studio-border);
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	font: 600 12.5px/1 var(--studio-font);
+	text-decoration: none;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+body.admin-cms-page .jay-studio-btn svg,
+body.typora-import-page .jay-studio-btn svg {
+	width: 15px;
+	height: 15px;
+	flex: none;
+}
+
+body.admin-cms-page .jay-studio-btn:hover,
+body.typora-import-page .jay-studio-btn:hover {
+	background: var(--studio-surface-subtle);
+	border-color: var(--studio-border-strong);
+	color: var(--studio-accent);
+}
+
+body.admin-cms-page .jay-studio-btn--primary,
+body.typora-import-page .jay-studio-btn--primary {
+	background: var(--studio-accent-soft);
+	border-color: var(--studio-accent-border);
+	color: var(--studio-accent);
+}
+
+body.admin-cms-page .jay-studio-btn--primary:hover,
+body.typora-import-page .jay-studio-btn--primary:hover {
+	background: #dceefa;
+	border-color: var(--studio-accent);
+	color: var(--studio-accent-hover);
+}
+
+body.admin-cms-page .jay-studio-kbd {
+	padding: 2px 5px;
+	border-radius: 5px;
+	background: rgb(255 255 255 / 0.85);
+	border: 1px solid var(--studio-accent-border);
+	color: var(--studio-accent);
+	font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ── 加载占位状态 ─────────────────────────────────────────────────────── */
+body.admin-cms-page .cms-loading {
+	position: fixed;
+	inset: var(--studio-bar-height) 0 0 0;
+	z-index: 0;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	pointer-events: none;
+}
+
+body.admin-cms-page .cms-loading__card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 24px 32px;
+	border-radius: var(--studio-radius);
+	border: 1px solid var(--studio-border);
+	background: var(--studio-surface);
+	color: var(--studio-ink-secondary);
+	font-size: 14px;
+}
+
+body.admin-cms-page .cms-loading__pulse {
+	width: 120px;
+	height: 4px;
+	border-radius: 999px;
+	background: var(--studio-accent-soft);
+	overflow: hidden;
+	position: relative;
+}
+
+body.admin-cms-page .cms-loading__pulse::after {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 -45%;
+	width: 45%;
+	border-radius: 999px;
+	background: var(--studio-accent);
+	animation: jayStudioLoad 1.2s ease-in-out infinite;
+}
+
+@keyframes jayStudioLoad {
+	to {
+		transform: translateX(330%);
+	}
+}
+
+body.admin-cms-page:has(#nc-root > *) .cms-loading {
+	display: none;
+}
+
+/* ── 前台位置速查 Dialog ──────────────────────────────────────────────── */
+body.admin-cms-page dialog.jay-quick-finder {
+	width: min(740px, calc(100vw - 24px));
+	max-height: min(80vh, 680px);
+	margin: auto;
+	padding: 0;
+	border: 1px solid var(--studio-border);
+	border-radius: 16px;
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	box-shadow: 0 24px 64px rgb(19 34 52 / 0.22);
+	overflow: hidden;
+}
+
+body.admin-cms-page dialog.jay-quick-finder::backdrop {
+	background: rgb(15 28 43 / 0.36);
+	backdrop-filter: blur(4px);
+}
+
+body.admin-cms-page dialog.jay-quick-finder[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+body.admin-cms-page .jay-qf-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--studio-border);
+	background: var(--studio-sidebar);
+}
+
+body.admin-cms-page .jay-qf-search {
+	flex: 1;
+	min-width: 0;
+	height: 38px;
+	padding: 0 12px;
+	border: 1px solid var(--studio-border-strong);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	font: 400 14.5px/1.4 var(--studio-font);
+}
+
+body.admin-cms-page .jay-qf-search:focus {
+	border-color: var(--studio-accent);
+	box-shadow: 0 0 0 3px rgb(29 111 165 / 0.14);
+	outline: none;
+}
+
+body.admin-cms-page .jay-qf-close {
+	height: 34px;
+	padding: 0 12px;
+	border: 1px solid var(--studio-border);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-ink-secondary);
+	font: 600 12.5px/1 var(--studio-font);
+	cursor: pointer;
+}
+
+body.admin-cms-page .jay-qf-close:hover {
+	background: var(--studio-surface-subtle);
+	color: var(--studio-ink);
+}
+
+body.admin-cms-page .jay-qf-body {
+	overflow-y: auto;
+	padding: 14px 16px 18px;
+	display: grid;
+	gap: 16px;
+}
+
+body.admin-cms-page .jay-qf-group h3 {
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--studio-ink-muted);
+	padding-left: 2px;
+}
+
+body.admin-cms-page .jay-qf-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+body.admin-cms-page .jay-qf-item {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 10px 12px;
+	border: 1px solid var(--studio-border);
+	border-radius: 10px;
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	text-align: left;
+	cursor: pointer;
+	transition: background 150ms ease, border-color 150ms ease;
+}
+
+body.admin-cms-page .jay-qf-item:hover {
+	background: var(--studio-accent-soft);
+	border-color: var(--studio-accent-border);
+}
+
+body.admin-cms-page .jay-qf-item strong {
+	font-size: 13.5px;
+	font-weight: 650;
+	color: var(--studio-ink);
+}
+
+body.admin-cms-page .jay-qf-item span {
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--studio-ink-secondary);
+}
+
+body.admin-cms-page .jay-qf-item small {
+	font-size: 11px;
+	color: var(--studio-accent);
+	font-weight: 600;
+}
+
+body.admin-cms-page .jay-qf-empty {
+	margin: 24px 0;
+	text-align: center;
+	color: var(--studio-ink-muted);
+	font-size: 13.5px;
+}
+
+body.admin-cms-page .jay-qf-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 16px;
+	border-top: 1px solid var(--studio-border);
+	background: var(--studio-sidebar);
+	font-size: 12px;
+	color: var(--studio-ink-muted);
+}
+
+/* ── Decap CMS 整体布局与精致视觉覆盖 ──────────────────────────────────── */
+body.admin-cms-page #nc-root {
+	padding-top: var(--studio-bar-height);
+	min-height: 100vh;
+}
+
+/* 调整 Decap 顶部栏紧贴在工作台工具栏下方，不遮挡保存/发布按钮 */
+body.admin-cms-page #nc-root header[class*="AppHeader"],
+body.admin-cms-page #nc-root div[class*="AppHeader"],
+body.admin-cms-page #nc-root [class*="ToolbarContainer"] {
+	top: var(--studio-bar-height) !important;
+	background: var(--studio-surface) !important;
+	border-bottom: 1px solid var(--studio-border) !important;
+	box-shadow: none !important;
+}
+
+/* 同步下移编辑器内容区与预览切换按钮，彻底避免被固定顶栏遮挡 */
+body.admin-cms-page #nc-root [class*="EditorContainer"] {
+	padding-top: var(--studio-bar-height) !important;
+}
+
+body.admin-cms-page #nc-root [class*="ViewControls"] {
+	top: calc(var(--studio-bar-height) + 74px) !important;
+	z-index: 300 !important;
+}
+
+body.admin-cms-page #nc-root [class*="AppHeaderContent"] {
+	max-width: 1480px;
+}
+
+body.admin-cms-page #nc-root [class*="AppHeaderButton"],
+body.admin-cms-page #nc-root [class*="AppHeaderNavLink"] {
+	color: var(--studio-ink-secondary) !important;
+	font-family: var(--studio-font) !important;
+	font-weight: 600 !important;
+	border-radius: var(--studio-radius-sm) !important;
+	transition: color 160ms ease, background 160ms ease !important;
+}
+
+body.admin-cms-page #nc-root [class*="AppHeaderNavLink"].header-link-active,
+body.admin-cms-page #nc-root [class*="AppHeaderNavLink"]:hover,
+body.admin-cms-page #nc-root [class*="AppHeaderButton"]:hover {
+	color: var(--studio-accent) !important;
+}
+
+body.admin-cms-page #nc-root [class*="AppHeaderQuickNewButton"] {
+	background: var(--studio-accent) !important;
+	color: #fff !important;
+	border-radius: var(--studio-radius-sm) !important;
+	font-weight: 600 !important;
+	box-shadow: none !important;
+}
+
+body.admin-cms-page #nc-root [class*="AppHeaderQuickNewButton"]:hover {
+	background: var(--studio-accent-hover) !important;
+}
+
+/* ── 左侧导航栏（清晰分组 + 柔和苍蓝选中态） ──────────────────────────── */
+body.admin-cms-page #nc-root [class*="SidebarContainer"] {
+	background: var(--studio-sidebar) !important;
+	border: 1px solid var(--studio-border) !important;
+	border-radius: 14px !important;
+	box-shadow: var(--studio-shadow-sm) !important;
+	padding: 16px 12px !important;
+	top: calc(var(--studio-bar-height) + 74px) !important;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarHeading"] {
+	font-family: var(--studio-font) !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	color: var(--studio-ink-muted) !important;
+	padding: 2px 10px 8px !important;
+	margin: 0 !important;
+}
+
+body.admin-cms-page #nc-root [class*="SearchInput"] {
+	background: var(--studio-surface) !important;
+	border: 1px solid var(--studio-border) !important;
+	border-radius: var(--studio-radius-sm) !important;
+	color: var(--studio-ink) !important;
+	font-family: var(--studio-font) !important;
+	font-size: 13px !important;
+	height: 36px !important;
+}
+
+body.admin-cms-page #nc-root [class*="SearchInput"]:focus {
+	border-color: var(--studio-accent) !important;
+	box-shadow: 0 0 0 3px rgb(29 111 165 / 0.14) !important;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavList"] {
+	margin-top: 8px !important;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+body.admin-cms-page #nc-root .jay-sidebar-group-label {
+	list-style: none;
+	margin: 12px 0 4px;
+	padding: 0 10px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: var(--studio-ink-muted);
+	user-select: none;
+}
+
+body.admin-cms-page #nc-root .jay-sidebar-group-label:first-child {
+	margin-top: 4px;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavLink"] {
+	display: flex !important;
+	align-items: center !important;
+	gap: 9px !important;
+	padding: 9px 11px !important;
+	border-radius: 9px !important;
+	border: 1px solid transparent !important;
+	border-left: 1px solid transparent !important;
+	color: var(--studio-ink-secondary) !important;
+	font-family: var(--studio-font) !important;
+	font-size: 13.5px !important;
+	font-weight: 550 !important;
+	transition: background 150ms ease, color 150ms ease, border-color 150ms ease !important;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavLink"]:hover {
+	background: rgb(29 111 165 / 0.07) !important;
+	color: var(--studio-ink) !important;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavLink"].sidebar-active {
+	background: var(--studio-accent-soft) !important;
+	border-color: var(--studio-accent-border) !important;
+	color: var(--studio-accent) !important;
+	font-weight: 700 !important;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavLink"] [class*="IconWrapper"] {
+	display: none !important;
+}
+
+body.admin-cms-page #nc-root .jay-nav-icon {
+	width: 17px;
+	height: 17px;
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	opacity: 0.85;
+}
+
+body.admin-cms-page #nc-root .jay-nav-icon svg {
+	width: 17px;
+	height: 17px;
+}
+
+body.admin-cms-page #nc-root [class*="SidebarNavLink"].sidebar-active .jay-nav-icon {
+	opacity: 1;
+	color: var(--studio-accent);
+}
+
+/* ── 主内容区、集合卡片与列表（仅外层卡片加边框，避免内层标题重复描边） ── */
+body.admin-cms-page #nc-root [class*="CollectionMain"],
+body.admin-cms-page #nc-root [class*="CollectionContainer"] {
+	font-family: var(--studio-font) !important;
+}
+
+body.admin-cms-page #nc-root [class*="CollectionTopContainer"] {
+	background: var(--studio-surface) !important;
+	border: 1px solid var(--studio-border) !important;
+	border-radius: 14px !important;
+	box-shadow: var(--studio-shadow-sm) !important;
+	padding: 20px 22px !important;
+}
+
+body.admin-cms-page #nc-root [class*="CollectionTopHeading"] {
+	color: var(--studio-ink) !important;
+	font-family: var(--studio-font) !important;
+	font-size: 20px !important;
+	font-weight: 750 !important;
+	letter-spacing: -0.02em !important;
+}
+
+body.admin-cms-page #nc-root [class*="CollectionTopDescription"] {
+	color: var(--studio-ink-secondary) !important;
+	font-size: 13.5px !important;
+	line-height: 1.65 !important;
+	max-width: 68ch !important;
+	margin-top: 6px !important;
+}
+
+body.admin-cms-page #nc-root [class*="CollectionTopNewButton"] {
+	background: var(--studio-accent) !important;
+	color: #fff !important;
+	border-radius: var(--studio-radius-sm) !important;
+	font-weight: 600 !important;
+	padding: 0 16px !important;
+	height: 36px !important;
+	line-height: 36px !important;
+	box-shadow: none !important;
+}
+
+body.admin-cms-page #nc-root [class*="CollectionTopNewButton"]:hover {
+	background: var(--studio-accent-hover) !important;
+}
+
+body.admin-cms-page #nc-root [class$="-ListCard"],
+body.admin-cms-page #nc-root [class$="-GridCard"] {
+	background: var(--studio-surface) !important;
+	border: 1px solid var(--studio-border) !important;
+	border-radius: 12px !important;
+	box-shadow: none !important;
+	transition: border-color 160ms ease, background 160ms ease !important;
+}
+
+body.admin-cms-page #nc-root [class$="-ListCard"]:hover,
+body.admin-cms-page #nc-root [class$="-GridCard"]:hover {
+	border-color: var(--studio-accent-border) !important;
+	background: #fafdff !important;
+}
+
+body.admin-cms-page #nc-root [class*="ListCardLink"] {
+	padding: 14px 18px !important;
+	color: var(--studio-ink) !important;
+	font-weight: 600 !important;
+	border: 0 !important;
+	background: transparent !important;
+}
+
+body.admin-cms-page #nc-root [class*="ListCardTitle"] {
+	border: 0 !important;
+	background: transparent !important;
+	border-radius: 0 !important;
+	color: var(--studio-ink) !important;
+	font-size: 14.5px !important;
+	font-weight: 650 !important;
+	margin: 0 !important;
+}
+
+/* ── 编辑器面板与表单控件（干净居中表单 + 柔和卡片层级） ──────────────── */
+body.admin-cms-page #nc-root [class*="EditorContainer"],
+body.admin-cms-page #nc-root [class*="ControlPaneContainer"] {
+	background: var(--studio-bg) !important;
+	font-family: var(--studio-font) !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlPaneContainer"] {
+	padding: 20px 26px 96px !important;
+}
+
+/* 无预览分屏的纯配置编辑页自动居中至舒适阅读宽度 */
+body.admin-cms-page #nc-root [class*="NoPreviewEditorContainer"] [class*="ControlPaneContainer"] {
+	max-width: 960px !important;
+	margin: 0 auto !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlContainer"] {
+	margin-top: 16px !important;
+	padding: 16px 18px !important;
+	border-radius: var(--studio-radius) !important;
+	border: 1px solid var(--studio-border) !important;
+	background: var(--studio-surface) !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlContainer"] [class*="ControlContainer"] {
+	margin-top: 12px !important;
+	padding: 12px 14px !important;
+	background: var(--studio-surface-subtle) !important;
+	border-color: #e3ebf3 !important;
+	border-radius: 10px !important;
+}
+
+body.admin-cms-page #nc-root [class*="FieldLabel"] {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	background: transparent !important;
+	color: var(--studio-ink) !important;
+	font-family: var(--studio-font) !important;
+	font-size: 13.5px !important;
+	font-weight: 650 !important;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+	padding: 0 0 8px 0 !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlHint"] {
+	margin-top: 7px !important;
+	color: var(--studio-ink-muted) !important;
+	font-size: 12.5px !important;
+	line-height: 1.6 !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlContainer"] input[type="text"],
+body.admin-cms-page #nc-root [class*="ControlContainer"] input[type="number"],
+body.admin-cms-page #nc-root [class*="ControlContainer"] input[type="url"],
+body.admin-cms-page #nc-root [class*="ControlContainer"] input[type="search"],
+body.admin-cms-page #nc-root [class*="ControlContainer"] textarea,
+body.admin-cms-page #nc-root [class*="ControlContainer"] select {
+	border: 1px solid var(--studio-border-strong) !important;
+	border-radius: var(--studio-radius-sm) !important;
+	background: var(--studio-surface) !important;
+	color: var(--studio-ink) !important;
+	font-family: var(--studio-font) !important;
+	font-size: 14.5px !important;
+	line-height: 1.55 !important;
+	box-shadow: none !important;
+	transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+body.admin-cms-page #nc-root [class*="ControlContainer"] input:focus,
+body.admin-cms-page #nc-root [class*="ControlContainer"] textarea:focus,
+body.admin-cms-page #nc-root [class*="ControlContainer"] select:focus {
+	border-color: var(--studio-accent) !important;
+	box-shadow: 0 0 0 3px rgb(29 111 165 / 0.14) !important;
+}
+
+body.admin-cms-page #nc-root [class*="ObjectWidgetTopBar"],
+body.admin-cms-page #nc-root [class*="ListItemTopBar"] {
+	background: var(--studio-sidebar) !important;
+	border: 1px solid var(--studio-border) !important;
+	border-radius: 9px !important;
+	padding: 8px 12px !important;
+	color: var(--studio-ink) !important;
+	min-height: 40px !important;
+}
+
+body.admin-cms-page #nc-root [class*="NestedObjectLabel"] {
+	color: var(--studio-ink) !important;
+	font-weight: 650 !important;
+	font-size: 13.5px !important;
+	text-transform: none !important;
+}
+
+body.admin-cms-page #nc-root [class*="ListControl"] [class*="AddButton"],
+body.admin-cms-page #nc-root [class*="TopBarButton"] {
+	border-radius: 7px !important;
+	font-family: var(--studio-font) !important;
+	font-weight: 600 !important;
+}
+
+/* 编辑器顶部保存/发布按钮 */
+body.admin-cms-page #nc-root [class*="PublishedToolbarButton"],
+body.admin-cms-page #nc-root [class*="PublishButton"] {
+	background: var(--studio-accent) !important;
+	color: #fff !important;
+	border-radius: var(--studio-radius-sm) !important;
+	font-weight: 650 !important;
+}
+
+body.admin-cms-page #nc-root [class*="PublishedToolbarButton"]:hover,
+body.admin-cms-page #nc-root [class*="PublishButton"]:hover {
+	background: var(--studio-accent-hover) !important;
+}
+
+body.admin-cms-page #nc-root [class*="BackCollection"] {
+	color: var(--studio-ink-secondary) !important;
+	font-weight: 600 !important;
+}
+
+body.admin-cms-page #nc-root [class*="BackCollection"]:hover {
+	color: var(--studio-accent) !important;
+}
+
+/* 登录页美化 */
+body.admin-cms-page #nc-root [class*="StyledAuthenticationPage"] {
+	background: radial-gradient(circle at 20% 20%, #eaf4fb 0%, var(--studio-bg) 52%, #e9f0f7 100%) !important;
+}
+
+body.admin-cms-page #nc-root [class*="LoginButton"] {
+	background: var(--studio-accent) !important;
+	color: #fff !important;
+	border-radius: 10px !important;
+	padding: 12px 24px !important;
+	font-family: var(--studio-font) !important;
+	font-weight: 650 !important;
+	box-shadow: 0 8px 20px rgb(29 111 165 / 0.22) !important;
+}
+
+body.admin-cms-page #nc-root [class*="LoginButton"]:hover {
+	background: var(--studio-accent-hover) !important;
+}
+
+/* ── 自定义图片库与 Markdown 浮动栏 ───────────────────────────────────── */
+body.admin-cms-page .jay-image-library__open {
+	min-height: 40px;
+	padding: 8px 13px;
+	border: 1px solid var(--studio-accent-border);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-accent-soft);
+	color: var(--studio-accent);
+	font: 600 13.5px/1.3 var(--studio-font);
+	cursor: pointer;
+	transition: background 150ms ease, border-color 150ms ease;
+}
+
+body.admin-cms-page .jay-image-library__open:hover,
+body.admin-cms-page .jay-image-library__open[aria-expanded="true"] {
+	background: #d9ecfa;
+	border-color: var(--studio-accent);
+}
+
+body.admin-cms-page .jay-image-library {
+	margin: 0 0 14px;
+	padding: 14px;
+	border: 1px solid var(--studio-border);
+	border-radius: var(--studio-radius);
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	font: 13.5px/1.5 var(--studio-font);
+}
+
+body.admin-cms-page .jay-image-library__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+body.admin-cms-page .jay-image-library__head strong {
+	font-size: 15px;
+}
+
+body.admin-cms-page .jay-image-library__close,
+body.admin-cms-page .jay-image-library__more {
+	padding: 7px 11px;
+	border: 1px solid var(--studio-border-strong);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-accent);
+	font: 600 12.5px/1.2 var(--studio-font);
+	cursor: pointer;
+}
+
+body.admin-cms-page .jay-image-library__note {
+	margin: 7px 0 12px;
+	color: var(--studio-ink-muted);
+}
+
+body.admin-cms-page .jay-image-library__search {
+	width: 100%;
+	min-height: 40px;
+	padding: 8px 11px;
+	border: 1px solid var(--studio-border-strong);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	font: 14.5px/1.3 var(--studio-font);
+}
+
+body.admin-cms-page .jay-image-library__scopes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+body.admin-cms-page .jay-image-library__scope {
+	padding: 6px 11px;
+	border: 1px solid var(--studio-border);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-ink-secondary);
+	font: 600 12.5px/1.3 var(--studio-font);
+	cursor: pointer;
+}
+
+body.admin-cms-page .jay-image-library__scope[aria-pressed="true"] {
+	border-color: var(--studio-accent);
+	background: var(--studio-accent-soft);
+	color: var(--studio-accent);
+}
+
+body.admin-cms-page .jay-image-library__count {
+	margin: 11px 0 8px;
+	color: var(--studio-ink-muted);
+	font-size: 12.5px;
+}
+
+body.admin-cms-page .jay-image-library__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+	gap: 10px;
+	max-height: 460px;
+	overflow-y: auto;
+	padding: 2px;
+}
+
+body.admin-cms-page .jay-image-library__item {
+	min-width: 0;
+	padding: 6px;
+	border: 1.5px solid var(--studio-border);
+	border-radius: 10px;
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 150ms ease, background 150ms ease;
+}
+
+body.admin-cms-page .jay-image-library__item:hover {
+	border-color: var(--studio-accent-border);
+	background: var(--studio-surface-subtle);
+}
+
+body.admin-cms-page .jay-image-library__item[aria-pressed="true"] {
+	border-color: var(--studio-accent);
+	background: var(--studio-accent-soft);
+}
+
+body.admin-cms-page .jay-image-library__item img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	border-radius: 6px;
+	background: #e6eef5;
+	object-fit: cover;
+}
+
+body.admin-cms-page .jay-image-library__name {
+	display: block;
+	margin-top: 6px;
+	font-weight: 650;
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+body.admin-cms-page .jay-image-library__usage {
+	display: block;
+	margin-top: 2px;
+	color: var(--studio-ink-muted);
+	font-size: 11.5px;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+body.admin-cms-page .jay-image-library__empty {
+	margin: 12px 0;
+	padding: 20px;
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface-subtle);
+	color: var(--studio-ink-muted);
+}
+
+body.admin-cms-page .jay-image-library__more {
+	margin-top: 10px;
+}
+
+body.admin-cms-page .jay-markdown-toolbar {
+	position: fixed;
+	z-index: 999;
+	left: 50%;
+	bottom: max(1rem, env(safe-area-inset-bottom));
+	transform: translateX(-50%);
+	display: none;
+	align-items: center;
+	gap: 0.25rem;
+	max-width: min(86vw, 760px);
+	overflow-x: auto;
+	padding: 0.4rem;
+	border: 1px solid var(--studio-border-strong);
+	border-radius: 12px;
+	background: rgb(255 255 255 / 0.96);
+	box-shadow: var(--studio-shadow-md);
+	backdrop-filter: blur(10px);
+}
+
+body.admin-cms-page .jay-markdown-toolbar.is-visible {
+	display: flex;
+}
+
+body.admin-cms-page .jay-markdown-toolbar.is-slate-editor button:not([data-command="sup"]):not([data-command="sub"]) {
+	display: none;
+}
+
+body.admin-cms-page .jay-markdown-toolbar button {
+	flex: none;
+	min-width: 36px;
+	min-height: 36px;
+	padding: 0.25rem 0.55rem;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--studio-ink);
+	font: 600 13px/1.2 var(--studio-font);
+	cursor: pointer;
+}
+
+body.admin-cms-page .jay-markdown-toolbar button:hover {
+	background: var(--studio-accent-soft);
+	color: var(--studio-accent);
+}
+
+body.admin-cms-page .jay-markdown-toolbar-status:empty {
+	display: none;
+}
+
+body.admin-cms-page .jay-markdown-toolbar-status {
+	padding: 0 0.4rem;
+	color: var(--studio-danger-ink);
+	font: 500 12px/1.3 var(--studio-font);
+}
+
+/* ── Typora 导入页面样式（同套视觉系统，严格限定 body.typora-import-page） */
+body.typora-import-page .import-shell {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: calc(var(--studio-bar-height) + 28px) 20px 64px;
+}
+
+body.typora-import-page .import-head {
+	padding-bottom: 18px;
+	border-bottom: 1px solid var(--studio-border);
+}
+
+body.typora-import-page .import-head h1 {
+	margin: 0 0 6px;
+	font-size: 24px;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	color: var(--studio-ink);
+}
+
+body.typora-import-page .import-head p {
+	margin: 0;
+	max-width: 68ch;
+	color: var(--studio-ink-secondary);
+	font-size: 14px;
+	line-height: 1.65;
+}
+
+body.typora-import-page form#typora-import-form {
+	margin-top: 20px;
+	background: var(--studio-surface);
+	border: 1px solid var(--studio-border);
+	border-radius: 14px;
+	box-shadow: var(--studio-shadow-sm);
+	overflow: hidden;
+}
+
+body.typora-import-page .form-section {
+	padding: 22px 24px;
+	border-bottom: 1px solid var(--studio-border);
+}
+
+body.typora-import-page .form-section h2 {
+	margin: 0 0 6px;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--studio-ink);
+}
+
+body.typora-import-page .form-section > p {
+	margin: 0;
+	color: var(--studio-ink-secondary);
+	font-size: 13.5px;
+	line-height: 1.6;
+}
+
+body.typora-import-page .file-options {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 14px;
+}
+
+body.typora-import-page .file-option {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 14px;
+	border: 1px dashed var(--studio-border-strong);
+	border-radius: 10px;
+	background: var(--studio-surface-subtle);
+	cursor: pointer;
+	transition: border-color 150ms ease, background 150ms ease;
+}
+
+body.typora-import-page .file-option:hover {
+	border-style: solid;
+	border-color: var(--studio-accent);
+	background: var(--studio-accent-soft);
+}
+
+body.typora-import-page .file-option strong {
+	font-size: 13.5px;
+	color: var(--studio-ink);
+}
+
+body.typora-import-page .file-option span {
+	font-size: 12px;
+	color: var(--studio-ink-muted);
+}
+
+body.typora-import-page .file-option input {
+	width: 100%;
+	font-size: 12px;
+	margin-top: 8px;
+}
+
+body.typora-import-page .file-summary {
+	font-size: 13px;
+	color: var(--studio-ink-secondary);
+	margin: 12px 0 0;
+}
+
+body.typora-import-page .field-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px 16px;
+	margin-top: 14px;
+}
+
+body.typora-import-page .field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 13.5px;
+	font-weight: 650;
+	color: var(--studio-ink);
+}
+
+body.typora-import-page .field-wide {
+	grid-column: 1 / -1;
+}
+
+body.typora-import-page .field input,
+body.typora-import-page .field select,
+body.typora-import-page .field textarea {
+	width: 100%;
+	padding: 9px 12px;
+	border: 1px solid var(--studio-border-strong);
+	border-radius: var(--studio-radius-sm);
+	background: var(--studio-surface);
+	color: var(--studio-ink);
+	font: 400 14.5px/1.5 var(--studio-font);
+	transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body.typora-import-page .field textarea {
+	resize: vertical;
+	min-height: 82px;
+}
+
+body.typora-import-page .field input:focus,
+body.typora-import-page .field select:focus,
+body.typora-import-page .field textarea:focus {
+	border-color: var(--studio-accent);
+	box-shadow: 0 0 0 3px rgb(29 111 165 / 0.14);
+	outline: none;
+}
+
+body.typora-import-page .muted {
+	font-size: 13.5px;
+	color: var(--studio-ink-muted);
+}
+
+body.typora-import-page .issues {
+	font-size: 13.5px;
+	margin-top: 8px;
+}
+
+body.typora-import-page .issues p {
+	margin: 6px 0;
+}
+
+body.typora-import-page .issues .error {
+	color: var(--studio-danger-ink);
+}
+
+body.typora-import-page .issues .warning {
+	color: var(--studio-warn-ink);
+}
+
+body.typora-import-page details {
+	margin-top: 12px;
+}
+
+body.typora-import-page summary {
+	cursor: pointer;
+	color: var(--studio-accent);
+	font-size: 13.5px;
+	font-weight: 650;
+}
+
+body.typora-import-page pre {
+	max-height: 24rem;
+	overflow: auto;
+	padding: 14px;
+	margin-top: 10px;
+	background: var(--studio-surface-subtle);
+	border: 1px solid var(--studio-border);
+	border-radius: 10px;
+	font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+body.typora-import-page .form-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 18px 24px;
+	background: var(--studio-sidebar);
+}
+
+body.typora-import-page .form-footer p {
+	margin: 0;
+	max-width: 56ch;
+	font-size: 12.5px;
+	color: var(--studio-ink-muted);
+	line-height: 1.55;
+}
+
+body.typora-import-page .form-footer button {
+	flex: none;
+	padding: 10px 18px;
+	border: 0;
+	border-radius: var(--studio-radius-sm);
+	color: #fff;
+	background: var(--studio-accent);
+	font: 650 14px/1.2 var(--studio-font);
+	cursor: pointer;
+	transition: background 150ms ease;
+}
+
+body.typora-import-page .form-footer button:hover {
+	background: var(--studio-accent-hover);
+}
+
+body.typora-import-page .form-footer button:disabled {
+	background: #9db2c4;
+	cursor: not-allowed;
+}
+
+body.typora-import-page .import-status {
+	margin-top: 16px;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+body.typora-import-page .import-status[data-kind="error"] {
+	color: var(--studio-danger-ink);
+}
+
+body.typora-import-page .import-status[data-kind="success"] {
+	color: var(--studio-success-ink);
+}
+
+body.typora-import-page .import-status a {
+	color: inherit;
+	font-weight: 700;
+}
+
+/* ── 响应式适配（窄桌面 & 移动端均绝不裁切按钮） ──────────────────────── */
+@media (max-width: 1180px) {
+	body.admin-cms-page .jay-studio-brand__sub,
+	body.typora-import-page .jay-studio-brand__sub,
+	body.admin-cms-page .jay-studio-kbd {
+		display: none;
+	}
+}
+
+@media (max-width: 960px) {
+	body.admin-cms-page .jay-studio-env {
+		display: none;
+	}
+}
+
+@media (max-width: 768px) {
+	body.admin-cms-page .jay-studio-bar,
+	body.typora-import-page .jay-studio-bar {
+		padding: 0 10px;
+		gap: 6px;
+	}
+
+	body.admin-cms-page .jay-studio-brand__title,
+	body.typora-import-page .jay-studio-brand__title {
+		font-size: 13px;
+	}
+
+	body.admin-cms-page .jay-studio-actions,
+	body.typora-import-page .jay-studio-actions {
+		gap: 5px;
+	}
+
+	body.admin-cms-page .jay-studio-btn,
+	body.typora-import-page .jay-studio-btn {
+		padding: 0 8px;
+		font-size: 11.5px;
+		height: 30px;
+	}
+
+	body.admin-cms-page .jay-qf-grid {
+		grid-template-columns: 1fr;
+	}
+
+	body.admin-cms-page #nc-root [class*="ControlPaneContainer"] {
+		padding: 14px 12px 84px !important;
+	}
+
+	body.admin-cms-page #nc-root [class*="ControlContainer"] {
+		padding: 12px 12px !important;
+	}
+
+	body.admin-cms-page [data-jay-cms-status] {
+		left: 10px !important;
+		right: 10px !important;
+		bottom: 10px !important;
+		max-width: none !important;
+		padding: 9px 10px 9px 12px !important;
+		font-size: 12px !important;
+	}
+
+	body.admin-cms-page .jay-markdown-toolbar {
+		left: 0.5rem;
+		right: 0.5rem;
+		bottom: max(0.8rem, env(safe-area-inset-bottom));
+		transform: none;
+		max-width: none;
+	}
+
+	body.admin-cms-page .jay-image-library {
+		padding: 10px;
+	}
+
+	body.admin-cms-page .jay-image-library__grid {
+		grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+	}
+
+	body.typora-import-page .file-options,
+	body.typora-import-page .field-grid {
+		grid-template-columns: 1fr;
+	}
+
+	body.typora-import-page .form-section,
+	body.typora-import-page .form-footer {
+		padding: 16px;
+	}
+
+	body.typora-import-page .form-footer {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	body.typora-import-page .form-footer button {
+		width: 100%;
+		min-height: 44px;
+	}
+}

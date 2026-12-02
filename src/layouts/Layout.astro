@@ -12,7 +12,7 @@ import SakuraEffect from "@components/features/SakuraEffect.astro";
 import WalineManager from "@components/features/WalineManager.astro";
 import WelcomeToast from "@components/features/WelcomeToast.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
-import azureContent from "@/data/azure-content.json";
+import homeBanner from "@/data/home-banner.json";
 
 import {
 	analyticsConfig,
@@ -586,8 +586,8 @@ const siteLang = lang.replace("_", "-");
     class:list={[
       {
         "is-home": isHomePageCheck,
-        "immersive-home": azureContent.home.immersive !== false,
-        "home-navigation-demand": azureContent.home.navigationOnDemand !== false,
+        "immersive-home": homeBanner.home.immersive !== false,
+        "home-navigation-demand": homeBanner.home.navigationOnDemand !== false,
         "lg:is-home": isHomePageCheck,
         "post-list-page": isPostListPage,
         "enable-banner": enableBanner,

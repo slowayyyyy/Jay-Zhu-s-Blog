@@ -13,7 +13,7 @@ import {
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const readJson = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const mediaIndex = readJson("src/data/media-library.json");
-const content = readJson("src/data/azure-content.json");
+const content = readJson("src/data/home-banner.json");
 
 test("desktop I Miss You slide uses the indexed original with lettering", () => {
 	const src = "/uploads/home-carousel-i-miss-you-original.webp";

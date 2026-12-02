@@ -1,0 +1,136 @@
+{
+  "hero": {
+    "title": "苍蓝回廊",
+    "subtitle": "我是 Jay Zhu。论文、读书与日常，沿着水纹在这里慢慢汇流。",
+    "enable": true,
+    "switchable": true,
+    "titleSize": "3.8rem",
+    "subtitleSize": "1.15rem",
+    "typewriterEnable": true,
+    "typewriterSpeed": 100,
+    "typewriterDeleteSpeed": 50,
+    "typewriterPauseTime": 2000,
+    "note": "水会记得经过它的一切。",
+    "primaryCta": "阅读近作",
+    "secondaryCta": "认识我"
+  },
+  "home": {
+    "immersive": true,
+    "navigationOnDemand": true,
+    "recentTitle": "最近写下",
+    "recentIntro": "念念不忘，必有回响。",
+    "momentQuotes": [
+      "如果不能感到幸福的话，就不可以“一直这样”。",
+      "将不幸当做保持“特别”的武器来用，那人就会永远需要不幸。",
+      "所谓的自由，就是被人讨厌。",
+      "人生中最大的谎言就是不活在“此时此刻”。"
+    ],
+    "branchesKicker": "BEYOND THE NOTES",
+    "branchesTitle": "回廊深处",
+    "branchesIntro": "文字之外，还有旋律、光影和偶尔浮上水面的日常。它们从不同方向汇进同一段私人记忆。",
+    "musicTitle": "让旋律陪文字继续走一段",
+    "musicDescription": "进入完整播放器，查看歌词与歌单。",
+    "galleryTitle": "光影留下的水纹",
+    "dynamicQuote": "短一些的念头，也值得拥有自己的停靠处。",
+    "animeTitle": "故事世界的观影手记",
+    "animeStatus": "档案正在生长",
+    "aboutTitle": "认识文字背后的人"
+  },
+  "wallpaper": {
+    "mode": "banner",
+    "switchable": true,
+    "dimOpacity": 0.2,
+    "bannerPosition": "center 38%",
+    "wavesDesktop": true,
+    "wavesMobile": true,
+    "wavesSwitchable": true,
+    "gradientDesktop": true,
+    "gradientMobile": true,
+    "gradientSwitchable": true,
+    "gradientHeight": "10%",
+    "carouselEnable": true,
+    "carouselInterval": 5000,
+    "carouselEffect": "zoom",
+    "carouselSwitchable": true
+  },
+  "visuals": {
+    "desktopWallpapers": [
+      {
+        "crop": {
+          "src": "/uploads/home-desktop-water-magic-clean.webp",
+          "positionX": 50,
+          "positionY": 42,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-desktop-portrait-magic-clean.webp",
+          "positionX": 50,
+          "positionY": 35,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-collage-clean.webp",
+          "positionX": 50,
+          "positionY": 7,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-i-miss-you-original.webp",
+          "positionX": 72,
+          "positionY": 38,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-sunset-street-clean.webp",
+          "positionX": 34,
+          "positionY": 42,
+          "zoom": 1
+        }
+      }
+    ],
+    "mobileWallpapers": [
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-field-journey.jpg",
+          "positionX": 50,
+          "positionY": 34,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-sweater-clean.webp",
+          "positionX": 52,
+          "positionY": 34,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-shared-portrait-magic-clean.webp",
+          "positionX": 50,
+          "positionY": 34,
+          "zoom": 1
+        }
+      }
+    ],
+    "backgroundVideo": "/media/opening-roxy-720p.mp4"
+  },
+  "opening": {
+    "enabled": false,
+    "kicker": "AZURE CORRIDOR · PROLOGUE",
+    "title": "苍蓝回廊",
+    "subtitle": "让水纹推开门扉，去往文字、旋律与尚未抵达的远方。",
+    "enterLabel": "步入回廊",
+    "hint": "点击进入并开启音乐",
+    "videoUrl": "/media/opening"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "announcement": {
+    "title": "欢迎来到苍蓝回廊",
+    "content": "Hi~,欢迎来到这里,我是Jay Zhu,这里日常分享学习生活,记录每一个不被意义定义的当下。",
+    "closable": true,
+    "link": {
+      "enable": true,
+      "text": "了解更多",
+      "url": "/about/",
+      "external": false
+    }
+  },
+  "dailyQuotes": {
+    "title": "今日一言",
+    "items": [
+      {
+        "text": "千里之行，始于足下。",
+        "author": "《道德经》"
+      },
+      {
+        "text": "知人者智，自知者明。",
+        "author": "《道德经》"
+      },
+      {
+        "text": "慎终如始，则无败事。",
+        "author": "《道德经》"
+      },
+      {
+        "text": "学而不思则罔，思而不学则殆。",
+        "author": "《论语》"
+      },
+      {
+        "text": "知者不惑，仁者不忧，勇者不惧。",
+        "author": "《论语》"
+      },
+      {
+        "text": "不患人之不己知，患不知人也。",
+        "author": "《论语》"
+      },
+      {
+        "text": "不积跬步，无以至千里。",
+        "author": "《荀子·劝学》"
+      },
+      {
+        "text": "锲而不舍，金石可镂。",
+        "author": "《荀子·劝学》"
+      },
+      {
+        "text": "纸上得来终觉浅，绝知此事要躬行。",
+        "author": "陆游"
+      },
+      {
+        "text": "路漫漫其修远兮，吾将上下而求索。",
+        "author": "屈原"
+      }
+    ]
+  },
+  "timeGreeting": {
+    "lateNight": "夜深了，早点休息！",
+    "morning": "早上好，新的一天！",
+    "forenoon": "上午好，充满活力！",
+    "noon": "中午好，记得午休！",
+    "afternoon": "下午好，继续加油！",
+    "evening": "晚上好，放松一下！",
+    "images": [
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-field-journey.jpg",
+          "positionX": 50,
+          "positionY": 26,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/time-card-sunset-rest.jpg",
+          "positionX": 50,
+          "positionY": 64,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/time-card-study-clean.webp",
+          "positionX": 50,
+          "positionY": 42,
+          "zoom": 1
+        }
+      }
+    ]
+  },
+  "schedule": {
+    "title": "时间进度",
+    "nextLabel": "距离下一站"
+  },
+  "layout": {
+    "enable": true,
+    "position": "both",
+    "tabletSidebar": "left",
+    "hideSidebarOnPostPage": false,
+    "showBothSidebarsOnPostPage": true,
+    "buildPlatform": "Cloudflare Pages · Astro 静态构建",
+    "categoriesCollapseThreshold": 5,
+    "tagsCollapseThreshold": 10,
+    "calendarShowHeatmap": true,
+    "widgets": {
+      "profile": true,
+      "announcement": true,
+      "quoteOfTheDay": true,
+      "music": true,
+      "categories": true,
+      "tags": true,
+      "timeGreeting": true,
+      "stats": true,
+      "siteInfo": true,
+      "calendar": true,
+      "sidebarToc": true,
+      "scheduleProgress": true
+    }
+  }
+}

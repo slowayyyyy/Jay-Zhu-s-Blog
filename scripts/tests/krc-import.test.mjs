@@ -57,7 +57,7 @@ test('bilingual production and distribution credits are not sung lines; real col
 });
 
 test('Innocence keeps all timed words, supplied Chinese translations and original cover pixels', () => {
-  const data = JSON.parse(read('src/data/azure-content.json'));
+  const data = JSON.parse(read('src/data/music-playlist.json'));
   const track = data.playlist.find(item=>item.id==='avril-innocence');
   assert.ok(track);
   assert.equal(track.name,'Innocence'); assert.equal(track.artist,'Avril Lavigne');
@@ -88,7 +88,7 @@ test('Innocence keeps all timed words, supplied Chinese translations and origina
 });
 
 test('imported songs remain available by stable ID after CMS reorder or hide changes', () => {
-  const tracks = JSON.parse(read('src/data/azure-content.json')).playlist;
+  const tracks = JSON.parse(read('src/data/music-playlist.json')).playlist;
   for (const id of [
     'tabibito-no-uta','mebuki-no-uta','spiral','inori-owareba','kagekurabe-no-uta',
     'musubime','mamoritai-mono','ketsui-no-uta','kaze-to-iku-michi','yoasobi-tabun',
@@ -100,7 +100,7 @@ for(const entry of [
   {id:'david-tao-liusha',number:13,title:'流沙',count:52,duration:242.6,first:'昨天晚上的事',last:'让我这样吧',box:'75 81 354 354'},
   {id:'david-tao-putong-pengyou',number:14,title:'普通朋友',count:58,duration:255.165,first:'等待',last:'不能做普通朋友',box:'31 81 354 354'},
 ])test(`${entry.title} keeps its MP3, precise KRC words and original disc artwork paired`, () => {
-  const track=JSON.parse(read('src/data/azure-content.json')).playlist.find(track=>track.id===entry.id);
+  const track=JSON.parse(read('src/data/music-playlist.json')).playlist.find(track=>track.id===entry.id);
   assert.equal(track.name,entry.title); assert.equal(track.artist,'陶喆');
   assert.equal(track.src,`/media/audio/20261022-${entry.id}.mp3`);
   assert.equal(track.lrc,`/lyrics/${entry.id}.json`);

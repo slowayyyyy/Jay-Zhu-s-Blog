@@ -1,0 +1,61 @@
+{
+  "site": {
+    "title": "苍蓝回廊",
+    "subtitle": "论文、读书与日常，沿着水纹慢慢汇流",
+    "description": "Jay Zhu 的个人博客，记录视频时序定位研究、论文阅读、读书笔记与日常生活。",
+    "keywords": [
+      "Jay Zhu",
+      "视频时序定位",
+      "论文阅读",
+      "读书笔记",
+      "个人博客",
+      "Astro"
+    ],
+    "startDate": "2026-06-23",
+    "themeVersion": "Roxy Edition"
+  },
+  "theme": {
+    "hue": 220,
+    "fixed": false,
+    "defaultMode": "system",
+    "pageWidth": 96,
+    "cardBorder": true,
+    "cardFollowTheme": false,
+    "navbarTitle": "",
+    "navbarLogoType": "icon",
+    "navbarLogoIcon": "material-symbols:water-drop-outline-rounded",
+    "navbarLogoImage": "",
+    "navbarWidthFull": false,
+    "navbarMenuAlign": "center",
+    "navbarFollowTheme": false,
+    "stickyNavbar": true,
+    "navbarTransparentMode": "semifull",
+    "navbarEnableBlur": true,
+    "navbarBlur": 5
+  },
+  "effects": {
+    "sakuraEnable": true,
+    "sakuraSwitchable": true,
+    "sakuraNum": 21,
+    "welcomeToastEnable": true,
+    "welcomeKicker": "WELCOME",
+    "welcomeTitleSuffix": "欢迎来到苍蓝回廊",
+    "welcomeDefaultMessage": "很高兴在这里遇见你。",
+    "welcomeShowLocation": true,
+    "welcomeLocationTemplate": "来自 {location}，很高兴遇见你。"
+  },
+  "license": {
+    "enable": true,
+    "name": "CC BY-NC-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  },
+  "footer": {
+    "showAnimals": true,
+    "showTechStack": true,
+    "copyrightName": "",
+    "licenseBadge": "BY-NC-SA",
+    "runtimePrefix": "本站已运行",
+    "poweredByLabel": "",
+    "customNotice": ""
+  }
+}

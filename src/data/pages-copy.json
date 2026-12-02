@@ -1,0 +1,48 @@
+{
+  "dynamic": {
+    "title": "说说",
+    "description": "不必展开成文章，也值得被认真记住。",
+    "layout": "timeline",
+    "emptyTitle": "这里正等着第一圈水纹",
+    "emptyText": "在后台“说说动态”写下的想法，会按时间出现在这里。",
+    "endLabel": "暂时记录到这里。"
+  },
+  "moments": {
+    "title": "朋友圈",
+    "description": "把友链博客最近写下的文章，收进一条轻盈的时间线。",
+    "headerSubtitle": "来自友链站点的最近更新，偶尔路过，也别忘了留下你的脚印。",
+    "randomTitle": "随机一篇文章",
+    "randomSubLabel": "随手翻翻",
+    "unsubscribedSuffix": "如有需要，请与本站站长联系添加 RSS/Atom"
+  },
+  "anime": {
+    "title": "追番",
+    "description": "我的追番列表，数据来自 Bilibili 和 TMDB"
+  },
+  "bangumi": {
+    "title": "番组计划",
+    "description": "记录我的二次元之旅"
+  },
+  "archive": {
+    "title": "归档",
+    "categoriesTitle": "分类",
+    "categoriesSubtitle": "全部分类",
+    "tagsTitle": "标签",
+    "tagsSubtitle": "全部标签",
+    "searchTitle": "搜索",
+    "searchDescription": ""
+  },
+  "rss": {
+    "title": "RSS 订阅",
+    "description": "订阅获取最新更新",
+    "subtitle": "通过 RSS 订阅，第一时间获取最新文章和动态",
+    "whatIsTitle": "什么是 RSS？",
+    "whatIsDescription": "RSS（Really Simple Syndication）是一种用于发布经常更新内容的标准格式。通过 RSS，你可以：",
+    "howToUse": "推荐使用 Feedly、Inoreader 或其他 RSS 阅读器来订阅本站。"
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "description": "抱歉，您访问的页面不存在或已被移动。",
+    "backButton": "返回首页"
+  }
+}

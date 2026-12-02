@@ -17,19 +17,19 @@ const normalizeHex = (value) => {
 
 const panelStyle = {
 	padding: '14px',
-	border: '1px solid #d6e0e4',
+	border: '1px solid #dde5ef',
 	borderRadius: '12px',
-	background: '#f8fafb',
+	background: '#f7f9fc',
 };
 const inputStyle = {
 	width: '100%',
-	minHeight: '42px',
-	padding: '9px 11px',
-	border: '1px solid #aebdc3',
+	minHeight: '40px',
+	padding: '8px 11px',
+	border: '1px solid #c2d1e0',
 	borderRadius: '8px',
 	background: '#fff',
-	color: '#1f2b30',
-	fontSize: '16px',
+	color: '#132234',
+	fontSize: '14.5px',
 };
 
 const renderIcon = (h, name, size = 24) =>
@@ -61,6 +61,8 @@ export function setupChoiceWidgets() {
 		},
 
 		isValid() {
+			const isRequired = this.props.field?.get?.('required') !== false;
+			if (!isRequired) return true;
 			return Boolean(readValue(this.props.value));
 		},
 
@@ -87,8 +89,8 @@ export function setupChoiceWidgets() {
 							marginBottom: '12px',
 							padding: '11px 12px',
 							borderRadius: '10px',
-							background: '#e9f2f5',
-							color: '#254f5b',
+							background: '#eaf4fb',
+							color: '#1d6fa5',
 						},
 					},
 					value ? renderIcon(h, value, 30) : null,
@@ -133,7 +135,7 @@ export function setupChoiceWidgets() {
 							lineHeight: 1.55,
 						},
 					},
-					'直接选择即可；“推荐”适合常见场景。当前提供 61 个常用图标，也可在下方填写其他 Iconify 名称。',
+					`直接选择即可；“推荐”适合常见场景。当前提供 ${ADMIN_ICON_OPTIONS.length} 个常用图标，也可在下方填写其他 Iconify 名称。`,
 				),
 				visibleOptions.length
 					? h(
@@ -163,10 +165,10 @@ export function setupChoiceWidgets() {
 											gap: '10px',
 											minHeight: '58px',
 											padding: '9px 10px',
-											border: active ? '2px solid #2f7283' : '1px solid #c8d4d8',
+											border: active ? '2px solid #1d6fa5' : '1px solid #dde5ef',
 											borderRadius: '10px',
-											background: active ? '#e0f0f4' : '#fff',
-											color: '#26383f',
+											background: active ? '#eaf4fb' : '#fff',
+											color: '#132234',
 											cursor: 'pointer',
 											textAlign: 'left',
 										},
@@ -240,7 +242,10 @@ export function setupChoiceWidgets() {
 		},
 
 		isValid() {
-			return Boolean(normalizeHex(this.props.value));
+			const isRequired = this.props.field?.get?.('required') !== false;
+			const raw = readValue(this.props.value);
+			if (!isRequired && !raw) return true;
+			return Boolean(normalizeHex(raw));
 		},
 
 		setColor(value) {
@@ -332,10 +337,10 @@ export function setupChoiceWidgets() {
 									gap: '9px',
 									minHeight: '52px',
 									padding: '8px 9px',
-									border: active ? '2px solid #2f7283' : '1px solid #c8d4d8',
+									border: active ? '2px solid #1d6fa5' : '1px solid #dde5ef',
 									borderRadius: '10px',
-									background: active ? '#e0f0f4' : '#fff',
-									color: '#26383f',
+									background: active ? '#eaf4fb' : '#fff',
+									color: '#132234',
 									cursor: 'pointer',
 									textAlign: 'left',
 								},
