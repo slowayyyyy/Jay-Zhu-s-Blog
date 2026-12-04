@@ -94,6 +94,22 @@
           "positionY": 42,
           "zoom": 1
         }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-forest-stream-roxy.webp",
+          "positionX": 48,
+          "positionY": 42,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
+          "positionX": 54,
+          "positionY": 26,
+          "zoom": 1
+        }
       }
     ],
     "mobileWallpapers": [
@@ -118,6 +134,22 @@
           "src": "/uploads/home-shared-portrait-magic-clean.webp",
           "positionX": 50,
           "positionY": 34,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-forest-stream-roxy.webp",
+          "positionX": 38,
+          "positionY": 46,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
+          "positionX": 62,
+          "positionY": 35,
           "zoom": 1
         }
       }

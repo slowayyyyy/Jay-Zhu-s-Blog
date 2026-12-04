@@ -86,6 +86,22 @@
           "positionY": 42,
           "zoom": 1
         }
+      },
+      {
+        "crop": {
+          "src": "/uploads/time-card-sunset-smile-roxy.webp",
+          "positionX": 65,
+          "positionY": 38,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/time-card-afternoon-nap-roxy.webp",
+          "positionX": 68,
+          "positionY": 30,
+          "zoom": 1.06
+        }
       }
     ]
   },

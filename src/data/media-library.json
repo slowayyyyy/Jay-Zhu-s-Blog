@@ -3,6 +3,38 @@
 	"description": "这里统一索引当前博客使用和保留的洛琪希图片、动图。新增素材后，可在图库与相册、壁纸、时间问候或其他对应模块中选择；替换前请先查看“当前用途”，避免误改多个页面共同使用的素材。",
 	"assets": [
 		{
+			"id": "home-forest-stream-roxy",
+			"name": "林间暖阳 · 流水环绕",
+			"kind": "图片",
+			"src": "/uploads/home-carousel-forest-stream-roxy.webp",
+			"usage": "当前桌面与移动端首页轮播",
+			"note": "精选自画师 arkilide 作品（Pixiv 138814382），已转为 2560×1547 高画质 WebP。"
+		},
+		{
+			"id": "home-waterfall-cloak-roxy",
+			"name": "飞瀑水滴 · 飘逸披风",
+			"kind": "图片",
+			"src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
+			"usage": "当前桌面与移动端首页轮播",
+			"note": "精选自 Pixiv 121142450（Wallhaven 1pvlg9），已转为 2560×1859 高画质 WebP。"
+		},
+		{
+			"id": "time-card-sunset-smile-roxy",
+			"name": "落日余晖 · 灿烂笑颜",
+			"kind": "图片",
+			"src": "/uploads/time-card-sunset-smile-roxy.webp",
+			"usage": "当前右侧栏时段问候卡片",
+			"note": "精选自 Wallhaven d8oez3，已转为 1856×1280 高画质 WebP。"
+		},
+		{
+			"id": "time-card-afternoon-nap-roxy",
+			"name": "午后光影 · 樱桃白裙小憩",
+			"kind": "图片",
+			"src": "/uploads/time-card-afternoon-nap-roxy.webp",
+			"usage": "当前右侧栏时段问候卡片",
+			"note": "精选自 Pixiv 152132128（Konachan 410829），已转为 1920×1187 高画质 WebP。"
+		},
+		{
 			"id": "music-meiyujijie-cover",
 			"name": "没语季节 · 圆盘封面",
 			"kind": "图片",
