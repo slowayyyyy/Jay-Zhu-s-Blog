@@ -110,17 +110,25 @@
           "positionY": 26,
           "zoom": 1
         }
-      }
-    ],
-    "mobileWallpapers": [
+      },
       {
         "crop": {
-          "src": "/uploads/home-mobile-field-journey.jpg",
-          "positionX": 50,
-          "positionY": 34,
+          "src": "/uploads/home-carousel-dusk-castle-eris.webp",
+          "positionX": 46,
+          "positionY": 36,
           "zoom": 1
         }
       },
+      {
+        "crop": {
+          "src": "/uploads/home-carousel-dusk-wheat-sylphy.webp",
+          "positionX": 48,
+          "positionY": 38,
+          "zoom": 1
+        }
+      }
+    ],
+    "mobileWallpapers": [
       {
         "crop": {
           "src": "/uploads/home-mobile-sweater-clean.webp",
@@ -131,7 +139,23 @@
       },
       {
         "crop": {
-          "src": "/uploads/home-shared-portrait-magic-clean.webp",
+          "src": "/uploads/home-mobile-sunlit-leaves-sylphy.webp",
+          "positionX": 50,
+          "positionY": 38,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-autumn-maple-eris.webp",
+          "positionX": 52,
+          "positionY": 32,
+          "zoom": 1
+        }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-ice-castle-eris.webp",
           "positionX": 50,
           "positionY": 34,
           "zoom": 1
@@ -139,17 +163,9 @@
       },
       {
         "crop": {
-          "src": "/uploads/home-carousel-forest-stream-roxy.webp",
-          "positionX": 38,
-          "positionY": 46,
-          "zoom": 1
-        }
-      },
-      {
-        "crop": {
-          "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
-          "positionX": 62,
-          "positionY": 35,
+          "src": "/uploads/home-mobile-misty-rain-sylphy.webp",
+          "positionX": 52,
+          "positionY": 30,
           "zoom": 1
         }
       }

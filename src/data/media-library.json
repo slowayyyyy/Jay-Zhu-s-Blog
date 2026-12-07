@@ -1,13 +1,101 @@
 {
 	"title": "苍蓝回廊视觉素材",
-	"description": "这里统一索引当前博客使用和保留的洛琪希图片、动图。新增素材后，可在图库与相册、壁纸、时间问候或其他对应模块中选择；替换前请先查看“当前用途”，避免误改多个页面共同使用的素材。",
+	"description": "这里统一索引当前博客使用和保留的洛琪希、艾莉丝与希露菲视觉素材。新增素材后，可在壁纸、时间问候、文章封面或其他对应模块中选择；替换前请先查看“当前用途”，避免跨模块重复使用。",
 	"assets": [
+		{
+			"id": "home-dusk-castle-eris",
+			"name": "艾莉丝 · 暮色城堡宽檐帽海鸟",
+			"kind": "图片",
+			"src": "/uploads/home-carousel-dusk-castle-eris.webp",
+			"usage": "当前桌面首页轮播",
+			"note": "精选编号 ED13（2200×1157 高画质 WebP），蓝调暮色电影宽屏大景。"
+		},
+		{
+			"id": "home-dusk-wheat-sylphy",
+			"name": "希露菲 · 暮色麦田侧颜望远",
+			"kind": "图片",
+			"src": "/uploads/home-carousel-dusk-wheat-sylphy.webp",
+			"usage": "当前桌面首页轮播",
+			"note": "精选编号 SD11（2200×1238 高画质 WebP），4K 晚霞金色麦田宽屏。"
+		},
+		{
+			"id": "home-mobile-sunlit-leaves-sylphy",
+			"name": "希露菲 · 树影斑驳逆光凝望",
+			"kind": "图片",
+			"src": "/uploads/home-mobile-sunlit-leaves-sylphy.webp",
+			"usage": "当前移动端首页轮播",
+			"note": "精选编号 SM13（1178×2400 原生手机竖屏 WebP）。"
+		},
+		{
+			"id": "home-mobile-autumn-maple-eris",
+			"name": "艾莉丝 · 枫林静立短发闭目",
+			"kind": "图片",
+			"src": "/uploads/home-mobile-autumn-maple-eris.webp",
+			"usage": "当前移动端首页轮播",
+			"note": "精选编号 EM25（1360×1925 原生竖屏 WebP）。"
+		},
+		{
+			"id": "home-mobile-ice-castle-eris",
+			"name": "艾莉丝 · 冰蓝古城兜帽张臂",
+			"kind": "图片",
+			"src": "/uploads/home-mobile-ice-castle-eris.webp",
+			"usage": "当前移动端首页轮播",
+			"note": "精选编号 EM39（1020×1427 原生竖屏 WebP）。"
+		},
+		{
+			"id": "home-mobile-misty-rain-sylphy",
+			"name": "希露菲 · 细雨朦胧兜帽厚涂",
+			"kind": "图片",
+			"src": "/uploads/home-mobile-misty-rain-sylphy.webp",
+			"usage": "当前移动端首页轮播",
+			"note": "精选编号 SM26（1360×1792 原生竖屏 WebP）。"
+		},
+		{
+			"id": "time-card-sunlit-tree-sylphy",
+			"name": "希露菲 · 绿荫树下暖光静坐",
+			"kind": "图片",
+			"src": "/uploads/time-card-sunlit-tree-sylphy.webp",
+			"usage": "当前右侧栏时段问候卡片",
+			"note": "精选编号 SD02（1200×880 高画质 WebP），4:3 暖光治愈近景。"
+		},
+		{
+			"id": "time-card-playful-twintails-eris",
+			"name": "艾莉丝 · 暖杏底色俏皮双马尾",
+			"kind": "图片",
+			"src": "/uploads/time-card-playful-twintails-eris.webp",
+			"usage": "当前右侧栏时段问候卡片",
+			"note": "精选编号 ES09（1080×1080 高画质 WebP），暖杏纯底俏皮表情。"
+		},
+		{
+			"id": "cover-post-courage-eris",
+			"name": "艾莉丝 · 素雅水彩斗篷长风（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-courage-eris.webp",
+			"usage": "置顶文章《被讨厌的勇气》读书笔记封面",
+			"note": "精选编号 ED15（1200×675 定制 16:9 封面 WebP），低饱和素雅水彩。"
+		},
+		{
+			"id": "cover-post-career-sylphy",
+			"name": "希露菲 · 旷野微风轻提魔杖（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-career-sylphy.webp",
+			"usage": "文章《以职业方向为目标发展自己》封面",
+			"note": "精选编号 SM19（1200×675 无缝晴空延展 16:9 封面 WebP）。"
+		},
+		{
+			"id": "cover-post-first-blog-eris",
+			"name": "艾莉丝 · 绯红侧颜电影特写（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-first-blog-eris.webp",
+			"usage": "文章《我的第一篇博客》封面",
+			"note": "精选编号 ED07（1200×675 高明度白底 16:9 封面 WebP）。"
+		},
 		{
 			"id": "home-forest-stream-roxy",
 			"name": "林间暖阳 · 流水环绕",
 			"kind": "图片",
 			"src": "/uploads/home-carousel-forest-stream-roxy.webp",
-			"usage": "当前桌面与移动端首页轮播",
+			"usage": "当前桌面首页轮播",
 			"note": "精选自画师 arkilide 作品（Pixiv 138814382），已转为 2560×1547 高画质 WebP。"
 		},
 		{
@@ -15,7 +103,7 @@
 			"name": "飞瀑水滴 · 飘逸披风",
 			"kind": "图片",
 			"src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
-			"usage": "当前桌面与移动端首页轮播",
+			"usage": "当前桌面首页轮播",
 			"note": "精选自 Pixiv 121142450（Wallhaven 1pvlg9），已转为 2560×1859 高画质 WebP。"
 		},
 		{
@@ -150,7 +238,7 @@
 			"name": "原野旅途移动版",
 			"kind": "图片",
 			"src": "/uploads/home-mobile-field-journey.jpg",
-			"usage": "当前移动端首页轮播、时间问候卡片"
+			"usage": "保留素材（已从移动端轮播与侧栏移出，避免与画廊重复）"
 		},
 		{
 			"id": "home-mobile-sweater-clean",
@@ -165,7 +253,7 @@
 			"name": "水之魔术师无字移动版",
 			"kind": "图片",
 			"src": "/uploads/home-shared-portrait-magic-clean.webp",
-			"usage": "当前移动端首页轮播",
+			"usage": "保留素材（可按需切回移动端首页轮播）",
 			"note": "移动端纵向构图，优先保留人物脸部。"
 		},
 		{
@@ -181,7 +269,7 @@
 			"name": "落日草原时间卡片版",
 			"kind": "图片",
 			"src": "/uploads/time-card-sunset-rest.jpg",
-			"usage": "当前时间问候卡片"
+			"usage": "保留素材（已从时间问候移出，避免与画廊重复）"
 		},
 		{
 			"id": "roxy-field-journey",

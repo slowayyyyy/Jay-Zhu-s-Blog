@@ -65,17 +65,17 @@
     "images": [
       {
         "crop": {
-          "src": "/uploads/home-mobile-field-journey.jpg",
-          "positionX": 50,
-          "positionY": 26,
+          "src": "/uploads/time-card-sunlit-tree-sylphy.webp",
+          "positionX": 46,
+          "positionY": 28,
           "zoom": 1
         }
       },
       {
         "crop": {
-          "src": "/uploads/time-card-sunset-rest.jpg",
+          "src": "/uploads/time-card-playful-twintails-eris.webp",
           "positionX": 50,
-          "positionY": 74,
+          "positionY": 42,
           "zoom": 1
         }
       },

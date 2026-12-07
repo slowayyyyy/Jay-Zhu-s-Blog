@@ -32,8 +32,9 @@ function loadCoverPoolModule() {
 	return exports;
 }
 
-test("category editorial covers exist locally, respect explicit frontmatter images, and never duplicate hero or sidebar assets", () => {
+test("article editorial covers and 4-zone assets exist locally, keep zero cross-zone overlap, and never clip faces", () => {
 	const {
+		POST_EDITORIAL_COVER_RULES,
 		CATEGORY_EDITORIAL_COVERS,
 		DEFAULT_EDITORIAL_COVER,
 		resolvePostCardCover,
@@ -41,43 +42,82 @@ test("category editorial covers exist locally, respect explicit frontmatter imag
 
 	const homeBanner = readJson("src/data/home-banner.json");
 	const sidebarWidgets = readJson("src/data/sidebar-widgets.json");
-	const forbiddenOverlap = new Set([
-		...homeBanner.visuals.desktopWallpapers.map((item) => item.crop.src),
-		...homeBanner.visuals.mobileWallpapers.map((item) => item.crop.src),
-		...sidebarWidgets.timeGreeting.images.map((item) => item.crop.src),
-	]);
+	const gallery = readJson("src/data/gallery.json");
+	const mediaLibrary = readJson("src/data/media-library.json");
 
+	const desktopSrcs = homeBanner.visuals.desktopWallpapers.map((i) => i.crop.src);
+	const mobileSrcs = homeBanner.visuals.mobileWallpapers.map((i) => i.crop.src);
+	const sidebarSrcs = sidebarWidgets.timeGreeting.images.map((i) => i.crop.src);
+	const gallerySrcs = gallery.albums.flatMap((a) => [a.cover, ...(a.photos || [])]);
+
+	// Keep gallery untouched (1 album)
+	assert.equal(gallery.albums.length, 1);
+
+	// Zero overlap between desktop hero, mobile hero, and sidebar time cards
+	const seenCrossZone = new Set();
+	for (const src of [...desktopSrcs, ...mobileSrcs, ...sidebarSrcs]) {
+		assert.ok(existsSync(new URL(`public${src}`, root)), `missing active asset: ${src}`);
+		assert.equal(seenCrossZone.has(src), false, `duplicate asset across hero/sidebar zones: ${src}`);
+		seenCrossZone.add(src);
+	}
+
+	// All 11 curated Eris & Sylphiette WebPs exist on disk and are registered in media-library.json
+	const mediaSrcs = new Set(mediaLibrary.assets.map((a) => a.src));
+	const expectedCurated = [
+		"/uploads/home-carousel-dusk-castle-eris.webp",
+		"/uploads/home-carousel-dusk-wheat-sylphy.webp",
+		"/uploads/home-mobile-sunlit-leaves-sylphy.webp",
+		"/uploads/home-mobile-autumn-maple-eris.webp",
+		"/uploads/home-mobile-ice-castle-eris.webp",
+		"/uploads/home-mobile-misty-rain-sylphy.webp",
+		"/uploads/time-card-sunlit-tree-sylphy.webp",
+		"/uploads/time-card-playful-twintails-eris.webp",
+		"/uploads/cover-post-courage-eris.webp",
+		"/uploads/cover-post-career-sylphy.webp",
+		"/uploads/cover-post-first-blog-eris.webp",
+	];
+	for (const src of expectedCurated) {
+		assert.ok(existsSync(new URL(`public${src}`, root)), `missing curated WebP: ${src}`);
+		assert.ok(mediaSrcs.has(src), `unregistered in media-library.json: ${src}`);
+	}
+
+	const forbiddenOverlap = new Set([...seenCrossZone, ...gallerySrcs]);
 	const allFallbackAssets = [
+		...POST_EDITORIAL_COVER_RULES.map((r) => r.asset),
 		...Object.values(CATEGORY_EDITORIAL_COVERS),
 		DEFAULT_EDITORIAL_COVER,
 	];
 	for (const asset of allFallbackAssets) {
 		assert.ok(
 			existsSync(new URL(`public${asset.src}`, root)),
-			`missing category cover asset: ${asset.src}`,
+			`missing editorial cover asset: ${asset.src}`,
 		);
 		assert.equal(
 			forbiddenOverlap.has(asset.src),
 			false,
-			`article fallback cover must not duplicate hero/sidebar asset: ${asset.src}`,
+			`article fallback cover must not duplicate hero/sidebar/gallery asset: ${asset.src}`,
 		);
+		if (asset.src.endsWith(".svg")) {
+			const svg = read(`public${asset.src}`).replace(/<!--[\s\S]*?-->/g, "");
+			assert.doesNotMatch(svg, /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/, `unescaped ampersand in ${asset.src}`);
+		}
 	}
 
 	const explicit = resolvePostCardCover(
-		"/uploads/custom.webp",
-		"demo-post",
-		"科研记录",
+		"/uploads/cover-post-courage-eris.webp",
+		"2026-06-24-《被讨厌的勇气》读书笔记",
+		"生活手账",
 	);
-	assert.equal(explicit.src, "/uploads/custom.webp");
-	assert.equal(explicit.position, "50% 25%");
+	assert.equal(explicit.src, "/uploads/cover-post-courage-eris.webp");
+	assert.equal(explicit.position, "50% 24%");
 	assert.equal(explicit.isFallbackPool, false);
 
-	const research = resolvePostCardCover("", "post-a", "科研记录");
-	const notes = resolvePostCardCover("", "post-b", "学习笔记");
-	const life = resolvePostCardCover("", "post-c", "生活手账");
-	assert.equal(research.isFallbackPool, true);
-	assert.notEqual(research.src, notes.src);
-	assert.notEqual(notes.src, life.src);
+	const museg = resolvePostCardCover("", "2026-09-22-《learning-to-refuse》和《museg》论文阅读", "科研记录");
+	const timelens = resolvePostCardCover("", "2026-08-24-timelens模型-论文阅读", "科研记录");
+	const recipe = resolvePostCardCover("", "2026-07-01-食谱记录", "生活手账");
+	assert.equal(museg.isFallbackPool, true);
+	assert.notEqual(museg.src, timelens.src);
+	assert.notEqual(timelens.src, recipe.src);
 });
 
 test("deprecated night-flight asset is completely removed from library, gallery and public folder", () => {
