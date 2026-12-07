@@ -6,8 +6,10 @@ import CoverImage from "@/components/common/CoverImage.astro";
 import PostMetadata from "@/components/layout/PostMeta.astro";
 import PostStats from "@/components/layout/PostStats.astro";
 import { siteConfig } from "@/config";
-import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
-import { getFileDirFromPath } from "@/utils/url-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getApiUrlList } from "@/utils/image-utils";
+import { resolvePostCardCover } from "@/utils/post-cover-pool";
+import { getCategoryUrl, getFileDirFromPath, getTagUrl } from "@/utils/url-utils";
 
 interface Props {
 	class?: string;
@@ -25,6 +27,7 @@ interface Props {
 	password?: boolean;
 	style: string;
 	loading?: "lazy" | "eager";
+	slotIndex?: number;
 }
 const {
 	entry,
@@ -40,11 +43,14 @@ const {
 	password,
 	style,
 	loading = "lazy",
+	slotIndex,
 } = Astro.props;
 const className = Astro.props.class;
 
-// 处理随机图：如果image为"api"，则从配置的API获取随机图
-const processedImage = processCoverImageSync(image, entry.id);
+// 处理封面图：优先 frontmatter / 随机图 API，留空时分配确定性本地洛琪希封面池
+const resolvedCover = resolvePostCardCover(image, entry.id, slotIndex);
+const processedImage = resolvedCover.src;
+const coverObjectPosition = resolvedCover.position;
 const apiUrls = getApiUrlList(image, entry.id);
 const hasCover =
 	processedImage !== undefined &&
@@ -236,6 +242,10 @@ const { remarkPluginFrontmatter } = await render(entry);
 const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
 const words = remarkPluginFrontmatter.words;
 const minutes = remarkPluginFrontmatter.minutes;
+const visibleFooterTags =
+	showTags && tagCount > 0 ? tags.slice(0, tagCount) : [];
+const coverPillText = pinned ? "置顶" : category || "";
+const formattedPublishDate = formatDateToYYYYMMDD(published);
 ---
 
 <div
@@ -307,7 +317,7 @@ const minutes = remarkPluginFrontmatter.minutes;
       {descriptionText}
     </div>
 
-    <!-- stats -->
+    <!-- stats (used in list mode) -->
     <PostStats
       published={published}
       words={words}
@@ -315,6 +325,32 @@ const minutes = remarkPluginFrontmatter.minutes;
       showIcons={siteConfig.postListLayout.showStatsIcons}
       className="stats mt-auto pt-3 text-black/30 dark:text-white/30 gap-x-2"
     />
+
+    <!-- clean bottom meta row for grid mode (daily.yybb.us 1:1 layout) -->
+    <div class="post-card-aiovtue-footer">
+      <div class="post-card-aiovtue-tags">
+        <Icon
+          is:inline
+          name={visibleFooterTags.length > 0 ? "material-symbols:sell-outline" : "material-symbols:folder-open-outline-rounded"}
+          class="post-card-aiovtue-tag-icon"
+        />
+        {visibleFooterTags.length > 0 ? (
+          visibleFooterTags.map((tag) => (
+            <a href={getTagUrl(tag)} class="post-card-aiovtue-tag-link">
+              {tag.trim()}
+            </a>
+          ))
+        ) : (
+          <a href={getCategoryUrl(category || "")} class="post-card-aiovtue-tag-link">
+            {category || "未分类"}
+          </a>
+        )}
+      </div>
+      <div class="post-card-aiovtue-date">
+        <Icon is:inline name="material-symbols:schedule-outline-rounded" class="text-[0.9rem]" />
+        <time datetime={published.toISOString()}>{formattedPublishDate}</time>
+      </div>
+    </div>
   </div>
   {
     hasCover && (
@@ -325,7 +361,21 @@ const minutes = remarkPluginFrontmatter.minutes;
           "aspect-2/1 md:aspect-auto",
           "relative md:absolute md:top-4 md:bottom-4 md:right-4",
         ]}
+        style={`--post-cover-position: ${coverObjectPosition};`}
       >
+        {coverPillText && (
+          <span
+            class:list={[
+              "post-card-cover-pill",
+              pinned && "post-card-cover-pill--pinned",
+            ]}
+          >
+            {pinned && (
+              <Icon is:inline name="material-symbols:keep-outline-rounded" class="text-[0.86rem]" />
+            )}
+            <span>{coverPillText}</span>
+          </span>
+        )}
         <a
           href={url}
           aria-label={title}

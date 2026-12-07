@@ -1,0 +1,507 @@
+---
+import { Icon } from "astro-icon/components";
+import { commentConfig, profileConfig } from "@/config";
+
+interface Props {
+	authorName?: string;
+	headerImage?: string;
+	subtitle?: string;
+}
+
+const {
+	authorName = profileConfig.name,
+	headerImage = "/uploads/home-carousel-forest-stream-roxy.webp",
+	subtitle = "小站站长亲自为您服务，欢迎在下方留下足迹 ✦",
+} = Astro.props;
+
+const commentProvider = commentConfig?.type || "none";
+const walineServer =
+	commentProvider === "waline" ? commentConfig?.waline?.serverURL || "" : "";
+const twikooEnv =
+	commentProvider === "twikoo" ? commentConfig?.twikoo?.envId || "" : "";
+
+const defaultDanmakuItems = [
+	{
+		nick: authorName,
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "欢迎来到苍蓝回廊，点击信封拆开站长寄语 ✦",
+	},
+	{
+		nick: "路过的旅人",
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "网格纸背景和三栏留白看着好舒服！",
+	},
+	{
+		nick: "夜航书签",
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "论文笔记写得很细致，顺便来留言板打个卡～",
+	},
+	{
+		nick: "水纹访客",
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "洛琪希壁纸和乐境黑胶氛围都很戳我！",
+	},
+	{
+		nick: "清晨咖啡",
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "祝研究顺利，期待下一篇新文章 ✨",
+	},
+	{
+		nick: authorName,
+		avatar: "/assets/images/roxy/icon-roxy.jpg",
+		commentText: "有任何建议、想法或想聊的话题，都可以写在下方评论区哦~",
+	},
+];
+---
+
+<section
+	class="guestbook-envelope-stage"
+	data-guestbook-envelope-stage
+	data-comment-provider={commentProvider}
+	data-waline-server={walineServer}
+	data-twikoo-env={twikooEnv}
+	data-fallback-danmaku={JSON.stringify(defaultDanmakuItems)}
+	aria-label="留言板互动信封"
+>
+	<div class="guestbook-danmaku" aria-hidden="true">
+		<div class="guestbook-danmaku__screen" data-danmaku-screen></div>
+	</div>
+
+	<button
+		type="button"
+		class="guestbook-danmaku-toggle"
+		data-danmaku-toggle
+		aria-pressed="false"
+		title="暂停或开启弹幕"
+	>
+		<Icon is:inline name="material-symbols:subtitles-outline-rounded" class="text-[0.95rem]" />
+		<span data-danmaku-toggle-label>暂停弹幕</span>
+	</button>
+
+	<div class="envelope-maincontent">
+		<!-- Desktop Click-to-Open Interactive Envelope (1:1 port of AIOVTUE form-wrap) -->
+		<div
+			class="envelope-form-wrap envelope-desktop-wrap"
+			id="envelope-wrap"
+			role="button"
+			tabindex="0"
+			aria-expanded="false"
+			aria-label="点击拆开站长寄语信封"
+		>
+			<!-- Back Envelope Layer (SVG adapts smoothly to light/dark theme) -->
+			<svg
+				class="envelope-back-svg"
+				viewBox="0 0 530 292"
+				preserveAspectRatio="none"
+				aria-hidden="true"
+			>
+				<defs>
+					<linearGradient id="env-back-flap" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0%" stop-color="var(--env-back-top, #dfeaf8)" />
+						<stop offset="100%" stop-color="var(--env-back-bottom, #c9ddf4)" />
+					</linearGradient>
+				</defs>
+				<path
+					d="M6 122 L265 8 L524 122 L524 286 Q524 292 518 292 L12 292 Q6 292 6 286 Z"
+					fill="url(#env-back-flap)"
+					stroke="var(--env-stroke, rgba(59, 130, 246, 0.22))"
+					stroke-width="1.5"
+				/>
+				<path
+					d="M12 124 L265 210 L518 124"
+					fill="none"
+					stroke="var(--env-crease, rgba(30, 64, 175, 0.12))"
+					stroke-width="1.2"
+				/>
+			</svg>
+
+			<!-- Sliding Letter Card -->
+			<div class="envelope-letter-slot">
+				<div class="envelope-letter-card" data-envelope-letter-card>
+					<div class="envelope-letter-header">
+						<img src={headerImage} alt="信笺封面插画" loading="eager" decoding="async" />
+					</div>
+					<div class="envelope-letter-body">
+						<h3 class="envelope-letter-title">✨ 来自 {authorName} 的留言：</h3>
+						<div class="envelope-letter-note">
+							<slot />
+						</div>
+						<div class="envelope-letter-divider" aria-hidden="true">
+							<span></span>
+							<i>✦</i>
+							<span></span>
+						</div>
+						<p class="envelope-letter-sign">{subtitle}</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- Front Folded Envelope Pocket + Cerulean Wax Seal -->
+			<svg
+				class="envelope-front-svg"
+				viewBox="0 0 530 242"
+				preserveAspectRatio="none"
+				aria-hidden="true"
+			>
+				<defs>
+					<linearGradient id="env-front-left" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0%" stop-color="var(--env-front-side-a, #f5f9ff)" />
+						<stop offset="100%" stop-color="var(--env-front-side-b, #e7f0fb)" />
+					</linearGradient>
+					<linearGradient id="env-front-bottom" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0%" stop-color="var(--env-front-bot-a, #ffffff)" />
+						<stop offset="100%" stop-color="var(--env-front-bot-b, #eef5fd)" />
+					</linearGradient>
+				</defs>
+				<!-- Left & right side flaps -->
+				<polygon
+					points="6,24 252,134 6,236"
+					fill="url(#env-front-left)"
+					stroke="var(--env-stroke, rgba(59, 130, 246, 0.18))"
+					stroke-width="1.2"
+				/>
+				<polygon
+					points="524,24 278,134 524,236"
+					fill="url(#env-front-left)"
+					stroke="var(--env-stroke, rgba(59, 130, 246, 0.18))"
+					stroke-width="1.2"
+				/>
+				<!-- Bottom V-fold flap -->
+				<path
+					d="M6 236 L246 118 Q265 109 284 118 L524 236 Q524 240 516 240 L14 240 Q6 240 6 236 Z"
+					fill="url(#env-front-bottom)"
+					stroke="var(--env-stroke, rgba(59, 130, 246, 0.22))"
+					stroke-width="1.4"
+				/>
+				<!-- Subtle cerulean wax seal emblem -->
+				<circle cx="265" cy="134" r="22" fill="var(--primary)" opacity="0.92" />
+				<circle cx="265" cy="134" r="17.5" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" />
+				<path
+					d="M265 123 C265 123 257 132 257 137 A8 8 0 0 0 273 137 C273 132 265 123 265 123 Z"
+					fill="#ffffff"
+					opacity="0.95"
+				/>
+			</svg>
+
+			<span class="envelope-open-cue" aria-hidden="true">
+				<Icon is:inline name="material-symbols:drafts-outline-rounded" class="text-[1rem]" />
+				<span>点击拆开信封</span>
+			</span>
+		</div>
+
+		<div class="envelope-toggle-bar">
+			<button
+				type="button"
+				class="envelope-collapse-btn"
+				data-envelope-toggle
+			>
+				<Icon is:inline name="material-symbols:mail-outline-rounded" class="text-[0.95rem]" />
+				<span data-envelope-toggle-text>拆开信封</span>
+			</button>
+		</div>
+
+		<!-- Mobile Simplified Letter Card (<= 600px) -->
+		<div class="envelope-mobile-card">
+			<div class="envelope-letter-card">
+				<div class="envelope-letter-header">
+					<img src={headerImage} alt="信笺封面插画" loading="eager" decoding="async" />
+				</div>
+				<div class="envelope-letter-body">
+					<h3 class="envelope-letter-title">✨ 来自 {authorName} 的留言：</h3>
+					<div class="envelope-letter-note">
+						<slot name="mobile" />
+					</div>
+					<div class="envelope-letter-divider" aria-hidden="true">
+						<span></span>
+						<i>✦</i>
+						<span></span>
+					</div>
+					<p class="envelope-letter-sign">{subtitle}</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	:global(html.dark) .guestbook-envelope-stage {
+		--env-back-top: #232c3d;
+		--env-back-bottom: #1b2332;
+		--env-front-side-a: #283246;
+		--env-front-side-b: #212a3b;
+		--env-front-bot-a: #2d384e;
+		--env-front-bot-b: #242e40;
+		--env-stroke: rgba(147, 197, 253, 0.22);
+		--env-crease: rgba(147, 197, 253, 0.14);
+	}
+</style>
+
+<script>
+	interface DanmakuComment {
+		nick?: string;
+		avatar?: string;
+		commentText: string;
+	}
+
+	function stripHtml(html: string): string {
+		const el = document.createElement("div");
+		el.innerHTML = html;
+		return (el.textContent || el.innerText || "").replace(/\s+/g, " ").trim();
+	}
+
+	async function fetchLiveComments(stage: HTMLElement): Promise<DanmakuComment[]> {
+		const provider = stage.dataset.commentProvider || "none";
+		const path = window.location.pathname.replace(/\/+$/, "") || "/";
+
+		if (provider === "waline") {
+			const server = (stage.dataset.walineServer || "").replace(/\/+$/, "");
+			if (!server) return [];
+			try {
+				const query = new URLSearchParams({
+					path,
+					pageSize: "40",
+					page: "1",
+					lang: "zh-CN",
+					sortBy: "latest",
+				});
+				const res = await fetch(`${server}/api/comment?${query.toString()}`);
+				const payload = await res.json();
+				const list = payload?.data?.data;
+				if (!Array.isArray(list)) return [];
+				return list
+					.map((item: any) => ({
+						nick: item?.nick || "访客",
+						avatar: item?.avatar || "",
+						commentText: stripHtml(String(item?.orig || item?.comment || "")),
+					}))
+					.filter((item: DanmakuComment) => item.commentText.length > 0);
+			} catch {
+				return [];
+			}
+		}
+
+		if (provider === "twikoo") {
+			const envId = (stage.dataset.twikooEnv || "").trim();
+			if (!envId || !envId.startsWith("http")) return [];
+			try {
+				const res = await fetch(envId, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ event: "COMMENT_GET", url: path, sort: "newest" }),
+				});
+				const payload = await res.json();
+				const list = payload?.data;
+				if (!Array.isArray(list)) return [];
+				return list
+					.map((item: any) => ({
+						nick: item?.nick || "访客",
+						avatar: item?.avatar || "",
+						commentText: stripHtml(String(item?.comment || "")),
+					}))
+					.filter((item: DanmakuComment) => item.commentText.length > 0);
+			} catch {
+				return [];
+			}
+		}
+
+		return [];
+	}
+
+	function initGuestbookEnvelope() {
+		const stage = document.querySelector<HTMLElement>("[data-guestbook-envelope-stage]");
+		if (!stage || stage.dataset.envelopeReady === "true") return;
+		stage.dataset.envelopeReady = "true";
+
+		const wrap = stage.querySelector<HTMLElement>("#envelope-wrap");
+		const letterCard = stage.querySelector<HTMLElement>("[data-envelope-letter-card]");
+		const toggleBtn = stage.querySelector<HTMLButtonElement>("[data-envelope-toggle]");
+		const toggleText = stage.querySelector<HTMLElement>("[data-envelope-toggle-text]");
+
+		const syncOpenHeight = () => {
+			if (!wrap || !letterCard) return;
+			const measured = letterCard.scrollHeight + 150;
+			wrap.style.setProperty("--envelope-open-height", `${Math.max(660, measured)}px`);
+		};
+
+		const setOpened = (opened: boolean) => {
+			if (!wrap) return;
+			syncOpenHeight();
+			wrap.classList.toggle("opened", opened);
+			wrap.setAttribute("aria-expanded", String(opened));
+			if (toggleText) {
+				toggleText.textContent = opened ? "收起信封" : "拆开信封";
+			}
+		};
+
+		syncOpenHeight();
+
+		wrap?.addEventListener("click", () => {
+			if (!wrap.classList.contains("opened")) {
+				setOpened(true);
+			}
+		});
+
+		wrap?.addEventListener("keydown", (event) => {
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				setOpened(!wrap.classList.contains("opened"));
+			}
+		});
+
+		toggleBtn?.addEventListener("click", () => {
+			if (!wrap) return;
+			setOpened(!wrap.classList.contains("opened"));
+		});
+
+		// Floating multi-lane danmaku (1:1 collision-free engine from AIOVTUE envelope.js)
+		const screen = stage.querySelector<HTMLElement>("[data-danmaku-screen]");
+		const danmakuBtn = stage.querySelector<HTMLButtonElement>("[data-danmaku-toggle]");
+		const danmakuLabel = stage.querySelector<HTMLElement>("[data-danmaku-toggle-label]");
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const desktopMq = window.matchMedia("(min-width: 601px)");
+
+		if (!screen || reducedMotion || !desktopMq.matches) return;
+
+		let paused = false;
+		const timers: number[] = [];
+		const animations = new Set<Animation>();
+
+		const clearAllTimers = () => {
+			while (timers.length) {
+				const t = timers.pop();
+				if (t !== undefined) window.clearTimeout(t);
+			}
+		};
+
+		danmakuBtn?.addEventListener("click", () => {
+			paused = !paused;
+			danmakuBtn.setAttribute("aria-pressed", String(paused));
+			if (danmakuLabel) {
+				danmakuLabel.textContent = paused ? "开启弹幕" : "暂停弹幕";
+			}
+			animations.forEach((anim) => {
+				if (paused) anim.pause();
+				else anim.play();
+			});
+		});
+
+		const startDanmaku = (comments: DanmakuComment[]) => {
+			if (!comments.length || !screen.isConnected || screen.clientHeight < 28) return;
+			const GAP = 18;
+			const laneCount = Math.min(4, Math.max(2, Math.floor(screen.clientHeight / 42)));
+			const lanes: Array<{ startSec: number; startX: number; width: number; speed: number } | null> =
+				Array(laneCount).fill(null);
+			let cursor = 0;
+
+			const buildPill = (comment: DanmakuComment) => {
+				const text = comment.commentText.trim();
+				if (!text) return null;
+				const displayText = text.length > 38 ? `${text.slice(0, 38)}…` : text;
+				const item = document.createElement("div");
+				item.className = "guestbook-danmaku__item";
+				if (comment.avatar) {
+					const img = document.createElement("img");
+					img.src = comment.avatar;
+					img.alt = "";
+					img.loading = "lazy";
+					item.appendChild(img);
+				}
+				const body = document.createElement("span");
+				body.className = "guestbook-danmaku__body";
+				body.textContent = `${comment.nick || "访客"}：${displayText}`;
+				item.appendChild(body);
+				return item;
+			};
+
+			const scheduleLane = (lane: number) => {
+				if (!screen.isConnected) return;
+				if (paused) {
+					timers.push(window.setTimeout(() => scheduleLane(lane), 1000));
+					return;
+				}
+				const comment = comments[cursor % comments.length];
+				cursor += 1;
+				const pill = buildPill(comment);
+				if (!pill) return;
+
+				pill.style.visibility = "hidden";
+				screen.appendChild(pill);
+				const width = pill.offsetWidth || 180;
+				const containerWidth = screen.clientWidth || 720;
+				const laneHeight = screen.clientHeight / laneCount;
+				pill.style.top = `${lane * laneHeight + Math.max(4, (laneHeight - 26) / 2)}px`;
+				pill.style.visibility = "";
+
+				const speed = 52 + Math.random() * 24;
+				const last = lanes[lane];
+				let delayMs = 0;
+				if (last) {
+					const elapsed = performance.now() / 1000 - last.startSec;
+					const lastRight = last.startX + last.width + last.speed * elapsed;
+					if (lastRight < containerWidth && lastRight + GAP > -width) {
+						delayMs = Math.max(0, ((lastRight + GAP + width) / last.speed) * 1000);
+					}
+				}
+
+				const duration = ((containerWidth + width) / speed) * 1000;
+				const spawnTimer = window.setTimeout(() => {
+					if (!screen.isConnected) {
+						pill.remove();
+						return;
+					}
+					const anim = pill.animate(
+						[
+							{ transform: `translateX(${containerWidth}px)` },
+							{ transform: `translateX(${-width}px)` },
+						],
+						{ duration, easing: "linear", fill: "forwards" },
+					);
+					animations.add(anim);
+					if (paused) anim.pause();
+					const track = {
+						startSec: performance.now() / 1000,
+						startX: -width,
+						width,
+						speed,
+					};
+					lanes[lane] = track;
+					anim.onfinish = () => {
+						animations.delete(anim);
+						pill.remove();
+						if (lanes[lane] === track) lanes[lane] = null;
+					};
+					timers.push(window.setTimeout(() => scheduleLane(lane), Math.max(1800, duration * 0.55)));
+				}, delayMs);
+				timers.push(spawnTimer);
+			};
+
+			for (let lane = 0; lane < laneCount; lane += 1) {
+				timers.push(window.setTimeout(() => scheduleLane(lane), lane * 520 + 250));
+			}
+		};
+
+		(async () => {
+			let comments = await fetchLiveComments(stage);
+			if (!comments.length) {
+				try {
+					comments = JSON.parse(stage.dataset.fallbackDanmaku || "[]");
+				} catch {
+					comments = [];
+				}
+			}
+			startDanmaku(comments);
+		})();
+
+		const cleanup = () => {
+			clearAllTimers();
+			animations.forEach((a) => a.cancel());
+			animations.clear();
+		};
+		document.addEventListener("swup:willReplaceContent", cleanup, { once: true });
+	}
+
+	initGuestbookEnvelope();
+	document.addEventListener("DOMContentLoaded", initGuestbookEnvelope);
+	document.addEventListener("astro:page-load", initGuestbookEnvelope);
+	document.addEventListener("swup:contentReplaced", initGuestbookEnvelope);
+</script>

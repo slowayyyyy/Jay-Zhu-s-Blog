@@ -8,6 +8,7 @@ import FontSwitch from "@/components/controls/FontSwitch.svelte";
 import LightDarkSwitch from "@/components/controls/LightDarkSwitch.svelte";
 import Search from "@/components/controls/Search.svelte";
 import MusicPlayer from "@/components/features/MusicPlayer.astro";
+import NavbarUpdatesModal from "@/components/features/NavbarUpdatesModal.astro";
 import { backgroundWallpaper, navBarConfig, siteConfig } from "@/config";
 import { musicPlayerConfig } from "@/config/musicConfig";
 import I18nKey from "@/i18n/i18nKey";
@@ -176,6 +177,16 @@ if (isLocalSrcLogo) {
                             <Icon is:inline name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                         </button>
                 )}
+                <button
+                    type="button"
+                    aria-label="近期更新"
+                    title="近期更新"
+                    class="theme-btn nav-updates-btn btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
+                    id="nav-updates-trigger"
+                >
+                    <Icon is:inline name="material-symbols:mail-outline-rounded" class="text-[1.25rem]" />
+                    <span class="nav-updates-btn__dot" aria-hidden="true"></span>
+                </button>
                 {/* @ts-ignore */}
                 <LightDarkSwitch client:load></LightDarkSwitch>
                 <button aria-label="Menu" aria-controls="nav-menu-panel" aria-expanded="false" name="Nav Menu" class="menu-btn btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90" id="nav-menu-switch">
@@ -195,6 +206,7 @@ if (isLocalSrcLogo) {
     <!-- Keep the drawer outside the glass shell: backdrop-filter creates a
          containing block for fixed descendants on mobile. -->
     <NavMenuPanel links={links}></NavMenuPanel>
+    <NavbarUpdatesModal />
 </div>
 
 <script>
@@ -467,6 +479,81 @@ if (document.readyState === 'loading') {
 } else {
     initSemifullScrollDetection();
 }
+
+// 顶栏顺滑滚动收起/展开（参考 AIOVTUE 顶栏节奏，与首页按需导航和沉浸聆听室零冲突）
+function initNavbarScrollAutoHide() {
+    const win = window as Window & { __aiovtueNavAutoHideBound?: boolean };
+    if (win.__aiovtueNavAutoHideBound) return;
+    win.__aiovtueNavAutoHideBound = true;
+
+    let lastY = window.scrollY || 0;
+    let pointerNearTop = false;
+    let ticking = false;
+
+    const hasOpenOverlay = () => {
+        const panelIds = ["display-setting", "nav-menu-panel", "music-nav-panel", "theme-mode-panel", "search-panel"];
+        const panelOpen = panelIds.some((id) => {
+            const el = document.getElementById(id);
+            return Boolean(el && !el.classList.contains("float-panel-closed"));
+        });
+        const updatesDialog = document.getElementById("nav-updates-modal") as HTMLDialogElement | null;
+        return panelOpen || Boolean(updatesDialog?.open);
+    };
+
+    const syncVisibility = () => {
+        ticking = false;
+        const navbar = document.getElementById("navbar");
+        if (!navbar) return;
+
+        // 聆听室始终保持导航可达
+        if (document.querySelector('[data-music-page="room"]')) {
+            navbar.classList.remove("nav-scroll-hidden");
+            lastY = window.scrollY || 0;
+            return;
+        }
+
+        const currentY = Math.max(0, window.scrollY || 0);
+        const delta = currentY - lastY;
+        const focusedInside = navbar.contains(document.activeElement);
+
+        if (currentY <= 150 || pointerNearTop || focusedInside || hasOpenOverlay()) {
+            navbar.classList.remove("nav-scroll-hidden");
+        } else if (delta > 10 && currentY > 220) {
+            navbar.classList.add("nav-scroll-hidden");
+        } else if (delta < -6) {
+            navbar.classList.remove("nav-scroll-hidden");
+        }
+
+        lastY = currentY;
+    };
+
+    window.addEventListener("scroll", () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(syncVisibility);
+        }
+    }, { passive: true });
+
+    document.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const nextNearTop = event.clientY <= 76;
+        if (nextNearTop !== pointerNearTop) {
+            pointerNearTop = nextNearTop;
+            if (pointerNearTop) {
+                document.getElementById("navbar")?.classList.remove("nav-scroll-hidden");
+            }
+        }
+    }, { passive: true });
+
+    const revealOnNav = () => {
+        lastY = window.scrollY || 0;
+        document.getElementById("navbar")?.classList.remove("nav-scroll-hidden");
+    };
+    document.addEventListener("swup:contentReplaced", revealOnNav);
+    document.addEventListener("astro:page-load", revealOnNav);
+}
+
+initNavbarScrollAutoHide();
 </script>
 
 {

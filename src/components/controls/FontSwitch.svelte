@@ -32,10 +32,17 @@ onMount(() => {
 	aria-pressed={mode === "wenkai"}
 	on:click={toggleFontMode}
 >
-	<Icon
-		icon={mode === "wenkai" ? "material-symbols:font-download-rounded" : "material-symbols:font-download-outline-rounded"}
-		class="text-[1.25rem]"
-	/>
+	{#if mode === "wenkai"}
+		<Icon
+			icon="material-symbols:font-download-rounded"
+			class="text-[1.25rem]"
+		/>
+	{:else}
+		<Icon
+			icon="material-symbols:font-download-outline-rounded"
+			class="text-[1.25rem]"
+		/>
+	{/if}
 </button>
 
 <style>

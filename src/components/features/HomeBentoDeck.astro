@@ -1,0 +1,259 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { resolvePostCardCover } from "@/utils/post-cover-pool";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+interface Props {
+	posts: CollectionEntry<"posts">[];
+}
+
+const { posts } = Astro.props;
+
+type BentoPostItem = {
+	title: string;
+	excerpt: string;
+	url: string;
+	category: string;
+	date: string;
+	pinned: boolean;
+	cover: string;
+	position: string;
+};
+
+const normalizedPosts: BentoPostItem[] = posts.map((entry, idx) => {
+	const cover = resolvePostCardCover(entry.data.image, entry.id, idx);
+	const rawExcerpt =
+		entry.data.description?.trim() ||
+		(entry.body || "")
+			.replace(/```[\s\S]*?```/g, " ")
+			.replace(/[#>*`_\-\[\]()!]/g, " ")
+			.replace(/\s+/g, " ")
+			.trim()
+			.slice(0, 72);
+	return {
+		title: entry.data.title,
+		excerpt: rawExcerpt || "点击阅读全文",
+		url: getPostUrlBySlug(entry.id),
+		category: entry.data.category || "文章",
+		date: formatDateToYYYYMMDD(entry.data.published),
+		pinned: Boolean(entry.data.pinned),
+		cover: cover.src,
+		position: cover.position,
+	};
+});
+
+const pinnedPosts = normalizedPosts.filter((p) => p.pinned);
+const nonPinnedPosts = normalizedPosts.filter((p) => !p.pinned);
+const featuredPool = [...pinnedPosts, ...nonPinnedPosts].slice(0, 6);
+const initialRandom = nonPinnedPosts[0] || normalizedPosts[0] || null;
+---
+
+{normalizedPosts.length > 0 && initialRandom && (
+	<section class="home-bento-deck onload-animation" aria-label="精选与随机漫游">
+		{/* Left Bento Card: 随便逛逛 */}
+		<div
+			class="home-bento-card home-bento-random"
+			data-bento-random
+			data-random-pool={JSON.stringify(normalizedPosts)}
+		>
+			<a
+				href={initialRandom.url}
+				class="home-bento-random__cover"
+				data-random-cover-link
+				aria-label={`随便逛逛：${initialRandom.title}`}
+			>
+				<span class="home-bento-pill">
+					<Icon is:inline name="material-symbols:explore-outline-rounded" class="text-[0.9rem]" />
+					<span>随便逛逛</span>
+				</span>
+				<img
+					src={initialRandom.cover}
+					alt={initialRandom.title}
+					style={`object-position: ${initialRandom.position};`}
+					loading="eager"
+					decoding="async"
+					data-random-img
+				/>
+			</a>
+			<button
+				type="button"
+				class="home-bento-random__shuffle"
+				data-random-shuffle
+				aria-label="随机换一篇文章"
+				title="换一篇"
+			>
+				<Icon is:inline name="material-symbols:shuffle-rounded" class="text-[0.92rem]" />
+				<span>换一篇</span>
+			</button>
+			<div class="home-bento-random__body">
+				<a href={initialRandom.url} class="home-bento-random__title" data-random-title>
+					{initialRandom.title}
+				</a>
+				<p class="home-bento-random__excerpt" data-random-excerpt>
+					{initialRandom.excerpt}
+				</p>
+			</div>
+		</div>
+
+		{/* Right Bento Card: 置顶精选轮播 (home-list-featured 1:1 port) */}
+		<div class="home-bento-card home-bento-featured" data-bento-featured>
+			<div class="home-bento-featured__header">
+				<h2 class="home-bento-featured__heading">
+					<Icon is:inline name="material-symbols:star-outline-rounded" class="text-[1.1rem]" />
+					<span>要去这些文章看看吗</span>
+				</h2>
+				{featuredPool.length > 2 && (
+					<div class="home-bento-featured__navs">
+						<button
+							type="button"
+							class="home-bento-featured__nav"
+							data-featured-prev
+							aria-label="上一组推荐文章"
+						>
+							<Icon is:inline name="material-symbols:chevron-left-rounded" class="text-[1.15rem]" />
+						</button>
+						<button
+							type="button"
+							class="home-bento-featured__nav"
+							data-featured-next
+							aria-label="下一组推荐文章"
+						>
+							<Icon is:inline name="material-symbols:chevron-right-rounded" class="text-[1.15rem]" />
+						</button>
+					</div>
+				)}
+			</div>
+
+			<div class="home-bento-featured__viewport" data-featured-viewport>
+				<div class="home-bento-featured__track">
+					{featuredPool.map((item) => (
+						<a
+							href={item.url}
+							class="home-bento-featured-item"
+							aria-label={`阅读全文：${item.title}`}
+						>
+							<div class="home-bento-featured-item__cover">
+								<span class="home-bento-featured-item__badge">
+									{item.pinned ? "置顶" : item.category}
+								</span>
+								<img
+									src={item.cover}
+									alt={item.title}
+									style={`object-position: ${item.position};`}
+									loading="eager"
+									decoding="async"
+								/>
+							</div>
+							<div class="home-bento-featured-item__body">
+								<h3 class="home-bento-featured-item__title">{item.title}</h3>
+								<p class="home-bento-featured-item__excerpt">{item.excerpt}</p>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+	</section>
+)}
+
+<script>
+	interface BentoPoolPost {
+		title: string;
+		excerpt: string;
+		url: string;
+		cover: string;
+		position: string;
+	}
+
+	function initHomeBentoDeck() {
+		document.querySelectorAll<HTMLElement>("[data-bento-random]").forEach((card) => {
+			if (card.dataset.bentoBound === "true") return;
+			card.dataset.bentoBound = "true";
+
+			let pool: BentoPoolPost[] = [];
+			try {
+				pool = JSON.parse(card.dataset.randomPool || "[]");
+			} catch {
+				pool = [];
+			}
+			if (pool.length <= 1) return;
+
+			const shuffleBtn = card.querySelector<HTMLButtonElement>("[data-random-shuffle]");
+			const coverLink = card.querySelector<HTMLAnchorElement>("[data-random-cover-link]");
+			const imgEl = card.querySelector<HTMLImageElement>("[data-random-img]");
+			const titleEl = card.querySelector<HTMLAnchorElement>("[data-random-title]");
+			const excerptEl = card.querySelector<HTMLElement>("[data-random-excerpt]");
+
+			let currentIndex = 0;
+
+			const applyPost = (index: number) => {
+				const item = pool[index];
+				if (!item) return;
+				currentIndex = index;
+				if (coverLink) {
+					coverLink.href = item.url;
+					coverLink.setAttribute("aria-label", `随便逛逛：${item.title}`);
+				}
+				if (imgEl) {
+					imgEl.src = item.cover;
+					imgEl.alt = item.title;
+					imgEl.style.objectPosition = item.position || "center";
+				}
+				if (titleEl) {
+					titleEl.href = item.url;
+					titleEl.textContent = item.title;
+				}
+				if (excerptEl) {
+					excerptEl.textContent = item.excerpt;
+				}
+			};
+
+			shuffleBtn?.addEventListener("click", (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				let next = Math.floor(Math.random() * pool.length);
+				if (next === currentIndex) {
+					next = (currentIndex + 1) % pool.length;
+				}
+				shuffleBtn.classList.remove("is-spinning");
+				void shuffleBtn.offsetWidth;
+				shuffleBtn.classList.add("is-spinning");
+				applyPost(next);
+			});
+		});
+
+		document.querySelectorAll<HTMLElement>("[data-bento-featured]").forEach((deck) => {
+			if (deck.dataset.featuredBound === "true") return;
+			deck.dataset.featuredBound = "true";
+
+			const viewport = deck.querySelector<HTMLElement>("[data-featured-viewport]");
+			const prevBtn = deck.querySelector<HTMLButtonElement>("[data-featured-prev]");
+			const nextBtn = deck.querySelector<HTMLButtonElement>("[data-featured-next]");
+			if (!viewport) return;
+
+			const syncButtons = () => {
+				const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth - 2);
+				if (prevBtn) prevBtn.disabled = viewport.scrollLeft <= 2;
+				if (nextBtn) nextBtn.disabled = viewport.scrollLeft >= maxScroll;
+			};
+
+			const scrollByPage = (direction: -1 | 1) => {
+				const step = Math.max(viewport.clientWidth * 0.92, 220);
+				viewport.scrollBy({ left: direction * step, behavior: "smooth" });
+			};
+
+			prevBtn?.addEventListener("click", () => scrollByPage(-1));
+			nextBtn?.addEventListener("click", () => scrollByPage(1));
+			viewport.addEventListener("scroll", syncButtons, { passive: true });
+			window.addEventListener("resize", syncButtons, { passive: true });
+			syncButtons();
+		});
+	}
+
+	initHomeBentoDeck();
+	document.addEventListener("DOMContentLoaded", initHomeBentoDeck);
+	document.addEventListener("astro:page-load", initHomeBentoDeck);
+	document.addEventListener("swup:contentReplaced", initHomeBentoDeck);
+</script>

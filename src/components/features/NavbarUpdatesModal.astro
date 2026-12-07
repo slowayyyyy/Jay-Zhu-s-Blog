@@ -1,0 +1,148 @@
+---
+import { Icon } from "astro-icon/components";
+import changelogData from "@/data/changelog.json";
+import { url } from "@/utils/url-utils";
+
+const recentEntries = (changelogData.entries || []).slice(0, 5);
+const latestEntry = recentEntries[0];
+const latestSignature = latestEntry
+	? `${latestEntry.date}:${latestEntry.title}`
+	: "";
+---
+
+<dialog
+	id="nav-updates-modal"
+	class="updates-modal"
+	aria-labelledby="updates-modal-heading"
+	data-latest-signature={latestSignature}
+>
+	<div class="updates-modal__shell">
+		<header class="updates-modal__header">
+			<div class="updates-modal__title-wrap">
+				<span class="updates-modal__icon" aria-hidden="true">
+					<Icon is:inline name="material-symbols:mail-outline-rounded" />
+				</span>
+				<div>
+					<h2 id="updates-modal-heading" class="updates-modal__title">近期更新</h2>
+					<p class="updates-modal__subtitle">
+						{changelogData.description || "记录站点近期的内容与视觉变化"}
+					</p>
+				</div>
+			</div>
+			<button
+				type="button"
+				class="updates-modal__close"
+				data-updates-close
+				aria-label="关闭近期更新弹窗"
+			>
+				<Icon is:inline name="material-symbols:close-rounded" class="text-[1.25rem]" />
+			</button>
+		</header>
+
+		<div class="updates-modal__list">
+			{recentEntries.length > 0 ? (
+				recentEntries.map((entry) => (
+					<article class="updates-modal__entry">
+						<div class="updates-modal__entry-top">
+							<h3 class="updates-modal__entry-title">{entry.title}</h3>
+							<time class="updates-modal__entry-date" datetime={entry.date}>
+								{entry.date}
+							</time>
+						</div>
+						{entry.description && (
+							<p class="updates-modal__entry-desc">{entry.description}</p>
+						)}
+						{entry.changes && entry.changes.length > 0 && (
+							<ul class="updates-modal__changes">
+								{entry.changes.slice(0, 3).map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+						)}
+					</article>
+				))
+			) : (
+				<p class="updates-modal__entry-desc">暂无更新记录。</p>
+			)}
+		</div>
+
+		<footer class="updates-modal__footer">
+			<span class="text-xs text-(--content-meta)">
+				共 {changelogData.entries?.length || 0} 条站点里程碑
+			</span>
+			<a href={url("/changelog/")} class="updates-modal__more" data-updates-nav>
+				<span>查看完整更新日志</span>
+				<Icon is:inline name="material-symbols:arrow-forward-rounded" class="text-[1rem]" />
+			</a>
+		</footer>
+	</div>
+</dialog>
+
+<script>
+	const UPDATES_STORAGE_KEY = "canglan.updates.read.v1";
+
+	function initNavbarUpdatesModal() {
+		const trigger = document.getElementById("nav-updates-trigger");
+		const dialog = document.getElementById("nav-updates-modal") as HTMLDialogElement | null;
+		if (!trigger || !dialog) return;
+
+		const latestSignature = dialog.dataset.latestSignature || "";
+
+		const syncReadState = () => {
+			try {
+				const lastRead = window.localStorage.getItem(UPDATES_STORAGE_KEY) || "";
+				const isRead = !latestSignature || lastRead === latestSignature;
+				trigger.classList.toggle("is-read", isRead);
+			} catch {
+				// Ignore storage access errors in restricted privacy contexts.
+			}
+		};
+
+		const markAsRead = () => {
+			if (!latestSignature) return;
+			try {
+				window.localStorage.setItem(UPDATES_STORAGE_KEY, latestSignature);
+			} catch {
+				// Ignore storage access errors.
+			}
+			trigger.classList.add("is-read");
+		};
+
+		syncReadState();
+
+		if (trigger.dataset.updatesBound === "true") return;
+		trigger.dataset.updatesBound = "true";
+
+		trigger.addEventListener("click", () => {
+			if (!dialog.open) {
+				dialog.showModal();
+				markAsRead();
+			} else {
+				dialog.close();
+			}
+		});
+
+		dialog.querySelector("[data-updates-close]")?.addEventListener("click", () => {
+			dialog.close();
+		});
+
+		dialog.querySelector("[data-updates-nav]")?.addEventListener("click", () => {
+			dialog.close();
+		});
+
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) {
+				dialog.close();
+			}
+		});
+	}
+
+	initNavbarUpdatesModal();
+	document.addEventListener("DOMContentLoaded", initNavbarUpdatesModal);
+	document.addEventListener("astro:page-load", initNavbarUpdatesModal);
+	document.addEventListener("swup:contentReplaced", () => {
+		const dialog = document.getElementById("nav-updates-modal") as HTMLDialogElement | null;
+		if (dialog?.open) dialog.close();
+		initNavbarUpdatesModal();
+	});
+</script>

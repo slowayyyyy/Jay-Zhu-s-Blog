@@ -16,11 +16,12 @@ if (!siteConfig.pages.gallery) {
 const title = galleryContent.title;
 const description = galleryContent.description;
 
-// 构建相册数据（扫描照片、获取封面）
+// 构建相册数据（扫描照片、获取封面与三层堆叠预览图）
 const albums = galleryConfig.albums.map((album) => {
 	const photos = scanAlbumPhotos(album);
 	const cover = getAlbumCover(album, photos);
-	return { ...album, cover, photoCount: photos.length };
+	const stackPhotos = photos.slice(0, 3);
+	return { ...album, cover, stackPhotos, photoCount: photos.length };
 });
 
 // 收集所有标签用于筛选
@@ -29,9 +30,9 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
 
 <MainGridLayout title={title} description={description}>
   <div
-    class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+    class="flex w-full rounded-(--radius-large) overflow-visible relative min-h-32"
   >
-    <div class="card-base z-10 px-9 py-6 relative w-full">
+    <div class="card-base aiovtue-gallery-shell z-10 px-4 md:px-6 py-4 relative w-full">
       <!-- 页面标题和描述 -->
       <div class="mb-4">
         <div class="flex items-center gap-3 mb-3">
@@ -60,6 +61,7 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
               class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
             />
             <input
+              id="gallery-search"
               type="text"
               data-search
               placeholder={i18n(I18nKey.searchAlbums)}
@@ -87,15 +89,16 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
         </gallery-filter>
       )}
 
-      <!-- 相册卡片网格 -->
+      <!-- 相册三层扇形拍立得堆叠网格 (AIOVTUE gallery 1:1 port) -->
       {albums.length > 0 ? (
         <>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-4">
+          <div class="aiovtue-album-grid">
             {albums.map((album) => (
               <AlbumCard
                 id={album.id}
                 name={album.name}
                 cover={album.cover}
+                stackPhotos={album.stackPhotos}
                 description={album.description}
                 date={album.date}
                 location={album.location}
@@ -130,15 +133,16 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
         }
 
         connectedCallback() {
+          this.handleInput = () => this.applyFilters();
           this.addEventListener("click", this.handleClick);
-          const input = this.querySelector("[data-search]");
-          if (input) {
-            input.addEventListener("input", () => this.applyFilters());
-          }
+          this.addEventListener("input", this.handleInput);
         }
 
         disconnectedCallback() {
           this.removeEventListener("click", this.handleClick);
+          if (this.handleInput) {
+            this.removeEventListener("input", this.handleInput);
+          }
         }
 
         handleClick(e) {
@@ -193,12 +197,13 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
               location.includes(query) ||
               tags.some((t) => t.toLowerCase().includes(query));
 
+            const itemEl = cardEl.closest(".aiovtue-album-item") || cardEl;
             if (tagMatch && searchMatch) {
-              cardEl.style.display = "";
+              itemEl.style.display = "";
               cardEl.classList.add("animate-fade-in-up");
               hasVisible = true;
             } else {
-              cardEl.style.display = "none";
+              itemEl.style.display = "none";
               cardEl.classList.remove("animate-fade-in-up");
             }
           });
