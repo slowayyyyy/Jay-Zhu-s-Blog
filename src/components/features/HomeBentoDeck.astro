@@ -20,10 +20,15 @@ type BentoPostItem = {
 	pinned: boolean;
 	cover: string;
 	position: string;
+	isFallback: boolean;
 };
 
-const normalizedPosts: BentoPostItem[] = posts.map((entry, idx) => {
-	const cover = resolvePostCardCover(entry.data.image, entry.id, idx);
+const normalizedPosts: BentoPostItem[] = posts.map((entry) => {
+	const cover = resolvePostCardCover(
+		entry.data.image,
+		entry.id,
+		entry.data.category,
+	);
 	const rawExcerpt =
 		entry.data.description?.trim() ||
 		(entry.body || "")
@@ -41,6 +46,7 @@ const normalizedPosts: BentoPostItem[] = posts.map((entry, idx) => {
 		pinned: Boolean(entry.data.pinned),
 		cover: cover.src,
 		position: cover.position,
+		isFallback: cover.isFallbackPool,
 	};
 });
 
@@ -56,6 +62,7 @@ const initialRandom = nonPinnedPosts[0] || normalizedPosts[0] || null;
 		<div
 			class="home-bento-card home-bento-random"
 			data-bento-random
+			data-cover-fallback={String(initialRandom.isFallback)}
 			data-random-pool={JSON.stringify(normalizedPosts)}
 		>
 			<a
@@ -132,6 +139,7 @@ const initialRandom = nonPinnedPosts[0] || normalizedPosts[0] || null;
 						<a
 							href={item.url}
 							class="home-bento-featured-item"
+							data-cover-fallback={String(item.isFallback)}
 							aria-label={`阅读全文：${item.title}`}
 						>
 							<div class="home-bento-featured-item__cover">
@@ -165,6 +173,7 @@ const initialRandom = nonPinnedPosts[0] || normalizedPosts[0] || null;
 		url: string;
 		cover: string;
 		position: string;
+		isFallback?: boolean;
 	}
 
 	function initHomeBentoDeck() {
@@ -199,8 +208,9 @@ const initialRandom = nonPinnedPosts[0] || normalizedPosts[0] || null;
 				if (imgEl) {
 					imgEl.src = item.cover;
 					imgEl.alt = item.title;
-					imgEl.style.objectPosition = item.position || "center";
+					imgEl.style.objectPosition = item.position || "50% 25%";
 				}
+				card.dataset.coverFallback = String(Boolean(item.isFallback));
 				if (titleEl) {
 					titleEl.href = item.url;
 					titleEl.textContent = item.title;

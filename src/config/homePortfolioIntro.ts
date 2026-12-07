@@ -11,15 +11,15 @@ export const homePortfolioIntroSettings = {
 	bottomBannerStorageKey: "jay.home-portfolio-intro-bottom-banner.v1",
 	defaultEnabled: true,
 	defaultCharacterId: "roxy-water",
-	defaultTopBannerId: "roxy-night",
+	defaultTopBannerId: "roxy-portrait",
 	defaultBottomBannerId: "roxy-journey",
-	defaultMobileTopBannerId: "roxy-night",
+	defaultMobileTopBannerId: "roxy-portrait",
 	defaultMobileBottomBannerId: "roxy-journey",
 	banners: {
 		desktop: {
 			top: [
-				{ id: "roxy-night", label: "夜空魔法", src: "/assets/images/roxy/night-flight.jpg" },
 				{ id: "roxy-portrait", label: "水之魔术师", src: "/assets/images/roxy/portrait-magic.jpg" },
+				{ id: "roxy-water", label: "水之魔法", src: "/assets/images/roxy/water-magic.jpg" },
 			],
 			bottom: [
 				{ id: "roxy-journey", label: "原野旅途", src: "/assets/images/roxy/field-journey.jpg" },
@@ -28,7 +28,7 @@ export const homePortfolioIntroSettings = {
 		},
 		mobile: {
 			top: [
-				{ id: "roxy-night", label: "夜空魔法", src: "/assets/images/roxy/night-flight.jpg" },
+				{ id: "roxy-portrait", label: "水之魔术师", src: "/assets/images/roxy/portrait-magic.jpg" },
 			],
 			bottom: [
 				{ id: "roxy-journey", label: "原野旅途", src: "/assets/images/roxy/field-journey.jpg" },

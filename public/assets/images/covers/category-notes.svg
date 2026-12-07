@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e6f6fa"/>
+      <stop offset="52%" stop-color="#f1f8ff"/>
+      <stop offset="100%" stop-color="#e5eefc"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(240 120) rotate(25) scale(360 220)">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#0284c7" fill-opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#dots)"/>
+  <rect width="960" height="540" fill="url(#glow)"/>
+
+  <!-- Clean notebook & engineering window layout -->
+  <g transform="translate(172 78)">
+    <rect x="0" y="0" width="616" height="278" rx="22" fill="#ffffff" fill-opacity="0.76" stroke="#0ea5e9" stroke-opacity="0.18" stroke-width="1.5"/>
+    <circle cx="30" cy="28" r="5" fill="#7dd3fc"/>
+    <circle cx="48" cy="28" r="5" fill="#bae6fd"/>
+    <circle cx="66" cy="28" r="5" fill="#e0f2fe"/>
+    <text x="586" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" letter-spacing="2.2" fill="#0284c7" fill-opacity="0.62">STUDY · FIELD NOTES</text>
+    <line x1="24" y1="52" x2="592" y2="52" stroke="#0ea5e9" stroke-opacity="0.12" stroke-width="1"/>
+
+    <!-- Left structured note lines -->
+    <rect x="40" y="82" width="128" height="14" rx="7" fill="#38bdf8" fill-opacity="0.35"/>
+    <rect x="40" y="114" width="276" height="10" rx="5" fill="#cbd5e1" fill-opacity="0.62"/>
+    <rect x="40" y="138" width="234" height="10" rx="5" fill="#cbd5e1" fill-opacity="0.48"/>
+    <rect x="40" y="162" width="260" height="10" rx="5" fill="#cbd5e1" fill-opacity="0.42"/>
+    <rect x="40" y="196" width="174" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.52"/>
+    <rect x="40" y="220" width="222" height="10" rx="5" fill="#cbd5e1" fill-opacity="0.38"/>
+
+    <!-- Right minimal geometric bookmark / code glyph card -->
+    <rect x="372" y="80" width="204" height="156" rx="16" fill="#f0f9ff" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.2"/>
+    <path d="M 442 136 L 418 158 L 442 180" stroke="#0284c7" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 506 136 L 530 158 L 506 180" stroke="#0284c7" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="484" y1="128" x2="464" y2="188" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

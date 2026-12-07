@@ -6,59 +6,54 @@ export interface PostCoverAsset {
 }
 
 /**
- * Curated local Roxy & scenic cover artwork pool used deterministically on
- * homepage cards when a post does not define an explicit frontmatter `image`.
- * Every entry points to a verified local asset under `public/`.
+ * Category-unified calm Canglan editorial covers used for posts without an
+ * explicit frontmatter `image`.
+ *
+ * Strictly partitioned away from `home-banner.json` (Hero carousel) and
+ * `sidebar-widgets.json` (right-sidebar TimeGreeting cards) so homepage cards
+ * never duplicate hero/sidebar artwork or clash across disparate art styles.
  */
-export const DEFAULT_POST_COVER_POOL: readonly PostCoverAsset[] = [
-	{ src: "/uploads/home-carousel-forest-stream-roxy.webp", position: "50% 34%" },
-	{ src: "/uploads/home-carousel-waterfall-cloak-roxy.webp", position: "54% 24%" },
-	{ src: "/uploads/time-card-sunset-smile-roxy.webp", position: "62% 32%" },
-	{ src: "/uploads/time-card-afternoon-nap-roxy.webp", position: "65% 28%" },
-	{ src: "/uploads/home-desktop-water-magic-clean.webp", position: "50% 36%" },
-	{ src: "/uploads/home-desktop-portrait-magic-clean.webp", position: "50% 28%" },
-	{ src: "/uploads/home-carousel-miss-you-clean.webp", position: "56% 36%" },
-	{ src: "/uploads/home-carousel-sunset-street-clean.webp", position: "36% 38%" },
-	{ src: "/uploads/time-card-study-clean.webp", position: "50% 36%" },
-	{ src: "/uploads/time-card-sunset-rest.jpg", position: "50% 45%" },
-	{ src: "/assets/images/roxy/field-journey.jpg", position: "50% 30%" },
-	{ src: "/assets/images/roxy/night-flight.jpg", position: "50% 32%" },
-	{ src: "/assets/images/roxy/magic-preview.jpg", position: "50% 32%" },
-	{ src: "/uploads/home-carousel-collage-clean.webp", position: "50% 18%" },
-	{ src: "/assets/images/music-room/windowlight-scene.webp", position: "50% 42%" },
-	{ src: "/assets/images/music-room/listening-corner.webp", position: "50% 44%" },
-] as const;
+export const CATEGORY_EDITORIAL_COVERS: Readonly<Record<string, PostCoverAsset>> = {
+	科研记录: {
+		src: "/assets/images/covers/category-research.svg",
+		position: "50% 42%",
+	},
+	学习笔记: {
+		src: "/assets/images/covers/category-notes.svg",
+		position: "50% 42%",
+	},
+	生活手账: {
+		src: "/assets/images/covers/category-life.svg",
+		position: "50% 44%",
+	},
+};
 
-function hashEntryId(seed: string): number {
-	let hash = 2166136261;
-	for (let i = 0; i < seed.length; i += 1) {
-		hash ^= seed.charCodeAt(i);
-		hash = Math.imul(hash, 16777619);
-	}
-	return hash >>> 0;
-}
+export const DEFAULT_EDITORIAL_COVER: PostCoverAsset = {
+	src: "/assets/images/covers/category-default.svg",
+	position: "50% 44%",
+};
 
 /**
  * Resolves the display cover for homepage post cards and featured Bento cards.
- * - Explicit frontmatter `image` (or enabled `"api"`) always takes priority.
- * - Posts without a frontmatter cover receive a deterministic local Roxy cover
- *   (optionally offset by `slotIndex` so adjacent cards on page 1 never repeat).
+ * - Explicit frontmatter `image` (or enabled `"api"`) always takes priority,
+ *   using a head-safe upper-center focal position (`50% 25%`) so portraits do
+ *   not clip faces.
+ * - Posts without a frontmatter cover receive a cohesive category-matched
+ *   Canglan editorial cover, avoiding cross-module repetition and visual noise.
  */
 export function resolvePostCardCover(
 	explicitImage: string | undefined,
 	entryId: string,
-	slotIndex?: number,
+	category?: string | null,
 ): { src: string; position: string; isFallbackPool: boolean } {
 	const processed = processCoverImageSync(explicitImage, entryId);
 	if (processed) {
-		return { src: processed, position: "center", isFallbackPool: false };
+		return { src: processed, position: "50% 25%", isFallbackPool: false };
 	}
 
-	const poolIndex =
-		typeof slotIndex === "number" && Number.isFinite(slotIndex)
-			? Math.abs(Math.trunc(slotIndex)) % DEFAULT_POST_COVER_POOL.length
-			: hashEntryId(entryId) % DEFAULT_POST_COVER_POOL.length;
-	const asset = DEFAULT_POST_COVER_POOL[poolIndex];
+	const normalizedCategory = (category || "").trim();
+	const asset =
+		CATEGORY_EDITORIAL_COVERS[normalizedCategory] || DEFAULT_EDITORIAL_COVER;
 	return {
 		src: asset.src,
 		position: asset.position,

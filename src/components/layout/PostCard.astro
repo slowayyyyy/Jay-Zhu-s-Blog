@@ -27,7 +27,6 @@ interface Props {
 	password?: boolean;
 	style: string;
 	loading?: "lazy" | "eager";
-	slotIndex?: number;
 }
 const {
 	entry,
@@ -43,14 +42,14 @@ const {
 	password,
 	style,
 	loading = "lazy",
-	slotIndex,
 } = Astro.props;
 const className = Astro.props.class;
 
-// 处理封面图：优先 frontmatter / 随机图 API，留空时分配确定性本地洛琪希封面池
-const resolvedCover = resolvePostCardCover(image, entry.id, slotIndex);
+// 处理封面图：优先 frontmatter / 随机图 API，留空时按分类匹配统一苍蓝系列封面（不与轮播/侧栏重复）
+const resolvedCover = resolvePostCardCover(image, entry.id, category);
 const processedImage = resolvedCover.src;
 const coverObjectPosition = resolvedCover.position;
+const isFallbackCover = resolvedCover.isFallbackPool;
 const apiUrls = getApiUrlList(image, entry.id);
 const hasCover =
 	processedImage !== undefined &&
@@ -258,6 +257,7 @@ const formattedPublishDate = formatDateToYYYYMMDD(published);
     className,
   ]}
   data-card-decor={cardDecor}
+  data-cover-fallback={String(isFallbackCover)}
   style={style}
 >
   <!-- pinned icon -->

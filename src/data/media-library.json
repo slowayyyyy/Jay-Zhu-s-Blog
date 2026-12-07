@@ -205,13 +205,6 @@
 			"usage": "桌面壁纸轮播"
 		},
 		{
-			"id": "roxy-night-flight",
-			"name": "夜空魔法",
-			"kind": "图片",
-			"src": "/assets/images/roxy/night-flight.jpg",
-			"usage": "桌面与移动端壁纸、首页横幅、时间问候卡片、参考相册"
-		},
-		{
 			"id": "roxy-portrait-magic",
 			"name": "水之魔术师肖像",
 			"kind": "图片",

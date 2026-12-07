@@ -863,9 +863,9 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	pointer-events: none;
 	background: linear-gradient(
 		to bottom,
-		transparent 38%,
-		color-mix(in srgb, var(--card-bg) 38%, transparent) 66%,
-		color-mix(in srgb, var(--card-bg) 86%, transparent) 88%,
+		transparent 56%,
+		color-mix(in srgb, var(--card-bg) 32%, transparent) 75%,
+		color-mix(in srgb, var(--card-bg) 82%, transparent) 91%,
 		var(--card-bg) 100%
 	);
 }
@@ -1093,8 +1093,8 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	pointer-events: none;
 	background: linear-gradient(
 		to bottom,
-		transparent 46%,
-		color-mix(in srgb, var(--card-bg) 82%, transparent) 88%,
+		transparent 58%,
+		color-mix(in srgb, var(--card-bg) 80%, transparent) 90%,
 		var(--card-bg) 100%
 	);
 }
@@ -1212,7 +1212,7 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	display: none !important;
 }
 
-/* Signature smooth cover-to-card bottom fade */
+/* Signature smooth cover-to-card bottom fade (tightened to preserve subject faces) */
 #post-list-container.grid-mode .post-card-wrapper .post-card-image::after {
 	content: "";
 	position: absolute;
@@ -1221,11 +1221,18 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	pointer-events: none;
 	background: linear-gradient(
 		to bottom,
-		transparent 44%,
-		color-mix(in srgb, var(--card-bg) 34%, transparent) 68%,
-		color-mix(in srgb, var(--card-bg) 82%, transparent) 88%,
+		transparent 58%,
+		color-mix(in srgb, var(--card-bg) 32%, transparent) 76%,
+		color-mix(in srgb, var(--card-bg) 82%, transparent) 91%,
 		var(--card-bg) 100%
 	);
+}
+
+/* Harmonize calm pale-sky editorial SVG covers in Dark Mode */
+:root.dark [data-cover-fallback="true"] .cover-image-container img,
+:root.dark .home-bento-random[data-cover-fallback="true"] .home-bento-random__cover img,
+:root.dark .home-bento-featured-item[data-cover-fallback="true"] .home-bento-featured-item__cover img {
+	filter: invert(0.88) hue-rotate(184deg) saturate(0.86) brightness(0.92);
 }
 
 #post-list-container.grid-mode .post-card-wrapper .cover-image-container img {
@@ -1801,7 +1808,7 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: 50% 34%;
+	object-position: 65% 45%;
 	display: block;
 }
 

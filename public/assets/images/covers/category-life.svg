@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ebf4ff"/>
+      <stop offset="56%" stop-color="#f7f9ff"/>
+      <stop offset="100%" stop-color="#fdf4eb"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(720 124) rotate(135) scale(340 240)">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="water" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(240 220) rotate(25) scale(340 200)">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#sun)"/>
+  <rect width="960" height="540" fill="url(#water)"/>
+
+  <!-- Calm water-ripple & journal ribbon motif -->
+  <g stroke="#60a5fa" stroke-opacity="0.24" stroke-width="1.5" fill="none">
+    <ellipse cx="480" cy="212" rx="284" ry="86"/>
+    <ellipse cx="480" cy="212" rx="212" ry="62" stroke-opacity="0.32"/>
+    <ellipse cx="480" cy="212" rx="138" ry="38" stroke-opacity="0.4"/>
+  </g>
+
+  <g transform="translate(226 86)">
+    <rect x="0" y="0" width="508" height="252" rx="22" fill="#ffffff" fill-opacity="0.72" stroke="#60a5fa" stroke-opacity="0.18" stroke-width="1.5"/>
+    <text x="254" y="42" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" letter-spacing="2.8" fill="#3b82f6" fill-opacity="0.62">LIFE · QUIET JOURNAL</text>
+    <line x1="150" y1="60" x2="358" y2="60" stroke="#93c5fd" stroke-opacity="0.45" stroke-dasharray="4 6"/>
+
+    <!-- Minimal water-drop & leaf emblem -->
+    <g transform="translate(254 148)">
+      <circle r="52" fill="#eff6ff" stroke="#93c5fd" stroke-opacity="0.55" stroke-width="1.5"/>
+      <path d="M 0 -24 C 0 -24 -18 -2 -18 10 A 18 18 0 0 0 18 10 C 18 -2 0 -24 0 -24 Z" fill="#60a5fa" fill-opacity="0.78"/>
+      <path d="M -5 10 A 6 6 0 0 0 2 16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <line x1="112" y1="224" x2="396" y2="224" stroke="#cbd5e1" stroke-opacity="0.5" stroke-width="1.5"/>
+  </g>
+</svg>
