@@ -104,13 +104,13 @@ body.is-home.immersive-home .home-hero-cinema-scrim {
 		);
 }
 
-/* Cinema Motion: continuous Ken Burns breathing + smooth crossfade + desktop mouse micro-parallax */
+/* Cinema Motion: continuous Ken Burns breathing + smooth crossfade + full-bleed mouse parallax */
 @keyframes hero-cinema-breathe {
 	0% {
-		transform: scale(1.075) translate3d(0, 0, 0);
+		transform: scale(1.07) translate3d(0, 0, 0);
 	}
 	100% {
-		transform: scale(1.022) translate3d(-0.55%, -0.3%, 0);
+		transform: scale(1.02) translate3d(-0.4%, -0.25%, 0);
 	}
 }
 
@@ -125,19 +125,24 @@ body.is-home.immersive-home .home-hero-cinema-scrim {
 	}
 }
 
+/* Keep #banner-images-container pinned to 100% viewport with overflow clip;
+ * oversize each .slide-item by 20px on every edge so ±8px/±5px parallax never exposes background edges. */
 body.is-home.immersive-home #banner-images-container {
-	transform: translate3d(var(--hero-px, 0px), var(--hero-py, 0px), 0);
-	will-change: transform;
+	transform: none;
 }
 body.is-home.immersive-home #banner-images-container .slide-item {
-	transition: opacity 1200ms cubic-bezier(.22, 1, .36, 1), transform 1400ms cubic-bezier(.22, 1, .36, 1);
-	transform: scale(1.03);
+	inset: -20px;
+	width: calc(100% + 40px);
+	height: calc(100% + 40px);
+	transition: opacity 1200ms cubic-bezier(.22, 1, .36, 1);
+	transform: translate3d(var(--hero-px, 0px), var(--hero-py, 0px), 0);
+	will-change: opacity, transform;
 }
 body.is-home.immersive-home #banner-images-container .slide-item.active {
-	transform: scale(1);
+	transform: translate3d(var(--hero-px, 0px), var(--hero-py, 0px), 0);
 }
 body.is-home.immersive-home #banner-images-container .slide-item > div {
-	transform: scale(1.022);
+	transform: scale(1.02);
 	will-change: transform;
 }
 body.is-home.immersive-home #banner-images-container .slide-item.active > div {
@@ -467,6 +472,11 @@ body:not(.is-home) .scroll-down-label { display: none; }
 		animation: none !important;
 		transition: none !important;
 		transform: none !important;
+	}
+	body.is-home.immersive-home #banner-images-container .slide-item {
+		inset: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
 	}
 	.home-hero-panel,
 	.home-hero-dock,

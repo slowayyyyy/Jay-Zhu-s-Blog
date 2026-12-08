@@ -175,7 +175,7 @@ test("homepage cinema hero uses subtitle-only framing, hides initial navbar, and
 	const heroCss = read("src/styles/immersive-home.css");
 	assert.match(heroCss, /body\.is-home\.home-navigation-demand #navbar-wrapper\s*\{\s*opacity:\s*0 !important;/);
 	assert.match(heroCss, /@keyframes hero-cinema-breathe/);
-	assert.match(heroCss, /--hero-px/);
+	assert.match(heroCss, /#banner-images-container \.slide-item\s*\{[^}]*inset:\s*-20px;[^}]*--hero-px/);
 });
 
 test("tools Research & Writing section uses exact 5 requested tools and inner routes resolve distinct banners", () => {
