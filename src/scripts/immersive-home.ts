@@ -75,6 +75,24 @@ export function setupHomeNavigation(): void {
 		});
 	};
 
+	const hasOpenNavbarPanel = () => {
+		const panelIds = [
+			"display-setting",
+			"nav-menu-panel",
+			"music-nav-panel",
+			"theme-mode-panel",
+			"search-panel",
+		];
+		const panelOpen = panelIds.some((id) => {
+			const el = document.getElementById(id);
+			return Boolean(el && !el.classList.contains("float-panel-closed"));
+		});
+		const updatesDialog = document.getElementById(
+			"nav-updates-modal",
+		) as HTMLDialogElement | null;
+		return panelOpen || Boolean(updatesDialog?.open);
+	};
+
 	const homeContext = () =>
 		document.body.classList.contains("is-home") &&
 		document.body.classList.contains("home-navigation-demand") &&
@@ -89,6 +107,7 @@ export function setupHomeNavigation(): void {
 			window.scrollY > 12 ||
 			pointerAtTop ||
 			requestedOpen ||
+			hasOpenNavbarPanel() ||
 			Boolean(wrapper?.contains(document.activeElement));
 		if (document.body.classList.contains("home-nav-visible") !== visible) {
 			document.body.classList.toggle("home-nav-visible", visible);
@@ -122,9 +141,10 @@ export function setupHomeNavigation(): void {
 	document.addEventListener(
 		"pointermove",
 		(event) => {
-			if (event.pointerType !== "mouse") return;
+			if (event.pointerType === "touch") return;
+			const topZone = pointerAtTop ? 112 : 76;
 			pointerAtTop =
-				event.clientY <= 24 ||
+				event.clientY <= topZone ||
 				Boolean((event.target as Element)?.closest?.("#top-row"));
 			schedule();
 			if (
@@ -157,6 +177,7 @@ export function setupHomeNavigation(): void {
 		const target = event.target instanceof Element ? event.target : null;
 		if (!target?.closest("#top-row, #home-navigation-trigger")) {
 			requestedOpen = false;
+			pointerAtTop = false;
 			schedule();
 		}
 		const copy = target?.closest<HTMLElement>("[data-hero-copy]");
@@ -208,9 +229,16 @@ export function setupHomeNavigation(): void {
 		syncCurrentSlide();
 		if (canParallax()) scheduleParallax(0, 0);
 	};
+	const bindSwupReset = () => {
+		if (window.swup?.hooks && trigger.dataset.swupResetBound !== "true") {
+			trigger.dataset.swupResetBound = "true";
+			window.swup.hooks.on("page:view", reset);
+		}
+	};
 	document.addEventListener("swup:contentReplaced", reset);
 	document.addEventListener("swup:page:view", reset);
-	if (window.swup?.hooks) window.swup.hooks.on("page:view", reset);
+	document.addEventListener("swup:enable", bindSwupReset);
+	bindSwupReset();
 	new MutationObserver(schedule).observe(document.body, {
 		attributes: true,
 		attributeFilter: ["class"],

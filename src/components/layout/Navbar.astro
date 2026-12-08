@@ -535,8 +535,8 @@ function initNavbarScrollAutoHide() {
     }, { passive: true });
 
     document.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse") return;
-        const nextNearTop = event.clientY <= 76;
+        if (event.pointerType === "touch") return;
+        const nextNearTop = event.clientY <= (pointerNearTop ? 112 : 76);
         if (nextNearTop !== pointerNearTop) {
             pointerNearTop = nextNearTop;
             if (pointerNearTop) {

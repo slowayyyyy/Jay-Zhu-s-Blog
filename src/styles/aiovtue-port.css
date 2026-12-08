@@ -321,7 +321,7 @@ body:not(:has([data-music-page="room"])) #navbar.firefly-navbar.nav-scroll-hidde
 	pointer-events: none;
 }
 
-body:not(:has([data-music-page="room"])) #navbar.firefly-navbar > .firefly-nav-shell {
+body:not(:has([data-music-page="room"])) #top-row #navbar-wrapper #navbar.firefly-navbar > .firefly-nav-shell {
 	min-height: 60px !important;
 	height: 60px !important;
 	padding-top: 0 !important;
@@ -342,7 +342,7 @@ body:not(:has([data-music-page="room"])) #navbar.firefly-navbar > .firefly-nav-s
 }
 
 @media (max-width: 767px) {
-	body:not(:has([data-music-page="room"])) #navbar.firefly-navbar > .firefly-nav-shell {
+	body:not(:has([data-music-page="room"])) #top-row #navbar-wrapper #navbar.firefly-navbar > .firefly-nav-shell {
 		border-radius: 0 !important;
 		border-left: none !important;
 		border-right: none !important;

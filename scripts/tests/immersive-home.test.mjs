@@ -61,8 +61,10 @@ function harness() {
 test("home navigation is hidden initially and reveals only at the top or after scrolling", () => {
 	const h = harness();
 	assert.equal(h.visible(), false);
-	h.emit(h.document, "pointermove", { pointerType: "mouse", clientY: 8, target: h.outside });
+	h.emit(h.document, "pointermove", { pointerType: "mouse", clientY: 56, target: h.outside });
 	assert.equal(h.visible(), true);
+	h.emit(h.document, "pointermove", { pointerType: "mouse", clientY: 96, target: h.outside });
+	assert.equal(h.visible(), true, "hysteresis keeps navbar stable while moving down to click links");
 	h.emit(h.document, "pointermove", { pointerType: "mouse", clientY: 300, target: h.outside });
 	assert.equal(h.visible(), false);
 	h.window.scrollY = 100;

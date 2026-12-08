@@ -28,7 +28,7 @@ body.is-home.home-navigation-demand #navbar-wrapper {
 	transform: translateY(-120%) !important;
 	visibility: hidden;
 	pointer-events: none;
-	transition: opacity 240ms ease, transform 300ms cubic-bezier(.22, 1, .36, 1), visibility 260ms;
+	transition: opacity 180ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 200ms;
 }
 body.is-home.home-navigation-demand.home-nav-visible #navbar-wrapper,
 html[data-wallpaper-mode="none"] body.is-home.home-navigation-demand #navbar-wrapper,
@@ -412,11 +412,8 @@ body.is-home.immersive-home #wallpaper-wrapper .scroll-down-indicator.hide { opa
 /* Non-homepage scroll-down fallback label remains clean */
 body:not(.is-home) .scroll-down-label { display: none; }
 
-/* Touch devices & narrow screens keep the subtle floating pill trigger while navbar starts hidden */
+/* Touch devices keep the subtle floating pill trigger while navbar starts hidden at y=0 */
 @media (hover: none), (pointer: coarse) {
-	body.is-home.home-navigation-demand:not(.home-nav-visible) .home-navigation-trigger { opacity: 1; pointer-events: auto; }
-}
-@media (max-width: 1023px) {
 	body.is-home.home-navigation-demand:not(.home-nav-visible) .home-navigation-trigger { opacity: 1; pointer-events: auto; }
 }
 
