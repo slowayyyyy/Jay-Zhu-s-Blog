@@ -1,3 +1,0 @@
-/assets/images/roxy/sunset-rest.jpg
-/assets/images/roxy/field-journey.jpg
-/assets/images/roxy/portrait-soft.jpg

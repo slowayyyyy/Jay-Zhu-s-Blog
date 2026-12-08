@@ -74,8 +74,8 @@ test("all 14 posts have explicit illustrated covers, homepage carousel uses 6 or
 	assert.match(read("src/components/features/GuestbookEnvelope.astro"), /home-desktop-portrait-magic-clean\.webp/);
 	assert.match(read("src/pages/anime.astro"), /home-carousel-collage-clean\.webp/);
 
-	// Keep gallery untouched (1 album)
-	assert.equal(gallery.albums.length, 1);
+	// Sample gallery album removed per user request (awaiting future gallery rebuild)
+	assert.equal(gallery.albums.length, 0);
 
 	// Zero overlap between desktop hero, mobile hero, sidebar time cards, and gallery
 	const seenZones = new Set();

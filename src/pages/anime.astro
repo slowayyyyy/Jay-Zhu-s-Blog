@@ -254,18 +254,18 @@ const isConfigured = !!(BILIBILI_UID || (TMDB_API_KEY && TMDB_LIST_ID));
       <!-- 页面标题与精选动画题头 -->
       <div class="relative w-full mb-8">
         <div class="relative mb-6 overflow-hidden rounded-2xl border border-(--line-divider) bg-(--card-bg)">
-          <div class="relative h-36 sm:h-44 w-full overflow-hidden">
+          <div class="relative h-56 sm:h-72 md:h-80 w-full overflow-hidden">
             <img
               src="/uploads/home-carousel-collage-clean.webp"
               alt="追番视觉横幅"
               class="w-full h-full object-cover"
-              style="object-position: 50% 24%;"
+              style="object-position: 50% 2%;"
               loading="eager"
               decoding="async"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-(--card-bg) via-(--card-bg)/35 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-(--card-bg) via-(--card-bg)/45 to-transparent"></div>
           </div>
-          <div class="relative -mt-10 px-5 pb-5 sm:px-6 sm:pb-6">
+          <div class="relative -mt-5 px-5 pb-5 sm:px-6 sm:pb-6">
             <div class="flex items-center gap-3 mb-2">
               <div class="h-8 w-8 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shadow-sm">
                 <Icon is:inline name="material-symbols:live-tv" class="text-[1.5rem]"></Icon>
