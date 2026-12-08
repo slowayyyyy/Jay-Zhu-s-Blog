@@ -21,14 +21,15 @@ body.is-home.immersive-home .top-gradient-highlight { display: none; }
 body.is-home.immersive-home #wallpaper-wrapper .waves { display: none !important; }
 body.is-home.immersive-home #wallpaper-gradient { display: none !important; }
 
-/* Hide top navbar on initial homepage entry (y=0) for 100% pure immersive arrival;
- * slides down smoothly when pointer reaches top edge, on scroll, or via mobile pill. */
+/* 1:1 AIOVTUE homepage navbar rhythm:
+ * Fixed at top at y=0 with transparent bar & hidden center nav links (only crisp white brand + right tools);
+ * hovering the top bar or scrolling (>0px) activates frosted white bar + fades center nav links in. */
 body.is-home.home-navigation-demand #navbar-wrapper {
-	opacity: 0 !important;
-	transform: translateY(-120%) !important;
-	visibility: hidden;
-	pointer-events: none;
-	transition: opacity 180ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 200ms;
+	opacity: 1 !important;
+	transform: none !important;
+	visibility: visible;
+	pointer-events: auto;
+	transition: opacity 220ms ease, transform 220ms ease, visibility 220ms;
 }
 body.is-home.home-navigation-demand.home-nav-visible #navbar-wrapper,
 html[data-wallpaper-mode="none"] body.is-home.home-navigation-demand #navbar-wrapper,
@@ -40,7 +41,7 @@ html[data-wallpaper-mode="overlay"] body.is-home.home-navigation-demand #navbar-
 }
 }
 
-/* Minimal translucent glass trigger for touch/keyboard entry when navbar is hidden at y=0 */
+/* Keep the keyboard trigger hidden visually (mobile uses the top-right hamburger directly like AIOVTUE) */
 .home-navigation-trigger { display: none; }
 body.is-home.home-navigation-demand .home-navigation-trigger {
 	display: inline-flex;
@@ -83,13 +84,19 @@ body:not(.is-home) #wallpaper-wrapper .banner-dim-overlay {
 	) !important;
 }
 
-/* Ultra-clean Cinema Scrim: ZERO top dimming (navbar hidden on entry) and ZERO middle veil;
- * only a feather-light bottom gradient anchoring the quiet cinema subtitle & scroll cue. */
+/* Cinema Scrim: whisper-soft top veil (0-13%) for white brand/tools legibility over bright skies,
+ * 0% across middle 55% of artwork, and feather-light bottom gradient for the centered subtitle. */
 .home-hero-cinema-scrim { display: none; }
 body.is-home.immersive-home .home-hero-cinema-scrim {
 	display: block;
 	z-index: 12;
 	background:
+		linear-gradient(
+			to bottom,
+			rgb(7 13 24 / .34) 0%,
+			rgb(7 13 24 / .12) 7%,
+			rgb(7 13 24 / 0) 14%
+		),
 		linear-gradient(
 			to top,
 			rgb(7 13 24 / .58) 0%,
@@ -411,11 +418,6 @@ body.is-home.immersive-home #wallpaper-wrapper .scroll-down-indicator.hide { opa
 
 /* Non-homepage scroll-down fallback label remains clean */
 body:not(.is-home) .scroll-down-label { display: none; }
-
-/* Touch devices keep the subtle floating pill trigger while navbar starts hidden at y=0 */
-@media (hover: none), (pointer: coarse) {
-	body.is-home.home-navigation-demand:not(.home-nav-visible) .home-navigation-trigger { opacity: 1; pointer-events: auto; }
-}
 
 @media (max-width: 767px) {
 	.home-hero-editorial {

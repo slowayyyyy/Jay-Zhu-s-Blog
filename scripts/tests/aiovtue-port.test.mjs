@@ -173,9 +173,14 @@ test("homepage cinema hero uses subtitle-only framing, hides initial navbar, and
 	assert.match(layout, /hero:slide-change/);
 
 	const heroCss = read("src/styles/immersive-home.css");
-	assert.match(heroCss, /body\.is-home\.home-navigation-demand #navbar-wrapper\s*\{\s*opacity:\s*0 !important;/);
 	assert.match(heroCss, /@keyframes hero-cinema-breathe/);
 	assert.match(heroCss, /#banner-images-container \.slide-item\s*\{[^}]*inset:\s*-20px;[^}]*--hero-px/);
+
+	// 1:1 AIOVTUE homepage idle navbar: transparent bar with hidden center .nav-links until hover/scroll
+	const portCss = read("src/styles/aiovtue-port.css");
+	assert.match(portCss, /body\.is-home\.immersive-home\.home-navigation-demand:not\(\.home-nav-visible\)[\s\S]*?\.nav-links\s*\{[\s\S]*?visibility:\s*hidden !important;/);
+	assert.match(portCss, /--navbar-collapse-duration-show:\s*0\.34s;/);
+	assert.match(portCss, /--navbar-collapse-duration-hide:\s*0\.26s;/);
 });
 
 test("tools Research & Writing section uses exact 5 requested tools and inner routes resolve distinct banners", () => {

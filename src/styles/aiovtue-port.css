@@ -309,16 +309,40 @@ body.is-home.immersive-home.enable-banner:not(:has([data-music-page="room"])) #m
 }
 
 /* ============================================================================
- * 3. REFINED FROSTED NAVBAR + ROUNDED BOTTOM HAIRLINE + SCROLL AUTO-HIDE
+ * 3. REFINED FROSTED NAVBAR + ROUNDED BOTTOM HAIRLINE + 1:1 AIOVTUE SHOW/HIDE
+ * - Homepage y=0 idle (!home-nav-visible): transparent bar, white brand/tools,
+ *   center nav links hidden cleanly until hover or scroll (>0px).
+ * - Homepage active (hover or scroll >0px): frosted white bar + links fade in (0.32s).
+ * - Inner pages: frosted bar immediately; collapses smoothly on scroll down
+ *   (0.26s) and reveals immediately on scroll up (0.34s).
  * ============================================================================ */
 body:not(:has([data-music-page="room"])) #navbar.firefly-navbar {
-	transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+	--navbar-collapse-duration-show: 0.34s;
+	--navbar-collapse-duration-hide: 0.26s;
+	--navbar-collapse-ease-show: cubic-bezier(0.16, 1, 0.3, 1);
+	--navbar-collapse-ease-hide: cubic-bezier(0.55, 0, 1, 0.45);
+	transform: translate3d(0, 0, 0);
+	opacity: 1;
+	backface-visibility: hidden;
+	transition:
+		transform var(--navbar-collapse-duration-show) var(--navbar-collapse-ease-show),
+		opacity calc(var(--navbar-collapse-duration-show) * 0.88) var(--navbar-collapse-ease-show);
 }
 
 body:not(:has([data-music-page="room"])) #navbar.firefly-navbar.nav-scroll-hidden {
-	transform: translateY(-112%);
+	transform: translate3d(0, calc(-100% - env(safe-area-inset-top, 0px)), 0);
 	opacity: 0;
 	pointer-events: none;
+	transition:
+		transform var(--navbar-collapse-duration-hide) var(--navbar-collapse-ease-hide),
+		opacity calc(var(--navbar-collapse-duration-hide) * 0.92) var(--navbar-collapse-ease-hide);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:not(:has([data-music-page="room"])) #navbar.firefly-navbar,
+	body:not(:has([data-music-page="room"])) #navbar.firefly-navbar.nav-scroll-hidden {
+		transition: none;
+	}
 }
 
 body:not(:has([data-music-page="room"])) #top-row #navbar-wrapper #navbar.firefly-navbar > .firefly-nav-shell {
@@ -561,6 +585,109 @@ body:not(:has([data-music-page="room"])) #navbar.firefly-navbar #search-bar {
 	body:not(:has([data-music-page="room"])) #navbar.firefly-navbar #scheme-switch {
 		width: 33px !important;
 		height: 33px !important;
+	}
+}
+
+/* ============================================================================
+ * 3B. 1:1 AIOVTUE HOMEPAGE TOP BAR IDLE -> ACTIVE TRANSITION
+ * At y=0 idle (!home-nav-visible): transparent background, crisp white brand &
+ * right tools, center .nav-links hidden cleanly (0.28s fade-out).
+ * On hover or scroll (>0px, .home-nav-visible): frosted bar + center links fade in (0.32s).
+ * ============================================================================ */
+body.is-home.immersive-home:not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-links {
+	transition: opacity 0.32s ease-out, visibility 0.32s ease-out;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar > .firefly-nav-shell {
+	background: transparent !important;
+	border: none !important;
+	border-bottom: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-links {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+	transition: opacity 0.28s ease-in, visibility 0.28s ease-in;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .brand-name {
+	color: #ffffff !important;
+	text-shadow: 0 1px 12px rgba(6, 14, 28, 0.72);
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-brand:hover {
+	background: rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-actions > button,
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-actions > a,
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #font-switch,
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #search-switch,
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #scheme-switch {
+	color: rgba(255, 255, 255, 0.94) !important;
+	filter: drop-shadow(0 1px 6px rgba(6, 14, 28, 0.62));
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .menu-btn span {
+	background: #ffffff !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #search-bar {
+	background: rgba(255, 255, 255, 0.14) !important;
+	border: 1px solid rgba(255, 255, 255, 0.28) !important;
+	color: #ffffff !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #search-bar input {
+	color: #ffffff !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar #search-bar input::placeholder {
+	color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html:not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="overlay"])
+	body.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible):not(:has([data-music-page="room"]))
+	#top-row #navbar-wrapper #navbar.firefly-navbar .nav-updates-btn__dot {
+	box-shadow: 0 0 0 2px rgba(10, 18, 34, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.is-home.immersive-home:not(:has([data-music-page="room"]))
+		#top-row #navbar-wrapper #navbar.firefly-navbar .nav-links {
+		transition: none !important;
 	}
 }
 

@@ -102,9 +102,10 @@ export function setupHomeNavigation(): void {
 	const update = () => {
 		frame = 0;
 		const wrapper = document.getElementById("navbar-wrapper");
+		const scrolled = window.scrollY > 0;
 		const visible =
 			!homeContext() ||
-			window.scrollY > 12 ||
+			scrolled ||
 			pointerAtTop ||
 			requestedOpen ||
 			hasOpenNavbarPanel() ||
@@ -112,7 +113,7 @@ export function setupHomeNavigation(): void {
 		if (document.body.classList.contains("home-nav-visible") !== visible) {
 			document.body.classList.toggle("home-nav-visible", visible);
 		}
-		const solid = !homeContext() || window.scrollY > 80;
+		const solid = !homeContext() || scrolled;
 		if (document.body.classList.contains("home-nav-solid") !== solid) {
 			document.body.classList.toggle("home-nav-solid", solid);
 		}
@@ -142,7 +143,7 @@ export function setupHomeNavigation(): void {
 		"pointermove",
 		(event) => {
 			if (event.pointerType === "touch") return;
-			const topZone = pointerAtTop ? 112 : 76;
+			const topZone = pointerAtTop ? 105 : 68;
 			pointerAtTop =
 				event.clientY <= topZone ||
 				Boolean((event.target as Element)?.closest?.("#top-row"));

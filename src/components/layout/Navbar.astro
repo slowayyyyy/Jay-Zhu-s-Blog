@@ -480,7 +480,9 @@ if (document.readyState === 'loading') {
     initSemifullScrollDetection();
 }
 
-// 顶栏顺滑滚动收起/展开（参考 AIOVTUE 顶栏节奏，与首页按需导航和沉浸聆听室零冲突）
+// 1:1 复刻 AIOVTUE（雪的博客）顶栏折叠节奏：
+// - 首页 includeHome = false：首页永不折叠（保持悬停/滚动显隐机制）
+// - 内页：桌面端 threshold=5px / delta=5px、移动端 threshold=5px / delta=10px，下滑收起、上滑立刻弹回
 function initNavbarScrollAutoHide() {
     const win = window as Window & { __aiovtueNavAutoHideBound?: boolean };
     if (win.__aiovtueNavAutoHideBound) return;
@@ -505,8 +507,11 @@ function initNavbarScrollAutoHide() {
         const navbar = document.getElementById("navbar");
         if (!navbar) return;
 
-        // 聆听室始终保持导航可达
-        if (document.querySelector('[data-music-page="room"]')) {
+        // 聆听室与首页始终不折叠顶栏（完全匹配 AIOVTUE includeHome = false）
+        if (
+            document.querySelector('[data-music-page="room"]') ||
+            document.body.classList.contains("is-home")
+        ) {
             navbar.classList.remove("nav-scroll-hidden");
             lastY = window.scrollY || 0;
             return;
@@ -514,13 +519,16 @@ function initNavbarScrollAutoHide() {
 
         const currentY = Math.max(0, window.scrollY || 0);
         const delta = currentY - lastY;
+        const isMobile = window.innerWidth <= 768;
+        const scrollThreshold = 5;
+        const minDelta = isMobile ? 10 : 5;
         const focusedInside = navbar.contains(document.activeElement);
 
-        if (currentY <= 150 || pointerNearTop || focusedInside || hasOpenOverlay()) {
+        if (currentY <= scrollThreshold || pointerNearTop || focusedInside || hasOpenOverlay()) {
             navbar.classList.remove("nav-scroll-hidden");
-        } else if (delta > 10 && currentY > 220) {
+        } else if (delta > minDelta) {
             navbar.classList.add("nav-scroll-hidden");
-        } else if (delta < -6) {
+        } else if (delta < -minDelta) {
             navbar.classList.remove("nav-scroll-hidden");
         }
 
@@ -534,9 +542,16 @@ function initNavbarScrollAutoHide() {
         }
     }, { passive: true });
 
+    window.addEventListener("resize", () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(syncVisibility);
+        }
+    }, { passive: true });
+
     document.addEventListener("pointermove", (event) => {
         if (event.pointerType === "touch") return;
-        const nextNearTop = event.clientY <= (pointerNearTop ? 112 : 76);
+        const nextNearTop = event.clientY <= (pointerNearTop ? 105 : 68);
         if (nextNearTop !== pointerNearTop) {
             pointerNearTop = nextNearTop;
             if (pointerNearTop) {
@@ -551,6 +566,10 @@ function initNavbarScrollAutoHide() {
     };
     document.addEventListener("swup:contentReplaced", revealOnNav);
     document.addEventListener("astro:page-load", revealOnNav);
+    if (window.swup?.hooks) window.swup.hooks.on("page:view", revealOnNav);
+    document.addEventListener("swup:enable", () => {
+        window.swup?.hooks?.on("page:view", revealOnNav);
+    });
 }
 
 initNavbarScrollAutoHide();
