@@ -259,6 +259,9 @@ export const ADMIN_ICON_OPTIONS = [
 	{ value: 'fa7-solid:rss', label: 'RSS 订阅', group: '品牌与订阅' },
 	{ value: 'material-symbols:rss-feed-rounded', label: 'RSS 信息流', group: '品牌与订阅' },
 	{ value: 'simple-icons:github', label: 'GitHub（品牌标志）', group: '品牌与订阅' },
+	{ value: 'simple-icons:openai', label: 'ChatGPT / OpenAI', group: '品牌与订阅' },
+	{ value: 'simple-icons:googlegemini', label: 'Gemini', group: '品牌与订阅' },
+	{ value: 'simple-icons:zotero', label: 'Zotero', group: '品牌与订阅' },
 ];
 
 export const ADMIN_COLOR_OPTIONS = [

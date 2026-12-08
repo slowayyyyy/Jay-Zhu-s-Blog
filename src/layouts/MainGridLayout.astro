@@ -30,6 +30,7 @@ import {
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { resolveBannerSlideIndex } from "@/utils/banner-route";
 import { getImageQuality } from "@/utils/image-utils";
 import {
 	getBackgroundImages,
@@ -78,8 +79,14 @@ interface Props {
 }
 
 const backgroundImages = getBackgroundImages();
+const initialDesktopSlideIndex = resolveBannerSlideIndex(
+	Astro.url.pathname,
+	backgroundImages.desktop.length,
+);
 const wallpaperFallbackImage =
-	backgroundImages.desktop[0] || backgroundImages.mobile[0];
+	backgroundImages.desktop[initialDesktopSlideIndex] ||
+	backgroundImages.desktop[0] ||
+	backgroundImages.mobile[0];
 const wallpaperFallbackStyle = wallpaperFallbackImage
 	? `background-image: url('${wallpaperFallbackImage.src}'); background-size: cover; background-position: ${wallpaperFallbackImage.positionX}% ${wallpaperFallbackImage.positionY}%; background-color: transparent;`
 	: "background-color: transparent;";
@@ -396,7 +403,7 @@ const hasMultipleImages =
             </div>
         ))}
 		{backgroundImages.desktop.map((image, index) => (
-            <div class:list={["slide-item hidden lg:block", index === 0 && "active"]} data-index={index}>
+            <div class:list={["slide-item hidden lg:block", index === initialDesktopSlideIndex && "active"]} data-index={index}>
                 <ImageWrapper
                     id="banner"
                     alt="Desktop background image of the blog"
@@ -406,9 +413,9 @@ const hasMultipleImages =
 					zoom={image.zoom}
                     widths={[1280, 1920, 2560]}
                     sizes="100vw"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchpriority={index === 0 ? "high" : undefined}
-                    defer={index !== 0}
+                    loading={index === initialDesktopSlideIndex ? "eager" : "lazy"}
+                    fetchpriority={index === initialDesktopSlideIndex ? "high" : undefined}
+                    defer={index !== initialDesktopSlideIndex}
                     quality={configQuality}
                 />
             </div>
@@ -688,11 +695,76 @@ const hasMultipleImages =
                 touchEndX: 0
             };
 
+            var ROUTE_BANNER_INDEX_MAP = {
+                '/': 0,
+                '/dynamic': 2,
+                '/music': 3,
+                '/archive': 4,
+                '/categories': 1,
+                '/tags': 6,
+                '/changelog': 1,
+                '/friends': 5,
+                '/moments': 2,
+                '/guestbook': 4,
+                '/gallery': 3,
+                '/anime': 5,
+                '/bangumi': 4,
+                '/tools': 6,
+                '/about': 1,
+                '/sponsor': 3,
+                '/search': 2
+            };
+
+            function normalizeRoutePath(rawUrl) {
+                var path = rawUrl || '/';
+                try {
+                    if (/^https?:\/\//.test(path)) path = new URL(path).pathname;
+                } catch (_) {}
+                path = String(path).split(/[?#]/)[0] || '/';
+                try { path = decodeURIComponent(path); } catch (_) {}
+                if (path.charAt(0) !== '/') path = '/' + path;
+                return path.length > 1 ? path.replace(/\/+$/, '') : '/';
+            }
+
+            function currentRoutePath() {
+                return (typeof window.location === 'object' && window.location && window.location.pathname)
+                    ? normalizeRoutePath(window.location.pathname)
+                    : '/';
+            }
+
+            function isHomeRoutePath(rawUrl) {
+                var path = rawUrl !== undefined ? normalizeRoutePath(rawUrl) : currentRoutePath();
+                return path === '/';
+            }
+
+            function resolveRouteSlideIndex(rawUrl, total) {
+                if (total <= 1) return 0;
+                var path = normalizeRoutePath(rawUrl);
+                if (path === '/') return 0;
+                if (typeof ROUTE_BANNER_INDEX_MAP[path] === 'number') {
+                    return ROUTE_BANNER_INDEX_MAP[path] % total;
+                }
+                var keys = Object.keys(ROUTE_BANNER_INDEX_MAP);
+                for (var i = 0; i < keys.length; i++) {
+                    var prefix = keys[i];
+                    if (prefix !== '/' && path.indexOf(prefix + '/') === 0) {
+                        return ROUTE_BANNER_INDEX_MAP[prefix] % total;
+                    }
+                }
+                var hash = 2166136261;
+                for (var j = 0; j < path.length; j++) {
+                    hash ^= path.charCodeAt(j);
+                    hash = Math.imul(hash, 16777619);
+                }
+                return 1 + (Math.abs(hash) % (total - 1));
+            }
+
             function startAutoPlay() {
                 stopAutoPlay();
                 if (isFixedWallpaperSelected()) return;
                 if (!isCarouselEnabled()) return;
                 if (!isBannerWallpaperMode()) return;
+                if (!isHomeRoutePath()) return;
                 if (appState.userPaused || document.hidden || !carouselVisible || reducedMotion.matches) return;
                 if (document.documentElement.hasAttribute('data-bg-video-playing')) return;
 
@@ -811,9 +883,36 @@ const hasMultipleImages =
                 var slides = getVisibleSlides();
                 emitSlideState(slides, getCurrentIndex(slides));
             }
+            var lastSyncedRoute = currentRoutePath();
+            function syncRouteBanner(rawUrl) {
+                var targetPath = rawUrl !== undefined ? normalizeRoutePath(rawUrl) : currentRoutePath();
+                var routeChanged = targetPath !== lastSyncedRoute;
+                lastSyncedRoute = targetPath;
+                if (isFixedWallpaperSelected() || !isBannerWallpaperMode()) {
+                    syncSlideIndicator();
+                    return;
+                }
+                var slides = getVisibleSlides();
+                if (slides.length > 1) {
+                    var targetIdx = resolveRouteSlideIndex(targetPath, slides.length);
+                    var currentIdx = getCurrentIndex(slides);
+                    if (targetPath !== '/' && targetIdx !== currentIdx) {
+                        stopAutoPlay();
+                        changeToSlide(targetIdx, false);
+                        return;
+                    }
+                    if (targetPath === '/' && routeChanged && currentIdx !== 0) {
+                        changeToSlide(0, false);
+                    }
+                }
+                if (targetPath === '/') startAutoPlay();
+                else stopAutoPlay();
+                syncSlideIndicator();
+            }
             function refreshPlayback() {
                 cancelPendingChange();
-                startAutoPlay();
+                if (isHomeRoutePath()) startAutoPlay();
+                else stopAutoPlay();
                 syncSlideIndicator();
             }
             window.addEventListener('hero:typewriter-ready', function() {
@@ -833,8 +932,21 @@ const hasMultipleImages =
             visibilityObserver.observe(container);
             var preferencesObserver = new MutationObserver(function() { startAutoPlay(); });
             preferencesObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-banner-title-enabled'] });
-            // The wallpaper persists across Swup navigation; its text overlay does not.
-            document.addEventListener('swup:page:view', refreshPlayback);
+            // The wallpaper persists across Swup navigation; switch smoothly to each route's dedicated banner.
+            function bindSwupBannerHooks() {
+                if (!window.swup || !window.swup.hooks || container.dataset.swupBannerBound === 'true') return;
+                container.dataset.swupBannerBound = 'true';
+                window.swup.hooks.on('visit:start', function(visit) {
+                    if (visit && visit.to && visit.to.url) syncRouteBanner(visit.to.url);
+                });
+                window.swup.hooks.on('page:view', function() {
+                    syncRouteBanner();
+                });
+            }
+            bindSwupBannerHooks();
+            document.addEventListener('swup:enable', bindSwupBannerHooks);
+            document.addEventListener('swup:page:view', function() { syncRouteBanner(); });
+            window.addEventListener('popstate', function() { syncRouteBanner(); });
             window.addEventListener('resize', refreshPlayback);
             window.addEventListener('bannerCarouselChange', function(e) {
                 cancelPendingChange();

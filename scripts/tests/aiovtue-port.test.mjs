@@ -177,3 +177,30 @@ test("homepage cinema hero uses subtitle-only framing, hides initial navbar, and
 	assert.match(heroCss, /@keyframes hero-cinema-breathe/);
 	assert.match(heroCss, /--hero-px/);
 });
+
+test("tools Research & Writing section uses exact 5 requested tools and inner routes resolve distinct banners", () => {
+	const tools = readJson("src/data/tools.json");
+	const rw = tools.sections.find((s) => s.title === "研究与写作");
+	assert.ok(rw);
+	assert.deepEqual(
+		rw.items.map((i) => i.name),
+		["ChatGPT", "Gemini", "Zotero", "Typora", "GitHub"],
+	);
+
+	const bannerRouteSource = ts.transpileModule(read("src/utils/banner-route.ts"), {
+		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+	}).outputText;
+	const routeExports = {};
+	vm.runInNewContext(bannerRouteSource, { exports: routeExports });
+	const { resolveBannerSlideIndex } = routeExports;
+
+	assert.equal(resolveBannerSlideIndex("/", 7), 0);
+	const innerRoutes = ["/dynamic/", "/music/", "/archive/", "/changelog/", "/friends/", "/moments/", "/guestbook/", "/tools/", "/about/"];
+	for (const route of innerRoutes) {
+		const idx = resolveBannerSlideIndex(route, 7);
+		assert.ok(idx >= 1 && idx < 7, `inner route must not fall back to homepage slide 0: ${route} -> ${idx}`);
+	}
+	assert.notEqual(resolveBannerSlideIndex("/friends/", 7), resolveBannerSlideIndex("/moments/", 7));
+	assert.notEqual(resolveBannerSlideIndex("/friends/", 7), resolveBannerSlideIndex("/changelog/", 7));
+	assert.notEqual(resolveBannerSlideIndex("/tools/", 7), resolveBannerSlideIndex("/about/", 7));
+});
