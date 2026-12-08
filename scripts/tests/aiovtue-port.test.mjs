@@ -203,4 +203,9 @@ test("tools Research & Writing section uses exact 5 requested tools and inner ro
 	assert.notEqual(resolveBannerSlideIndex("/friends/", 7), resolveBannerSlideIndex("/moments/", 7));
 	assert.notEqual(resolveBannerSlideIndex("/friends/", 7), resolveBannerSlideIndex("/changelog/", 7));
 	assert.notEqual(resolveBannerSlideIndex("/tools/", 7), resolveBannerSlideIndex("/about/", 7));
+
+	// Guard against Swup contentReplaced flashing Slide 0 when no fixed wallpaper is selected
+	const settingUtils = read("src/utils/setting-utils.ts");
+	assert.match(settingUtils, /if \(hadStoredSelection \|\| hadDomSelection\)\s*\{\s*clearSelectedWallpaperFromDocument\(\);/);
+	assert.match(read("src/styles/layout-styles.css"), /\.slide-item\.is-previous\s*\{/);
 });

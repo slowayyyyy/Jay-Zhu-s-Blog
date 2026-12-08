@@ -20,6 +20,7 @@ import {
 	isBannerSrcObject,
 	isHomePage as checkIsHomePage,
 } from "./layout-utils";
+import { resolveBannerSlideIndex } from "./banner-route";
 
 // Declare global functions
 declare global {
@@ -977,14 +978,27 @@ export function applyStoredSelectedWallpaper(): void {
 	) {
 		localStorage.removeItem(LEGACY_CUSTOM_WALLPAPER_KEY);
 		if (getStoredBannerCarouselEnabled()) {
+			const hadStoredSelection = Boolean(
+				typeof localStorage.getItem === "function" &&
+					localStorage.getItem(SELECTED_WALLPAPER_INDEX_KEY),
+			);
 			localStorage.removeItem(SELECTED_WALLPAPER_INDEX_KEY);
-			clearSelectedWallpaperFromDocument();
-			if (typeof window !== "undefined") {
-				window.dispatchEvent(
-					new CustomEvent("selectedWallpaperChange", {
-						detail: { selected: false },
-					}),
-				);
+			const wrapper =
+				typeof document !== "undefined"
+					? document.getElementById("wallpaper-wrapper")
+					: null;
+			const hadDomSelection = Boolean(
+				wrapper?.hasAttribute("data-selected-wallpaper"),
+			);
+			if (hadStoredSelection || hadDomSelection) {
+				clearSelectedWallpaperFromDocument();
+				if (typeof window !== "undefined") {
+					window.dispatchEvent(
+						new CustomEvent("selectedWallpaperChange", {
+							detail: { selected: false },
+						}),
+					);
+				}
 			}
 			return;
 		}
@@ -1051,18 +1065,42 @@ export function clearSelectedWallpaperFromDocument(): void {
 	}
 
 	wallpaperWrapper.removeAttribute("data-selected-wallpaper");
-	const slides = wallpaperWrapper.querySelectorAll<HTMLElement>(".slide-item");
-	slides.forEach((slide, index) => {
-		slide.classList.toggle("active", index === 0);
-		slide.classList.remove("prev-waiting");
+	const slides = Array.from(
+		wallpaperWrapper.querySelectorAll<HTMLElement>(".slide-item"),
+	);
+	const desktopSlides = slides.filter(
+		(slide) =>
+			slide.classList.contains("hidden") &&
+			!slide.classList.contains("lg:hidden"),
+	);
+	const desktopTarget =
+		typeof window !== "undefined" && window.location
+			? resolveBannerSlideIndex(
+					window.location.pathname,
+					desktopSlides.length || 1,
+				)
+			: 0;
+	slides.forEach((slide) => {
+		const isMobileSlide = slide.classList.contains("lg:hidden");
+		const slideIdx = Number.parseInt(slide.dataset.index || "0", 10);
+		const targetIdx = isMobileSlide ? 0 : desktopTarget;
+		slide.classList.toggle("active", slideIdx === targetIdx);
+		slide.classList.remove("prev-waiting", "is-previous");
 	});
 
-	const activeSlide =
-		wallpaperWrapper.querySelector<HTMLElement>(".slide-item.active");
-	const activeImage =
-		activeSlide?.querySelector<HTMLImageElement>("img") ??
-		wallpaperWrapper.querySelector<HTMLImageElement>("img");
-	if (activeImage) {
+	const activeImages = wallpaperWrapper.querySelectorAll<HTMLImageElement>(
+		".slide-item.active img",
+	);
+	const targets =
+		activeImages.length > 0
+			? Array.from(activeImages)
+			: Array.from(wallpaperWrapper.querySelectorAll<HTMLImageElement>("img")).slice(0, 1);
+	for (const activeImage of targets) {
+		const deferredSrc = activeImage.getAttribute("data-src");
+		if (deferredSrc && !activeImage.getAttribute("src")) {
+			activeImage.setAttribute("src", deferredSrc);
+			activeImage.removeAttribute("data-src");
+		}
 		activeImage.style.opacity = "1";
 		const placeholder =
 			activeImage.parentElement?.querySelector<HTMLElement>(

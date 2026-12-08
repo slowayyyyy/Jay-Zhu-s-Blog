@@ -581,9 +581,18 @@ const hasMultipleImages =
                 loadSlideImage(slides[nextIndex]);
             }
 
+            function revealSlideImage(slide, img) {
+                if (img && img.style) img.style.opacity = '1';
+                var ph = slide && typeof slide.querySelector === 'function'
+                    ? slide.querySelector('.lqip-placeholder')
+                    : null;
+                if (ph && ph.classList) ph.classList.add('loaded');
+            }
+
             function whenSlideImageReady(slide, callback) {
                 var img = loadSlideImage(slide);
                 if (!img || (img.complete && img.naturalWidth > 0)) {
+                    revealSlideImage(slide, img);
                     callback(true);
                     return function() {};
                 }
@@ -599,7 +608,8 @@ const hasMultipleImages =
                     if (done) return;
                     done = true;
                     cleanup();
-                    if (!success) slide.dataset.loadFailed = 'true';
+                    if (success) revealSlideImage(slide, img);
+                    else slide.dataset.loadFailed = 'true';
                     callback(success);
                 };
                 var loaded = function() { finish(img.naturalWidth > 0); };
@@ -620,6 +630,7 @@ const hasMultipleImages =
             }
 
             function applySlideChange(slides, nextIndex) {
+                var prevIndex = getCurrentIndex(slides);
                 // Slide 效果需要 prev-waiting 辅助类
                 if (effect === 'slide') {
                     for (var i = 0; i < slides.length; i++) {
@@ -628,8 +639,24 @@ const hasMultipleImages =
                     }
                 }
                 for (var j = 0; j < slides.length; j++) {
-                    if (j === nextIndex) slides[j].classList.add('active');
-                    else slides[j].classList.remove('active');
+                    slides[j].classList.remove('is-previous');
+                    if (j === nextIndex) {
+                        slides[j].classList.add('active');
+                    } else {
+                        slides[j].classList.remove('active');
+                        if (j === prevIndex && prevIndex !== nextIndex) {
+                            slides[j].classList.add('is-previous');
+                        }
+                    }
+                }
+                var activeImg = getSlideImage(slides[nextIndex]);
+                revealSlideImage(slides[nextIndex], activeImg);
+                var activeSrc = activeImg && activeImg.getAttribute('src');
+                if (activeSrc) {
+                    var bgVal = "url('" + activeSrc + "')";
+                    if (container && container.style) container.style.backgroundImage = bgVal;
+                    var wrapperEl = document.getElementById('wallpaper-wrapper');
+                    if (wrapperEl && wrapperEl.style) wrapperEl.style.backgroundImage = bgVal;
                 }
                 emitSlideState(slides, nextIndex);
             }

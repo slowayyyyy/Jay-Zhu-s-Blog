@@ -406,6 +406,11 @@ html.is-page-transitioning .banner-home-text-overlay {
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
 }
+.slide-item.is-previous {
+    opacity: 1;
+    z-index: 6;
+    pointer-events: none;
+}
 .slide-item.active {
     opacity: 1;
     z-index: 10;
