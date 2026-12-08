@@ -108,9 +108,9 @@ test("all 14 posts have explicit illustrated covers, homepage carousel uses 6 or
 		assert.equal(gallerySrcs.includes(asset.src), false);
 	}
 
-	const explicit = resolvePostCardCover("/uploads/cover-post-courage-eris.webp", "demo", "生活手账");
-	assert.equal(explicit.src, "/uploads/cover-post-courage-eris.webp");
-	assert.equal(explicit.position, "50% 26%");
+	const explicit = resolvePostCardCover("/uploads/cover-post-courage.webp", "demo", "生活手账");
+	assert.equal(explicit.src, "/uploads/cover-post-courage.webp");
+	assert.equal(explicit.position, "50% 42%");
 	assert.equal(explicit.isFallbackPool, false);
 
 	const fallback = resolvePostCardCover("", "future-post", "科研记录");

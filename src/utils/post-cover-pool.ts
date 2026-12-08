@@ -48,7 +48,7 @@ export function resolvePostCardCover(
 ): { src: string; position: string; isFallbackPool: boolean } {
 	const processed = processCoverImageSync(explicitImage, entryId);
 	if (processed) {
-		return { src: processed, position: "50% 26%", isFallbackPool: false };
+		return { src: processed, position: "50% 42%", isFallbackPool: false };
 	}
 
 	const normalizedCategory = (category || "").trim();

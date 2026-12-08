@@ -67,116 +67,148 @@
 			"note": "精选编号 ES09（1080×1080 高画质 WebP），暖杏纯底俏皮表情。"
 		},
 		{
+			"id": "home-mobile-breeze-wand-sylphy",
+			"name": "希露菲 · 旷野微风轻提魔杖（移动版）",
+			"kind": "图片",
+			"src": "/uploads/home-mobile-breeze-wand-sylphy.webp",
+			"usage": "当前移动端首页轮播",
+			"note": "精选编号 SM19 原生竖屏高清 WebP。"
+		},
+		{
 			"id": "cover-post-courage-eris",
-			"name": "艾莉丝 · 素雅水彩斗篷长风（文章封面）",
+			"name": "艾莉丝 · 素雅水彩斗篷长风（备用横图）",
 			"kind": "图片",
 			"src": "/uploads/cover-post-courage-eris.webp",
-			"usage": "置顶文章《被讨厌的勇气》读书笔记封面",
-			"note": "精选编号 ED15（1200×675 定制 16:9 封面 WebP），低饱和素雅水彩。"
+			"usage": "保留素材（可随时在后台用于首页轮播、侧栏或文章封面）",
+			"note": "精选编号 ED15（1200×675 高画质 WebP），低饱和素雅水彩。"
 		},
 		{
 			"id": "cover-post-career-sylphy",
-			"name": "希露菲 · 旷野微风轻提魔杖（文章封面）",
+			"name": "希露菲 · 旷野微风轻提魔杖（16:9 备用横图）",
 			"kind": "图片",
 			"src": "/uploads/cover-post-career-sylphy.webp",
-			"usage": "文章《以职业方向为目标发展自己》封面",
-			"note": "精选编号 SM19（1200×675 无缝晴空延展 16:9 封面 WebP）。"
+			"usage": "保留素材（可随时在后台用于侧栏或专题封面）",
+			"note": "精选编号 SM19（1200×675 无缝晴空延展 16:9 WebP）。"
 		},
 		{
 			"id": "cover-post-first-blog-eris",
-			"name": "艾莉丝 · 绯红侧颜电影特写（文章封面）",
+			"name": "艾莉丝 · 绯红侧颜电影特写（备用横图）",
 			"kind": "图片",
 			"src": "/uploads/cover-post-first-blog-eris.webp",
+			"usage": "保留素材（可随时在后台用于首页轮播、侧栏或文章封面）",
+			"note": "精选编号 ED07（1200×675 高明度白底 16:9 WebP）。"
+		},
+		{
+			"id": "cover-post-courage",
+			"name": "方案一书封 · 《被讨厌的勇气》读书笔记",
+			"kind": "图片",
+			"src": "/uploads/cover-post-courage.webp",
+			"usage": "置顶文章《被讨厌的勇气》读书笔记封面",
+			"note": "统一苍蓝柔光画框精排版书封（1200×675 WebP）。"
+		},
+		{
+			"id": "cover-post-career",
+			"name": "方案一书封 · 以职业方向为目标发展自己",
+			"kind": "图片",
+			"src": "/uploads/cover-post-career.webp",
+			"usage": "文章《以职业方向为目标发展自己》封面",
+			"note": "统一苍蓝柔光画框精排版书封（1200×675 WebP）。"
+		},
+		{
+			"id": "cover-post-first-blog",
+			"name": "方案一书封 · 我的第一篇博客",
+			"kind": "图片",
+			"src": "/uploads/cover-post-first-blog.webp",
 			"usage": "文章《我的第一篇博客》封面",
-			"note": "精选编号 ED07（1200×675 高明度白底 16:9 封面 WebP）。"
+			"note": "统一苍蓝柔光画框精排版书封（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-refuse-museg",
-			"name": "晴空水上教室（文章封面）",
+			"name": "方案一论文真图 · Learning to Refuse & MUSEG",
 			"kind": "图片",
 			"src": "/uploads/cover-post-refuse-museg.webp",
 			"usage": "置顶文章《Learning to Refuse》和《MUSEG》论文阅读封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 11212899）。"
+			"note": "由正文真实论文设计方案图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-output-time",
-			"name": "海滨晴云长廊（文章封面）",
+			"name": "方案一论文真图 · How Should Video LLMs Output Time?",
 			"kind": "图片",
 			"src": "/uploads/cover-post-output-time.webp",
 			"usage": "置顶文章《How Should Video LLMs Output Time?》论文阅读封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 无黑边精裁 WebP，Danbooru 12505246）。"
+			"note": "由正文真实总体框架图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-timelens",
-			"name": "晴空原野巨云（文章封面）",
+			"name": "方案一论文真图 · TimeLens",
 			"kind": "图片",
 			"src": "/uploads/cover-post-timelens.webp",
 			"usage": "文章《TimeLens模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 0q87dr）。"
+			"note": "由正文真实评测对比图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-time-r1",
-			"name": "云隙彩虹光晕（文章封面）",
+			"name": "方案一论文真图 · Time-R1",
 			"kind": "图片",
 			"src": "/uploads/cover-post-time-r1.webp",
 			"usage": "文章《Time-R1模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 47kmv3）。"
+			"note": "由正文真实 VLP/SFT/RL 对比框架图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-vtg-llm",
-			"name": "晨光静谧图书馆（文章封面）",
+			"name": "方案一论文真图 · VTG-LLM",
 			"kind": "图片",
 			"src": "/uploads/cover-post-vtg-llm.webp",
 			"usage": "文章《VTG-LLM模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 10999643）。"
+			"note": "由正文真实模型总览图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-vtimellm",
-			"name": "晴风海滨草坡（文章封面）",
+			"name": "方案一论文真图 · VTimeLLM",
 			"kind": "图片",
 			"src": "/uploads/cover-post-vtimellm.webp",
 			"usage": "文章《VTimeLLM模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 43gd7d）。"
+			"note": "由正文真实三阶段训练框架图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-tfvtg",
-			"name": "纯白沙滩与冰蓝海面（文章封面）",
+			"name": "方案一论文真图 · TFVTG",
 			"kind": "图片",
 			"src": "/uploads/cover-post-tfvtg.webp",
 			"usage": "文章《TFVTG模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven qr6z35）。"
+			"note": "由正文真实零训练流程框架图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-moment-detr",
-			"name": "晴日山丘与舒展白云（文章封面）",
+			"name": "方案一论文真图 · Moment-DETR",
 			"kind": "图片",
 			"src": "/uploads/cover-post-moment-detr.webp",
 			"usage": "文章《Moment-DETR模型-论文阅读》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven nzj2ko）。"
+			"note": "由正文真实 Moment-DETR 整体架构图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-recipe-journal",
-			"name": "晴蓝窗光日式厨房（文章封面）",
+			"name": "方案一书封 · 食谱记录",
 			"kind": "图片",
 			"src": "/uploads/cover-post-recipe-journal.webp",
 			"usage": "文章《食谱记录》封面",
-			"note": "统一高明度晨光校准（1200×675 WebP，Safebooru 3702822）。"
+			"note": "统一苍蓝柔光画框精排版书封（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-vps-node",
-			"name": "晴空白云远眺天际线（文章封面）",
+			"name": "方案一书封 · 从零搭建一台自用 VPS 节点",
 			"kind": "图片",
 			"src": "/uploads/cover-post-vps-node.webp",
 			"usage": "草稿文章《从零搭建一台自用 VPS 节点》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 3988e6）。"
+			"note": "统一苍蓝柔光画框精排版书封（1200×675 WebP）。"
 		},
 		{
 			"id": "cover-post-research-roadmap",
-			"name": "百叶窗晨光书房书架（文章封面）",
+			"name": "方案一论文真图 · 科研思路汇总",
 			"kind": "图片",
 			"src": "/uploads/cover-post-research-roadmap.webp",
 			"usage": "草稿文章《科研思路汇总》封面",
-			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 4765634）。"
+			"note": "由正文真实双评测协议图装裱于统一苍蓝柔光画框（1200×675 WebP）。"
 		},
 		{
 			"id": "home-forest-stream-roxy",

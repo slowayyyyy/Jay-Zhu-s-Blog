@@ -1228,11 +1228,17 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	);
 }
 
-/* Harmonize calm pale-sky editorial SVG covers in Dark Mode */
+/* Harmonize calm pale-sky editorial SVG covers and framed light paper plates in Dark Mode */
 :root.dark [data-cover-fallback="true"] .cover-image-container img,
 :root.dark .home-bento-random[data-cover-fallback="true"] .home-bento-random__cover img,
 :root.dark .home-bento-featured-item[data-cover-fallback="true"] .home-bento-featured-item__cover img {
 	filter: invert(0.88) hue-rotate(184deg) saturate(0.86) brightness(0.92);
+}
+
+:root.dark #post-list-container.grid-mode .post-card-wrapper:not([data-cover-fallback="true"]) .cover-image-container img,
+:root.dark .home-bento-random:not([data-cover-fallback="true"]) .home-bento-random__cover img,
+:root.dark .home-bento-featured-item:not([data-cover-fallback="true"]) .home-bento-featured-item__cover img {
+	filter: brightness(0.86) contrast(1.04);
 }
 
 #post-list-container.grid-mode .post-card-wrapper .cover-image-container img {

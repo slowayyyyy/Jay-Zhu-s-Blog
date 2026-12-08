@@ -144,6 +144,14 @@
           "positionY": 30,
           "zoom": 1
         }
+      },
+      {
+        "crop": {
+          "src": "/uploads/home-mobile-breeze-wand-sylphy.webp",
+          "positionX": 50,
+          "positionY": 28,
+          "zoom": 1
+        }
       }
     ],
     "backgroundVideo": "/media/opening-roxy-720p.mp4"
