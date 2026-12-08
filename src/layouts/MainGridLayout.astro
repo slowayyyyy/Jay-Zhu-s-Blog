@@ -605,6 +605,13 @@ const hasMultipleImages =
                 return function() { done = true; cleanup(); };
             }
 
+            function emitSlideState(slides, activeIndex) {
+                if (typeof window.dispatchEvent !== 'function') return;
+                window.dispatchEvent(new CustomEvent('hero:slide-change', {
+                    detail: { index: activeIndex, total: slides.length }
+                }));
+            }
+
             function applySlideChange(slides, nextIndex) {
                 // Slide 效果需要 prev-waiting 辅助类
                 if (effect === 'slide') {
@@ -617,6 +624,7 @@ const hasMultipleImages =
                     if (j === nextIndex) slides[j].classList.add('active');
                     else slides[j].classList.remove('active');
                 }
+                emitSlideState(slides, nextIndex);
             }
 
             function changeToSlide(targetIndex, resetProgress, onChange, isStillCurrent) {
@@ -748,10 +756,17 @@ const hasMultipleImages =
             }
 
             document.addEventListener('click', function(e) {
-                var target = e.target instanceof Element ? e.target.closest('[data-hero-direction], [data-hero-pause]') : null;
+                var target = e.target instanceof Element ? e.target.closest('[data-hero-direction], [data-hero-pause], [data-hero-goto]') : null;
                 if (!target) return;
                 if (target.hasAttribute('data-hero-pause')) { toggleHeroPlayback(); return; }
-                manualStep(Number(target.getAttribute('data-hero-direction')) === -1 ? -1 : 1);
+                if (target.hasAttribute('data-hero-direction')) {
+                    manualStep(Number(target.getAttribute('data-hero-direction')) === -1 ? -1 : 1);
+                    return;
+                }
+                if (target.hasAttribute('data-hero-goto')) {
+                    var targetIdx = parseInt(target.getAttribute('data-hero-goto') || '', 10);
+                    if (!Number.isNaN(targetIdx)) changeToSlide(targetIdx, true);
+                }
             });
 
             // 键盘控制
@@ -792,14 +807,20 @@ const hasMultipleImages =
             }, { passive: true });
 
             // 事件监听
+            function syncSlideIndicator() {
+                var slides = getVisibleSlides();
+                emitSlideState(slides, getCurrentIndex(slides));
+            }
             function refreshPlayback() {
                 cancelPendingChange();
                 startAutoPlay();
+                syncSlideIndicator();
             }
             window.addEventListener('hero:typewriter-ready', function() {
                 startAutoPlay();
                 window.dispatchEvent(new CustomEvent('hero:pause', { detail: { paused: appState.userPaused } }));
                 updateHeroControls();
+                syncSlideIndicator();
             });
             document.addEventListener('visibilitychange', refreshPlayback);
             reducedMotion.addEventListener('change', refreshPlayback);
@@ -845,6 +866,7 @@ const hasMultipleImages =
             // 首张固定使用配置列表第一张，避免首次进入时先渲染再随机切换造成闪黑。
 
             // 启动
+            syncSlideIndicator();
             if (!isFixedWallpaperSelected() && isCarouselEnabled() && isBannerWallpaperMode()) {
                 startAutoPlay();
             }
@@ -858,6 +880,7 @@ const hasMultipleImages =
     <div id="banner-dim-container" class="absolute inset-0 z-10 pointer-events-none">
         {showBannerDim && <div class="banner-dim-overlay absolute inset-0" style={`background: rgba(0, 0, 0, ${dimOpacity})`}></div>}
     </div>
+    <div class="home-hero-cinema-scrim absolute inset-0 pointer-events-none" aria-hidden="true"></div>
 
     <div id="banner-overlay-container" class="absolute inset-0 z-20 pointer-events-none transition-swup-fade">    <!-- Home page text overlay - 始终渲染以便切换模式时控制显示 -->
     {homeTextEnable && (

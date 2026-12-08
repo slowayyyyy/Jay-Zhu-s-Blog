@@ -39,10 +39,10 @@
   "wallpaper": {
     "mode": "banner",
     "switchable": true,
-    "dimOpacity": 0.2,
+    "dimOpacity": 0,
     "bannerPosition": "center 38%",
-    "wavesDesktop": true,
-    "wavesMobile": true,
+    "wavesDesktop": false,
+    "wavesMobile": false,
     "wavesSwitchable": true,
     "gradientDesktop": true,
     "gradientMobile": true,
@@ -59,7 +59,7 @@
         "crop": {
           "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
           "positionX": 54,
-          "positionY": 26,
+          "positionY": 22,
           "zoom": 1
         }
       },

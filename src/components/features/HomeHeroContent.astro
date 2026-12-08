@@ -1,40 +1,73 @@
 ---
 import { Icon } from "astro-icon/components";
-import { backgroundWallpaper, profileConfig } from "@/config";
-import { url } from "@/utils/url-utils";
+import { backgroundWallpaper } from "@/config";
+import { getBackgroundImages } from "@/utils/layout-utils";
 import TypewriterText from "./TypewriterText.astro";
 
 const homeText = backgroundWallpaper.common?.homeText;
-const quotes = (Array.isArray(homeText?.subtitle) ? homeText.subtitle : [homeText?.subtitle || ""])
-	.map((text) => text.trim()).filter(Boolean);
-const links = profileConfig.links.filter((link) => link.url?.trim());
+const quotes = (
+	Array.isArray(homeText?.subtitle)
+		? homeText.subtitle
+		: [homeText?.subtitle || ""]
+)
+	.map((text) => text.trim())
+	.filter(Boolean);
+const backgroundImages = getBackgroundImages();
+const slideCount = Math.max(
+	backgroundImages.desktop.length,
+	backgroundImages.mobile.length,
+	1,
+);
+const slideIndices = Array.from({ length: slideCount }, (_, i) => i);
+const initialTotal = String(
+	backgroundImages.desktop.length || slideCount,
+).padStart(2, "0");
 ---
 
 <div class="home-hero-content">
-	{homeText?.title && <div class="banner-title home-hero-title" style={{ "--banner-title-size": homeText.titleSize || "3.8rem" }}>
-		<span>{homeText.title}</span>
-		<span class="home-title-petal-light" aria-hidden="true">{homeText.title}</span>
-	</div>}
-	<div class="home-hero-panel">
-		<div class="home-hero-quote">
-			<span class="home-hero-quote-mark" aria-hidden="true">“</span>
-			<div id="banner-subtitle" class="banner-subtitle banner-subtitle--home home-hero-quote-stage" style={{ "--banner-subtitle-size": homeText?.subtitleSize || "1.15rem" }} data-subtitles={JSON.stringify(homeText?.subtitle)}>
-				{quotes.map((text) => <span class="home-hero-quote-sizing" aria-hidden="true">{text}</span>)}
-				<div class="home-hero-quote-playing">
-					{homeText?.typewriter?.enable ? <TypewriterText text={quotes} syncCarousel={true} speed={homeText.typewriter.speed} deleteSpeed={homeText.typewriter.deleteSpeed} pauseTime={homeText.typewriter.pauseTime} /> : quotes[0]}
+	<div class="home-hero-editorial">
+		<div class="home-hero-kicker" aria-hidden="true">
+			<span class="home-hero-kicker__line"></span>
+			<span class="home-hero-kicker__text">AZURE CORRIDOR</span>
+		</div>
+		{homeText?.title && <div class="banner-title home-hero-title" style={{ "--banner-title-size": homeText.titleSize || "3.8rem" }}>
+			<span>{homeText.title}</span>
+			<span class="home-title-petal-light" aria-hidden="true">{homeText.title}</span>
+		</div>}
+		<div class="home-hero-panel">
+			<div class="home-hero-quote">
+				<span class="home-hero-quote-bar" aria-hidden="true"></span>
+				<div id="banner-subtitle" class="banner-subtitle banner-subtitle--home home-hero-quote-stage" style={{ "--banner-subtitle-size": homeText?.subtitleSize || "1.15rem" }} data-subtitles={JSON.stringify(homeText?.subtitle)}>
+					{quotes.map((text) => <span class="home-hero-quote-sizing" aria-hidden="true">{text}</span>)}
+					<div class="home-hero-quote-playing">
+						{homeText?.typewriter?.enable ? <TypewriterText text={quotes} syncCarousel={true} speed={homeText.typewriter.speed} deleteSpeed={homeText.typewriter.deleteSpeed} pauseTime={homeText.typewriter.pauseTime} /> : quotes[0]}
+					</div>
 				</div>
 			</div>
-			<span class="home-hero-quote-mark" aria-hidden="true">”</span>
 		</div>
-		<div class="home-hero-controls" aria-label="首页轮播与联系入口">
-			<button type="button" data-hero-direction="-1" aria-label="上一张图片与短句" title="上一张"><Icon is:inline name="material-symbols:chevron-left-rounded" /></button>
-			<div class="home-hero-links">
-				{links.map((link) => link.url.startsWith("copy:") ? (
-					<button type="button" data-hero-copy={link.url.slice(5)} aria-label={`复制${link.name}`} title={link.name}><Icon is:inline name={link.icon} /></button>
-				) : (
-					<a href={link.url.startsWith("/") ? url(link.url) : link.url} aria-label={link.name} title={link.name} target={link.url.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"><Icon is:inline name={link.icon} /></a>
+	</div>
+	<div class="home-hero-dock">
+		{slideCount > 1 && (
+			<div class="home-hero-dots" role="group" aria-label="壁纸切换进度">
+				{slideIndices.map((idx) => (
+					<button
+						type="button"
+						class:list={["home-hero-dot", idx === 0 && "is-active"]}
+						data-hero-goto={idx}
+						aria-label={`切换到第 ${idx + 1} 张壁纸`}
+						aria-current={idx === 0 ? "true" : undefined}
+					></button>
 				))}
 			</div>
+		)}
+		<div class="home-hero-controls" aria-label="首页轮播控制">
+			<span class="home-hero-counter" data-hero-counter aria-live="off">
+				<span class="home-hero-counter__current" data-hero-current>01</span>
+				<span class="home-hero-counter__sep">/</span>
+				<span class="home-hero-counter__total" data-hero-total>{initialTotal}</span>
+			</span>
+			<span class="home-hero-divider" aria-hidden="true"></span>
+			<button type="button" data-hero-direction="-1" aria-label="上一张图片与短句" title="上一张"><Icon is:inline name="material-symbols:chevron-left-rounded" /></button>
 			<button type="button" data-hero-pause aria-label="暂停首页轮播" title="暂停首页轮播" aria-pressed="false"><span class="home-hero-pause-icon"><Icon is:inline name="material-symbols:pause-rounded" /></span><span class="home-hero-play-icon"><Icon is:inline name="material-symbols:play-arrow-rounded" /></span></button>
 			<button type="button" data-hero-direction="1" aria-label="下一张图片与短句" title="下一张"><Icon is:inline name="material-symbols:chevron-right-rounded" /></button>
 		</div>

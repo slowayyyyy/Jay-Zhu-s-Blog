@@ -9,6 +9,7 @@ import { Icon } from "astro-icon/components";
   class="scroll-down-indicator"
   onclick="document.getElementById('main-grid')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })"
 >
+  <span class="scroll-down-label" aria-hidden="true">SCROLL</span>
   <Icon is:inline name="material-symbols:keyboard-arrow-down-rounded" class="scroll-down-icon" />
 </button>
 
