@@ -91,6 +91,94 @@
 			"note": "精选编号 ED07（1200×675 高明度白底 16:9 封面 WebP）。"
 		},
 		{
+			"id": "cover-post-refuse-museg",
+			"name": "晴空水上教室（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-refuse-museg.webp",
+			"usage": "置顶文章《Learning to Refuse》和《MUSEG》论文阅读封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 11212899）。"
+		},
+		{
+			"id": "cover-post-output-time",
+			"name": "海滨晴云长廊（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-output-time.webp",
+			"usage": "置顶文章《How Should Video LLMs Output Time?》论文阅读封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 无黑边精裁 WebP，Danbooru 12505246）。"
+		},
+		{
+			"id": "cover-post-timelens",
+			"name": "晴空原野巨云（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-timelens.webp",
+			"usage": "文章《TimeLens模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 0q87dr）。"
+		},
+		{
+			"id": "cover-post-time-r1",
+			"name": "云隙彩虹光晕（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-time-r1.webp",
+			"usage": "文章《Time-R1模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 47kmv3）。"
+		},
+		{
+			"id": "cover-post-vtg-llm",
+			"name": "晨光静谧图书馆（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-vtg-llm.webp",
+			"usage": "文章《VTG-LLM模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 10999643）。"
+		},
+		{
+			"id": "cover-post-vtimellm",
+			"name": "晴风海滨草坡（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-vtimellm.webp",
+			"usage": "文章《VTimeLLM模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 43gd7d）。"
+		},
+		{
+			"id": "cover-post-tfvtg",
+			"name": "纯白沙滩与冰蓝海面（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-tfvtg.webp",
+			"usage": "文章《TFVTG模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven qr6z35）。"
+		},
+		{
+			"id": "cover-post-moment-detr",
+			"name": "晴日山丘与舒展白云（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-moment-detr.webp",
+			"usage": "文章《Moment-DETR模型-论文阅读》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven nzj2ko）。"
+		},
+		{
+			"id": "cover-post-recipe-journal",
+			"name": "晴蓝窗光日式厨房（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-recipe-journal.webp",
+			"usage": "文章《食谱记录》封面",
+			"note": "统一高明度晨光校准（1200×675 WebP，Safebooru 3702822）。"
+		},
+		{
+			"id": "cover-post-vps-node",
+			"name": "晴空白云远眺天际线（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-vps-node.webp",
+			"usage": "草稿文章《从零搭建一台自用 VPS 节点》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Wallhaven 3988e6）。"
+		},
+		{
+			"id": "cover-post-research-roadmap",
+			"name": "百叶窗晨光书房书架（文章封面）",
+			"kind": "图片",
+			"src": "/uploads/cover-post-research-roadmap.webp",
+			"usage": "草稿文章《科研思路汇总》封面",
+			"note": "统一苍蓝高明度柔光校准（1200×675 WebP，Danbooru 4765634）。"
+		},
+		{
 			"id": "home-forest-stream-roxy",
 			"name": "林间暖阳 · 流水环绕",
 			"kind": "图片",
@@ -199,7 +287,7 @@
 			"name": "水之魔法无字宽屏版",
 			"kind": "图片",
 			"src": "/uploads/home-desktop-water-magic-clean.webp",
-			"usage": "当前桌面首页轮播",
+			"usage": "当前右侧栏时段问候卡片（深夜时段，已退出首页轮播）",
 			"note": "已调整为宽屏构图，优先保留人物脸部。"
 		},
 		{
@@ -214,7 +302,7 @@
 			"name": "水之魔术师无字宽屏版",
 			"kind": "图片",
 			"src": "/uploads/home-desktop-portrait-magic-clean.webp",
-			"usage": "当前桌面首页轮播",
+			"usage": "当前留言板互动信封信笺顶图（已退出首页轮播）",
 			"note": "已移除原图署名水印并重构为宽屏构图。"
 		},
 		{
@@ -222,7 +310,7 @@
 			"name": "洛琪希拼贴无字版",
 			"kind": "图片",
 			"src": "/uploads/home-carousel-collage-clean.webp",
-			"usage": "当前桌面首页轮播",
+			"usage": "当前追番页顶部精选视觉横幅（已退出首页轮播）",
 			"note": "由桌面首页素材生成的无标题静态版本。"
 		},
 		{

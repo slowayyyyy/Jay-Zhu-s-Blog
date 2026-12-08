@@ -57,33 +57,9 @@
     "desktopWallpapers": [
       {
         "crop": {
-          "src": "/uploads/home-desktop-water-magic-clean.webp",
-          "positionX": 50,
-          "positionY": 42,
-          "zoom": 1
-        }
-      },
-      {
-        "crop": {
-          "src": "/uploads/home-desktop-portrait-magic-clean.webp",
-          "positionX": 50,
-          "positionY": 35,
-          "zoom": 1
-        }
-      },
-      {
-        "crop": {
-          "src": "/uploads/home-carousel-collage-clean.webp",
-          "positionX": 50,
-          "positionY": 7,
-          "zoom": 1
-        }
-      },
-      {
-        "crop": {
-          "src": "/uploads/home-carousel-i-miss-you-original.webp",
-          "positionX": 72,
-          "positionY": 38,
+          "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
+          "positionX": 54,
+          "positionY": 26,
           "zoom": 1
         }
       },
@@ -105,9 +81,9 @@
       },
       {
         "crop": {
-          "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp",
-          "positionX": 54,
-          "positionY": 26,
+          "src": "/uploads/home-carousel-i-miss-you-original.webp",
+          "positionX": 72,
+          "positionY": 38,
           "zoom": 1
         }
       },

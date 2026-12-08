@@ -11,6 +11,7 @@ pinned: true
 draft: false
 lang: zh_CN
 comment: false
+image: "/uploads/cover-post-refuse-museg.webp"
 ---
 ## 问题与创新
 

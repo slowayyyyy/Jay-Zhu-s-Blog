@@ -9,6 +9,7 @@ tags:
 draft: true
 password: linuxdo
 passwordHint: 一个知名AI技术网站，小写不含空格
+image: "/uploads/cover-post-vps-node.webp"
 ---
 # 从零搭建一台自用 VPS 节点：DediRock、VLESS + REALITY 与 Hysteria 2 实录
 

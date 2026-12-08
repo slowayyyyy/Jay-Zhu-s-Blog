@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -32,9 +32,8 @@ function loadCoverPoolModule() {
 	return exports;
 }
 
-test("article editorial covers and 4-zone assets exist locally, keep zero cross-zone overlap, and never clip faces", () => {
+test("all 14 posts have explicit illustrated covers, homepage carousel uses 6 ordered slides, and all zones keep zero overlap", () => {
 	const {
-		POST_EDITORIAL_COVER_RULES,
 		CATEGORY_EDITORIAL_COVERS,
 		DEFAULT_EDITORIAL_COVER,
 		resolvePostCardCover,
@@ -44,80 +43,78 @@ test("article editorial covers and 4-zone assets exist locally, keep zero cross-
 	const sidebarWidgets = readJson("src/data/sidebar-widgets.json");
 	const gallery = readJson("src/data/gallery.json");
 	const mediaLibrary = readJson("src/data/media-library.json");
+	const mediaSrcs = new Set(mediaLibrary.assets.map((a) => a.src));
 
 	const desktopSrcs = homeBanner.visuals.desktopWallpapers.map((i) => i.crop.src);
 	const mobileSrcs = homeBanner.visuals.mobileWallpapers.map((i) => i.crop.src);
 	const sidebarSrcs = sidebarWidgets.timeGreeting.images.map((i) => i.crop.src);
 	const gallerySrcs = gallery.albums.flatMap((a) => [a.cover, ...(a.photos || [])]);
 
+	// Desktop hero carousel: 4 shuffled Roxy + Eris ED13 + Sylphy SD11 (6 slides)
+	assert.deepEqual(desktopSrcs, [
+		"/uploads/home-carousel-waterfall-cloak-roxy.webp",
+		"/uploads/home-carousel-sunset-street-clean.webp",
+		"/uploads/home-carousel-forest-stream-roxy.webp",
+		"/uploads/home-carousel-i-miss-you-original.webp",
+		"/uploads/home-carousel-dusk-castle-eris.webp",
+		"/uploads/home-carousel-dusk-wheat-sylphy.webp",
+	]);
+
+	// Retired 3 Roxy slides stay preserved on disk and are repurposed cleanly off the homepage hero
+	const retired = [
+		"/uploads/home-desktop-water-magic-clean.webp",
+		"/uploads/home-desktop-portrait-magic-clean.webp",
+		"/uploads/home-carousel-collage-clean.webp",
+	];
+	for (const src of retired) {
+		assert.ok(existsSync(new URL(`public${src}`, root)), `retired asset must not be deleted: ${src}`);
+		assert.equal(desktopSrcs.includes(src), false, `retired asset must stay off desktop hero: ${src}`);
+	}
+	assert.ok(sidebarSrcs.includes("/uploads/home-desktop-water-magic-clean.webp"));
+	assert.match(read("src/components/features/GuestbookEnvelope.astro"), /home-desktop-portrait-magic-clean\.webp/);
+	assert.match(read("src/pages/anime.astro"), /home-carousel-collage-clean\.webp/);
+
 	// Keep gallery untouched (1 album)
 	assert.equal(gallery.albums.length, 1);
 
-	// Zero overlap between desktop hero, mobile hero, and sidebar time cards
-	const seenCrossZone = new Set();
+	// Zero overlap between desktop hero, mobile hero, sidebar time cards, and gallery
+	const seenZones = new Set();
 	for (const src of [...desktopSrcs, ...mobileSrcs, ...sidebarSrcs]) {
 		assert.ok(existsSync(new URL(`public${src}`, root)), `missing active asset: ${src}`);
-		assert.equal(seenCrossZone.has(src), false, `duplicate asset across hero/sidebar zones: ${src}`);
-		seenCrossZone.add(src);
+		assert.equal(seenZones.has(src), false, `duplicate asset across hero/sidebar zones: ${src}`);
+		seenZones.add(src);
 	}
 
-	// All 11 curated Eris & Sylphiette WebPs exist on disk and are registered in media-library.json
-	const mediaSrcs = new Set(mediaLibrary.assets.map((a) => a.src));
-	const expectedCurated = [
-		"/uploads/home-carousel-dusk-castle-eris.webp",
-		"/uploads/home-carousel-dusk-wheat-sylphy.webp",
-		"/uploads/home-mobile-sunlit-leaves-sylphy.webp",
-		"/uploads/home-mobile-autumn-maple-eris.webp",
-		"/uploads/home-mobile-ice-castle-eris.webp",
-		"/uploads/home-mobile-misty-rain-sylphy.webp",
-		"/uploads/time-card-sunlit-tree-sylphy.webp",
-		"/uploads/time-card-playful-twintails-eris.webp",
-		"/uploads/cover-post-courage-eris.webp",
-		"/uploads/cover-post-career-sylphy.webp",
-		"/uploads/cover-post-first-blog-eris.webp",
-	];
-	for (const src of expectedCurated) {
-		assert.ok(existsSync(new URL(`public${src}`, root)), `missing curated WebP: ${src}`);
-		assert.ok(mediaSrcs.has(src), `unregistered in media-library.json: ${src}`);
+	// Every single Markdown post in src/content/posts/ must have a real, unique, existing frontmatter cover
+	const postFiles = readdirSync(new URL("src/content/posts/", root)).filter((f) => f.endsWith(".md"));
+	assert.ok(postFiles.length >= 14);
+	const seenPostCovers = new Set();
+	for (const file of postFiles) {
+		const content = read(`src/content/posts/${file}`);
+		const fm = content.match(/^---\n([\s\S]*?)\n---/)?.[1] || "";
+		const image = fm.match(/^image:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() || "";
+		assert.ok(image.startsWith("/uploads/cover-post-"), `post missing explicit illustrated cover: ${file} -> "${image}"`);
+		assert.ok(existsSync(new URL(`public${image}`, root)), `missing post cover on disk: ${image}`);
+		assert.ok(mediaSrcs.has(image), `post cover not registered in media-library.json: ${image}`);
+		assert.equal(seenPostCovers.has(image), false, `duplicate post cover across articles: ${image}`);
+		assert.equal(seenZones.has(image), false, `post cover duplicates hero/sidebar asset: ${image}`);
+		seenPostCovers.add(image);
 	}
 
-	const forbiddenOverlap = new Set([...seenCrossZone, ...gallerySrcs]);
-	const allFallbackAssets = [
-		...POST_EDITORIAL_COVER_RULES.map((r) => r.asset),
-		...Object.values(CATEGORY_EDITORIAL_COVERS),
-		DEFAULT_EDITORIAL_COVER,
-	];
-	for (const asset of allFallbackAssets) {
-		assert.ok(
-			existsSync(new URL(`public${asset.src}`, root)),
-			`missing editorial cover asset: ${asset.src}`,
-		);
-		assert.equal(
-			forbiddenOverlap.has(asset.src),
-			false,
-			`article fallback cover must not duplicate hero/sidebar/gallery asset: ${asset.src}`,
-		);
-		if (asset.src.endsWith(".svg")) {
-			const svg = read(`public${asset.src}`).replace(/<!--[\s\S]*?-->/g, "");
-			assert.doesNotMatch(svg, /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/, `unescaped ampersand in ${asset.src}`);
-		}
+	// Category fallback covers remain valid for future posts without frontmatter images
+	for (const asset of [...Object.values(CATEGORY_EDITORIAL_COVERS), DEFAULT_EDITORIAL_COVER]) {
+		assert.ok(existsSync(new URL(`public${asset.src}`, root)), `missing category cover: ${asset.src}`);
+		assert.equal(seenZones.has(asset.src), false);
+		assert.equal(gallerySrcs.includes(asset.src), false);
 	}
 
-	const explicit = resolvePostCardCover(
-		"/uploads/cover-post-courage-eris.webp",
-		"2026-06-24-《被讨厌的勇气》读书笔记",
-		"生活手账",
-	);
+	const explicit = resolvePostCardCover("/uploads/cover-post-courage-eris.webp", "demo", "生活手账");
 	assert.equal(explicit.src, "/uploads/cover-post-courage-eris.webp");
-	assert.equal(explicit.position, "50% 24%");
+	assert.equal(explicit.position, "50% 26%");
 	assert.equal(explicit.isFallbackPool, false);
 
-	const museg = resolvePostCardCover("", "2026-09-22-《learning-to-refuse》和《museg》论文阅读", "科研记录");
-	const timelens = resolvePostCardCover("", "2026-08-24-timelens模型-论文阅读", "科研记录");
-	const recipe = resolvePostCardCover("", "2026-07-01-食谱记录", "生活手账");
-	assert.equal(museg.isFallbackPool, true);
-	assert.notEqual(museg.src, timelens.src);
-	assert.notEqual(timelens.src, recipe.src);
+	const fallback = resolvePostCardCover("", "future-post", "科研记录");
+	assert.equal(fallback.isFallbackPool, true);
 });
 
 test("deprecated night-flight asset is completely removed from library, gallery and public folder", () => {

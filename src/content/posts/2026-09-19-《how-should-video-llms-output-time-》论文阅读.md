@@ -12,6 +12,7 @@ pinned: true
 draft: false
 lang: zh_CN
 comment: false
+image: "/uploads/cover-post-output-time.webp"
 ---
 ## 问题与创新
 
