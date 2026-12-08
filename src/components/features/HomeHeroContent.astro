@@ -25,18 +25,14 @@ const initialTotal = String(
 ---
 
 <div class="home-hero-content">
+	{/* Visually hidden on the immersive cinema hero so the artwork stays 100% unobstructed */}
+	{homeText?.title && <div class="banner-title home-hero-title sr-only" style={{ "--banner-title-size": homeText.titleSize || "3.8rem" }}>
+		<span>{homeText.title}</span>
+		<span class="home-title-petal-light" aria-hidden="true">{homeText.title}</span>
+	</div>}
 	<div class="home-hero-editorial">
-		<div class="home-hero-kicker" aria-hidden="true">
-			<span class="home-hero-kicker__line"></span>
-			<span class="home-hero-kicker__text">AZURE CORRIDOR</span>
-		</div>
-		{homeText?.title && <div class="banner-title home-hero-title" style={{ "--banner-title-size": homeText.titleSize || "3.8rem" }}>
-			<span>{homeText.title}</span>
-			<span class="home-title-petal-light" aria-hidden="true">{homeText.title}</span>
-		</div>}
 		<div class="home-hero-panel">
 			<div class="home-hero-quote">
-				<span class="home-hero-quote-bar" aria-hidden="true"></span>
 				<div id="banner-subtitle" class="banner-subtitle banner-subtitle--home home-hero-quote-stage" style={{ "--banner-subtitle-size": homeText?.subtitleSize || "1.15rem" }} data-subtitles={JSON.stringify(homeText?.subtitle)}>
 					{quotes.map((text) => <span class="home-hero-quote-sizing" aria-hidden="true">{text}</span>)}
 					<div class="home-hero-quote-playing">

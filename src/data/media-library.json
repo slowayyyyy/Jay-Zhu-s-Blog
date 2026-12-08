@@ -19,6 +19,14 @@
 			"note": "精选编号 SD11（2200×1238 高画质 WebP），4K 晚霞金色麦田宽屏。"
 		},
 		{
+			"id": "home-sunlit-tree-sylphy",
+			"name": "希露菲 · 绿荫树下暖光静坐（3K 桌面壁纸）",
+			"kind": "图片",
+			"src": "/uploads/home-carousel-sunlit-tree-sylphy.webp",
+			"usage": "当前桌面首页轮播",
+			"note": "精选编号 SD02（2560×1878 3K 原图压制高画质 WebP），绿荫光斑治愈氛围。"
+		},
+		{
 			"id": "home-mobile-sunlit-leaves-sylphy",
 			"name": "希露菲 · 树影斑驳逆光凝望",
 			"kind": "图片",
@@ -51,12 +59,20 @@
 			"note": "精选编号 SM26（1360×1792 原生竖屏 WebP）。"
 		},
 		{
+			"id": "time-card-watercolor-cloak-eris",
+			"name": "艾莉丝 · 素雅水彩斗篷长风（侧栏问候卡）",
+			"kind": "图片",
+			"src": "/uploads/time-card-watercolor-cloak-eris.webp",
+			"usage": "当前右侧栏时段问候卡片",
+			"note": "精选编号 ED15（1200×733 高画质 WebP），素雅留白水彩，契合浅色方格纸边栏。"
+		},
+		{
 			"id": "time-card-sunlit-tree-sylphy",
-			"name": "希露菲 · 绿荫树下暖光静坐",
+			"name": "希露菲 · 绿荫树下暖光静坐（旧侧栏缩略版）",
 			"kind": "图片",
 			"src": "/uploads/time-card-sunlit-tree-sylphy.webp",
-			"usage": "当前右侧栏时段问候卡片",
-			"note": "精选编号 SD02（1200×880 高画质 WebP），4:3 暖光治愈近景。"
+			"usage": "保留素材（3K 原图已晋升至桌面首页壁纸轮播）",
+			"note": "精选编号 SD02（1200×880 旧侧栏版），首页已改用 2560×1878 高清原图版本。"
 		},
 		{
 			"id": "time-card-playful-twintails-eris",

@@ -50,7 +50,7 @@ test("all 14 posts have explicit illustrated covers, homepage carousel uses 6 or
 	const sidebarSrcs = sidebarWidgets.timeGreeting.images.map((i) => i.crop.src);
 	const gallerySrcs = gallery.albums.flatMap((a) => [a.cover, ...(a.photos || [])]);
 
-	// Desktop hero carousel: 4 shuffled Roxy + Eris ED13 + Sylphy SD11 (6 slides)
+	// Desktop hero carousel: 4 shuffled Roxy + Eris ED13 + Sylphy SD11 + Sylphy SD02 (7 slides)
 	assert.deepEqual(desktopSrcs, [
 		"/uploads/home-carousel-waterfall-cloak-roxy.webp",
 		"/uploads/home-carousel-sunset-street-clean.webp",
@@ -58,6 +58,7 @@ test("all 14 posts have explicit illustrated covers, homepage carousel uses 6 or
 		"/uploads/home-carousel-i-miss-you-original.webp",
 		"/uploads/home-carousel-dusk-castle-eris.webp",
 		"/uploads/home-carousel-dusk-wheat-sylphy.webp",
+		"/uploads/home-carousel-sunlit-tree-sylphy.webp",
 	]);
 
 	// Retired 3 Roxy slides stay preserved on disk and are repurposed cleanly off the homepage hero
@@ -152,14 +153,16 @@ test("aiovtue visual port stays isolated from listening room and admin, and keep
 	assert.doesNotMatch(guestbookEnvelope, /defaultDanmakuItems|data-fallback-danmaku|路过的旅人|夜航书签|水纹访客|清晨咖啡/);
 });
 
-test("homepage cinema hero removes flat haze and center box while keeping lower-third typography and transparent top navbar", () => {
+test("homepage cinema hero uses subtitle-only framing, hides initial navbar, and removes flat haze", () => {
 	const homeBanner = readJson("src/data/home-banner.json");
 	assert.equal(homeBanner.wallpaper.dimOpacity, 0);
 	assert.equal(homeBanner.wallpaper.wavesDesktop, false);
 	assert.equal(homeBanner.wallpaper.wavesMobile, false);
+	assert.equal(homeBanner.home.navigationOnDemand, true);
 
 	const heroComponent = read("src/components/features/HomeHeroContent.astro");
-	assert.match(heroComponent, /AZURE CORRIDOR/);
+	assert.doesNotMatch(heroComponent, /AZURE CORRIDOR/);
+	assert.match(heroComponent, /home-hero-title sr-only/);
 	assert.match(heroComponent, /data-hero-counter/);
 	assert.match(heroComponent, /data-hero-goto/);
 	assert.match(heroComponent, /data-hero-pause/);
@@ -170,10 +173,7 @@ test("homepage cinema hero removes flat haze and center box while keeping lower-
 	assert.match(layout, /hero:slide-change/);
 
 	const heroCss = read("src/styles/immersive-home.css");
-	assert.match(heroCss, /align-items:\s*flex-end/);
+	assert.match(heroCss, /body\.is-home\.home-navigation-demand #navbar-wrapper\s*\{\s*opacity:\s*0 !important;/);
 	assert.match(heroCss, /@keyframes hero-cinema-breathe/);
 	assert.match(heroCss, /--hero-px/);
-
-	const portCss = read("src/styles/aiovtue-port.css");
-	assert.match(portCss, /body\.is-home\.immersive-home:not\(\.home-nav-solid\)/);
 });
