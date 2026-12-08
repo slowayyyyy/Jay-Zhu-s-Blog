@@ -147,4 +147,7 @@ test("aiovtue visual port stays isolated from listening room and admin, and keep
 	assert.match(guestbookPage, /GuestbookEnvelope/);
 	assert.match(guestbookPage, /guestbookPost\.data\.title/);
 	assert.match(guestbookPage, /guestbookPost\.data\.description/);
+
+	const guestbookEnvelope = read("src/components/features/GuestbookEnvelope.astro");
+	assert.doesNotMatch(guestbookEnvelope, /defaultDanmakuItems|data-fallback-danmaku|路过的旅人|夜航书签|水纹访客|清晨咖啡/);
 });

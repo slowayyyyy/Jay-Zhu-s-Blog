@@ -19,39 +19,6 @@ const walineServer =
 	commentProvider === "waline" ? commentConfig?.waline?.serverURL || "" : "";
 const twikooEnv =
 	commentProvider === "twikoo" ? commentConfig?.twikoo?.envId || "" : "";
-
-const defaultDanmakuItems = [
-	{
-		nick: authorName,
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "欢迎来到苍蓝回廊，点击信封拆开站长寄语 ✦",
-	},
-	{
-		nick: "路过的旅人",
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "网格纸背景和三栏留白看着好舒服！",
-	},
-	{
-		nick: "夜航书签",
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "论文笔记写得很细致，顺便来留言板打个卡～",
-	},
-	{
-		nick: "水纹访客",
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "洛琪希壁纸和乐境黑胶氛围都很戳我！",
-	},
-	{
-		nick: "清晨咖啡",
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "祝研究顺利，期待下一篇新文章 ✨",
-	},
-	{
-		nick: authorName,
-		avatar: "/assets/images/roxy/icon-roxy.jpg",
-		commentText: "有任何建议、想法或想聊的话题，都可以写在下方评论区哦~",
-	},
-];
 ---
 
 <section
@@ -60,7 +27,6 @@ const defaultDanmakuItems = [
 	data-comment-provider={commentProvider}
 	data-waline-server={walineServer}
 	data-twikoo-env={twikooEnv}
-	data-fallback-danmaku={JSON.stringify(defaultDanmakuItems)}
 	aria-label="留言板互动信封"
 >
 	<div class="guestbook-danmaku" aria-hidden="true">
@@ -481,14 +447,9 @@ const defaultDanmakuItems = [
 		};
 
 		(async () => {
-			let comments = await fetchLiveComments(stage);
-			if (!comments.length) {
-				try {
-					comments = JSON.parse(stage.dataset.fallbackDanmaku || "[]");
-				} catch {
-					comments = [];
-				}
-			}
+			const comments = await fetchLiveComments(stage);
+			if (!comments.length) return;
+			stage.classList.add("guestbook-envelope-stage--has-danmaku");
 			startDanmaku(comments);
 		})();
 

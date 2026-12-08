@@ -1616,6 +1616,7 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 }
 
 .guestbook-danmaku {
+	display: none;
 	position: absolute;
 	inset: 0.25rem 0 auto 0;
 	height: 104px;
@@ -1624,6 +1625,10 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	pointer-events: none;
 	-webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 	mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.guestbook-envelope-stage--has-danmaku .guestbook-danmaku {
+	display: block;
 }
 
 .guestbook-danmaku__screen {
@@ -1674,11 +1679,11 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 }
 
 .guestbook-danmaku-toggle {
+	display: none;
 	position: absolute;
 	top: 112px;
 	right: 0.45rem;
 	z-index: 25;
-	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
 	padding: 0.25rem 0.65rem;
@@ -1693,6 +1698,10 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 	transition: color 0.18s ease, border-color 0.18s ease;
 }
 
+.guestbook-envelope-stage--has-danmaku .guestbook-danmaku-toggle {
+	display: inline-flex;
+}
+
 .guestbook-danmaku-toggle:hover {
 	color: var(--primary);
 	border-color: var(--primary);
@@ -1701,10 +1710,15 @@ body:not(:has([data-music-page="room"])):not(.wallpaper-transparent) #category-b
 .envelope-maincontent {
 	width: 530px;
 	max-width: 100%;
-	margin: 116px auto 0;
+	margin: 1.5rem auto 0;
 	position: relative;
 	z-index: 10;
 	box-sizing: border-box;
+	transition: margin-top 0.25s ease;
+}
+
+.guestbook-envelope-stage--has-danmaku .envelope-maincontent {
+	margin-top: 116px;
 }
 
 .envelope-form-wrap {
