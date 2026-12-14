@@ -215,9 +215,10 @@ body.is-home.immersive-home .banner-home-text-overlay {
 /* Centered cinema subtitle poised quietly above the SCROLL cue */
 .home-hero-editorial {
 	position: absolute;
-	left: 50%;
+	left: 0;
+	right: 0;
+	margin-inline: auto;
 	bottom: clamp(4rem, 7vh, 4.9rem);
-	transform: translateX(-50%);
 	width: min(calc(100% - 2.5rem), 38rem);
 	display: flex;
 	flex-direction: column;
@@ -254,6 +255,7 @@ body.is-home.immersive-home .banner-home-text-overlay {
 	line-height: 1.75 !important;
 	font-weight: 400;
 	letter-spacing: 0.08em;
+	padding-inline-start: 0.08em;
 	color: rgb(250 252 255 / .94);
 	translate: none !important;
 	text-shadow: 0 1px 12px rgb(6 13 26 / .82), 0 2px 24px rgb(6 13 26 / .52);
@@ -374,16 +376,20 @@ body.is-home.immersive-home .banner-home-text-overlay {
 [data-hero-pause][aria-pressed="true"] .home-hero-pause-icon { display: none; }
 [data-hero-pause][aria-pressed="true"] .home-hero-play-icon { display: inline; }
 
-/* Minimal cinema SCROLL cue anchored at bottom-center */
+/* Minimal cinema SCROLL cue anchored at bottom-center (margin-inline: auto avoids colliding with hero-cinema-rise transform) */
 body.is-home.immersive-home #wallpaper-wrapper .scroll-down-indicator {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 	gap: 0.05rem;
 	position: absolute;
 	bottom: max(0.85rem, env(safe-area-inset-bottom));
-	left: 50%;
-	transform: translateX(-50%);
+	left: 0;
+	right: 0;
+	width: max-content;
+	margin-inline: auto;
+	transform: none;
 	z-index: 25;
 	pointer-events: auto;
 	background: transparent;
@@ -399,16 +405,20 @@ body.is-home.immersive-home #wallpaper-wrapper .scroll-down-indicator:hover {
 	color: white;
 }
 body.is-home.immersive-home #wallpaper-wrapper .scroll-down-label {
+	display: block;
+	text-align: center;
 	font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 	font-size: 0.62rem;
 	font-weight: 500;
 	letter-spacing: 0.3em;
-	padding-left: 0.3em;
+	padding-inline-start: 0.3em;
 	line-height: 1;
 	opacity: 0.78;
 	text-shadow: 0 1px 10px rgb(6 14 28 / .72);
 }
 body.is-home.immersive-home #wallpaper-wrapper .scroll-down-icon {
+	display: block;
+	margin-inline: auto;
 	font-size: 1.4rem;
 	filter: drop-shadow(0 2px 6px rgb(6 14 28 / .6));
 	animation: scroll-down-bounce 2.4s ease-in-out infinite;
@@ -428,6 +438,7 @@ body:not(.is-home) .scroll-down-label { display: none; }
 		font-size: 0.94rem !important;
 		line-height: 1.65 !important;
 		letter-spacing: 0.05em;
+		padding-inline-start: 0.05em;
 	}
 	.home-hero-dock {
 		left: 1.25rem;

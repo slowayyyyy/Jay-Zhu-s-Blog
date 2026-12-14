@@ -175,6 +175,7 @@ test("homepage cinema hero uses subtitle-only framing, hides initial navbar, and
 	const heroCss = read("src/styles/immersive-home.css");
 	assert.match(heroCss, /@keyframes hero-cinema-breathe/);
 	assert.match(heroCss, /#banner-images-container \.slide-item\s*\{[^}]*inset:\s*-20px;[^}]*--hero-px/);
+	assert.match(heroCss, /\.scroll-down-indicator\s*\{[^}]*left:\s*0;[^}]*right:\s*0;[^}]*width:\s*max-content;[^}]*margin-inline:\s*auto;[^}]*transform:\s*none;/);
 
 	// 1:1 AIOVTUE homepage idle navbar: transparent bar with hidden center .nav-links until hover/scroll
 	const portCss = read("src/styles/aiovtue-port.css");
