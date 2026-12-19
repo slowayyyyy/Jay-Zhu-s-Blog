@@ -1,0 +1,86 @@
+---
+import { Picture } from "astro:assets";
+import * as path from "node:path";
+import type { ImageMetadata } from "astro";
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+import { getFallbackFormat, getImageFormats } from "@/utils/image-utils";
+import { url } from "@/utils/url-utils";
+
+const { logo, title } = siteConfig.navbar;
+const name = title || siteConfig.title;
+const image = logo?.type === "image" || logo?.type === "url" ? logo.value : "";
+let localImage: ImageMetadata | undefined;
+if (logo?.type === "image" && image && !image.startsWith("/") && !image.startsWith("http")) {
+	const files = import.meta.glob<ImageMetadata>(
+		"../../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+		{ import: "default" },
+	);
+	const file = files[path.join("../../", image).replace(/\\/g, "/")];
+	if (file) localImage = await file();
+}
+const imageClass = "h-7 w-7 rounded-md bg-white object-contain ring-1 ring-sky-100/80 dark:ring-white/20";
+---
+
+<span class="nav-signature">
+	{image === "/uploads/asterism-jz.svg" ? (
+		<svg class="star-trail" viewBox="0 0 160 160" aria-hidden="true">
+			<use href={url(image) + "#jz"} />
+		</svg>
+	) : localImage ? (
+		<Picture src={localImage} alt="" class={imageClass}
+			formats={getImageFormats()} fallbackFormat={getFallbackFormat()}
+			widths={[28, 56]} loading="eager" fetchpriority="high" />
+	) : image ? (
+		<img src={url(image)} alt="" class={imageClass} fetchpriority="high" />
+	) : (
+		<Icon is:inline name={logo?.value || "material-symbols:home-pin-outline"} class="text-[1.75rem]" aria-hidden="true" />
+	)}
+	{name === "Asterism" ? (
+		<span class="asterism"><i>A</i>sterism</span>
+	) : <span>{name}</span>}
+</span>
+
+<style>
+	.nav-signature {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		white-space: nowrap;
+	}
+	.star-trail {
+		--jz-ink: currentColor;
+		--jz-gold: #bb7935;
+		width: clamp(1.9rem, 2.55vw, 2.35rem);
+		height: auto;
+		filter: drop-shadow(0 1px 3px #10244623);
+	}
+	:global(.dark) .star-trail,
+	:global(.is-home.immersive-home.home-navigation-demand:not(.home-nav-visible) .nav-brand) .star-trail {
+		--jz-gold: #f5d398;
+	}
+	.asterism {
+		font: 400 clamp(1.4rem, 1.9vw, 1.75rem)/1.15 Baskerville, "Times New Roman", serif;
+		letter-spacing: -0.045em;
+	}
+	.asterism i {
+		font-size: 1.08em;
+		font-style: italic;
+		margin-right: 0.035em;
+	}
+	/* Keep the full accessible name and the menu wordmark on narrow phones. */
+	@media (max-width: 359px) {
+		:global(.nav-brand) .star-trail + .asterism {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+	@media (min-width: 421px) and (max-width: 440px) {
+		:global(.nav-brand) .asterism {
+			font-size: 1.18rem;
+		}
+	}
+</style>

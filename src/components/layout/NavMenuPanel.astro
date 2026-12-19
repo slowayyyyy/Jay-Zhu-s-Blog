@@ -3,6 +3,7 @@ import type { NavBarLink } from "@/types/config";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 import { url } from "@/utils/url-utils";
+import NavBrand from "./NavBrand.astro";
 
 interface Props {
 	links: NavBarLink[];
@@ -63,12 +64,7 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 	<aside class="mobile-content" role="dialog" aria-modal="true" aria-label="网站导航" tabindex="-1">
 		<header class="mobile-nav-header">
 			<a class="mobile-nav-brand" href={url("/")} data-mobile-menu-close>
-				<img
-					src={url("/favicon/azure-corridor-192.png")}
-					alt=""
-					class="mobile-nav-brand-icon h-7 w-7 rounded-md bg-white object-contain ring-1 ring-sky-100/80 dark:ring-white/20"
-				/>
-				<span>{siteConfig.navbar.title || siteConfig.title}</span>
+				<NavBrand />
 			</a>
 			<button class="mobile-nav-close" type="button" aria-label="关闭导航菜单" data-mobile-menu-close>
 				<Icon is:inline name="material-symbols:close-rounded" />
