@@ -1,0 +1,49 @@
+{
+	"home": {
+		"source": "memory:album-autumn-pages",
+		"label": "回忆选页",
+		"action": "展开回忆"
+	},
+	"about": {
+		"enabled": true,
+		"desktop": { "src": "/uploads/time-card-sunset-smile-roxy.webp", "positionX": 62, "positionY": 32, "zoom": 1 },
+		"mobile": { "src": "/uploads/time-card-sunset-smile-roxy.webp", "positionX": 86, "positionY": 42, "zoom": 1 },
+		"kicker": "初次见面",
+		"greeting": "你好，我是 Jay Zhu。",
+		"opening": "很高兴遇见你。想从哪里聊起？",
+		"fullLabel": "读一封信",
+		"backLabel": "回到回廊",
+		"againLabel": "换个话题",
+		"nextLabel": "下一问",
+		"motion": true,
+		"shade": 50,
+		"questions": [
+			{
+				"question": "为什么叫苍蓝回廊？",
+				"answer": "我喜欢「人生是连续的刹那」这句话。写下来的每一篇文章、每一段日常，就像回廊里一扇扇开着的窗。",
+				"label": "翻翻以前的文章",
+				"href": "/archive/"
+			},
+			{
+				"question": "你最近在研究什么？",
+				"answer": "我在读计算机研究生，关注计算机视觉和多模态融合。最近在想，模型看完一段视频，怎么才能准确地说出一件事发生在第几秒？",
+				"label": "看论文笔记",
+				"href": "/posts/2026-09-19-how-should-video-llms-output-time-论文阅读/"
+			},
+			{
+				"question": "平常的日子怎么过？",
+				"answer": "读书、看番，偶尔拍一拍窗外。开学的时候我还给自己列了个小目标，把学校附近好吃的都试一遍。",
+				"label": "翻翻我的相册",
+				"href": "/gallery/"
+			},
+			{
+				"question": "今晚听哪一首？",
+				"answer": "一起听听《time machine》吧。如果能回到过去，你最先想起的是哪一天？",
+				"track": "mj-apanay-time-machine",
+				"backdrop": { "src": "/uploads/home-carousel-waterfall-cloak-roxy.webp", "positionX": 75, "positionY": 28, "zoom": 1 },
+				"label": "去乐境",
+				"href": "/music/"
+			}
+		]
+	}
+}

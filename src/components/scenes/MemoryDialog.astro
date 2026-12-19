@@ -1,0 +1,41 @@
+---
+import MemoryViewer from "./MemoryViewer.astro";
+import type { Memory } from "@/utils/memories";
+interface Props {
+	memory: Memory;
+}
+const { memory } = Astro.props;
+---
+<dialog class="memory-dialog" aria-label={memory.title}>
+	<MemoryViewer memory={memory}/>
+</dialog>
+<style>
+	dialog.memory-dialog {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: none;
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: #163350;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	dialog::backdrop {
+		background: #122640e0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open] {
+			animation: unfold 0.48s cubic-bezier(0.16, 0.8, 0.25, 1);
+		}
+		@keyframes unfold {
+			from {
+				opacity: 0.2;
+				transform: scale(0.55);
+			}
+		}
+	}
+</style>

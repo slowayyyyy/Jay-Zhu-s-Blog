@@ -52,6 +52,12 @@ export function setupMusicPicker() {
 							? ''
 							: id,
 				);
+			const ordered = multiple && this.props.field?.get?.('ordered');
+			const move = (pos, step) => {
+				const ids = [...selected];
+				ids.splice(pos + step, 0, ids.splice(pos, 1)[0]);
+				this.props.onChange(ids);
+			};
 			const filtered = this.state.tracks.filter((track) =>
 				`${track.name} ${track.artist}`
 					.toLocaleLowerCase()
@@ -73,7 +79,7 @@ export function setupMusicPicker() {
 					{ style: { fontSize: '13px', color: '#475d73', margin: '0 0 10px', lineHeight: 1.55 } },
 					multiple
 						? `按歌名选曲，可选多首（已选 ${selected.length} 首）。音频、封面与歌词在“音乐与聆听室 → 音乐曲库与歌单”维护。`
-						: '选择与这段手记对应的歌曲。',
+						: '选择一首歌，再次点击可取消。',
 				),
 				h(
 					'div',
@@ -117,6 +123,22 @@ export function setupMusicPicker() {
 				this.state.error
 					? h('p', { role: 'status', style: { color: '#ab2f2b', fontSize: '13px' } }, this.state.error)
 					: null,
+				ordered && selected.map((id, pos) => {
+					const song = this.state.tracks.find(track => track.id === id);
+					return h('div', {
+						key: 'sort-' + id,
+						style: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' },
+					},
+						h('span', { style: { flex: 1 } }, (pos + 1) + '. ' + (song?.name || '不可用')),
+						...[-1, 1].map(step => h('button', {
+							key: step, type: 'button',
+							disabled: !selected[pos + step],
+							onClick: () => move(pos, step),
+							style: { padding: 6, cursor: 'pointer' },
+						}, step < 0 ? '上移' : '下移')),
+						h('button', { type: 'button', onClick: () => change(id) }, '移除')
+					);
+				}),
 				...selected
 					.filter((id) => !this.state.tracks.some((track) => track.id === id))
 					.map((id) =>

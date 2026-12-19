@@ -1047,7 +1047,7 @@ function disableAnimation() {
     window.swup.hooks.replace("scroll:top", (visit: { to: { url: string } }, args: { options: ScrollIntoViewOptions }) => {
       const wallpaperMode = document.documentElement.getAttribute("data-wallpaper-mode");
       if (wallpaperMode === "fullscreen" && !pathsEqual(visit.to.url, url("/"))) {
-        const mainGrid = document.getElementById("main-grid");
+        const mainGrid = document.querySelector("#scene-panel:has(> *)") || document.getElementById("main-grid");
         if (mainGrid) {
           mainGrid.scrollIntoView({ behavior: args.options?.behavior || "auto" });
           return true;

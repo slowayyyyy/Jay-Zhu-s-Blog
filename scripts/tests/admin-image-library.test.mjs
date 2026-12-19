@@ -108,6 +108,9 @@ test("choosing an existing image resets stale framing and updates the CMS value"
 			name: "原版文字版",
 		});
 		assert.deepEqual(instance.saved, next);
+		instance.props.field = { source_only: true };
+		control.handleSelectLibraryImage.call(instance, { src: next.src, name: "相册" });
+		assert.equal(instance.saved, next.src);
 		assert.equal(instance.state.error, "");
 	} finally {
 		globalThis.window = originalWindow;

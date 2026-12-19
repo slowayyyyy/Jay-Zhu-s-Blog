@@ -6,6 +6,7 @@ import { remarkTightInlineFormatting } from '../lib/remark-tight-inline-formatti
 import { remarkTyporaInline } from '../lib/remark-typora-inline.mjs';
 import { remarkTyporaToc } from '../lib/typora-toc.mjs';
 import { setupChoiceWidgets } from './admin-choice-widgets.js';
+import { setupSceneWidgets } from "./admin-scenes.js";
 import { setupMusicPicker } from './admin-music-picker.js';
 import { musicLibrary } from '../lib/music-library.mjs';
 import { registerAdminCodeBlock } from './admin-code-block.js';
@@ -138,12 +139,19 @@ export function setupAdminCms() {
 	window.__jayCmsSetup = true;
 	setupTyporaShortcuts();
 	setupMusicPicker();
+	setupSceneWidgets();
 
 	window.CMS.registerRemarkPlugin(remarkTightInlineFormatting);
 	window.CMS.registerRemarkPlugin(remarkTyporaInline);
 	window.CMS.registerRemarkPlugin(remarkTyporaToc);
 	window.CMS.registerRemarkPlugin(remarkImagePresentation);
-	setupMomentPreview({CMS:window.CMS,h:window.h,styles:momentGalleryStyles});
+	setupMomentPreview({
+		CMS: window.CMS,
+		h: window.h,
+		styles: momentGalleryStyles,
+		createClass: window.createClass,
+		onBody: detail => window.dispatchEvent(new CustomEvent('jay:moment-body', { detail })),
+	});
 	registerAdminCodeBlock(window.CMS);
 	window.CMS.registerPreviewStyle(katexStylesUrl);
 	window.CMS.registerPreviewStyle(
@@ -702,6 +710,18 @@ export function setupAdminCms() {
 
 	const prepareEntryBeforeSave = async (payload) => {
 		let normalizedData = await normalizeEmbeddedImagesBeforeSave(payload);
+		const albums = readEntryDataField(normalizedData, 'memories');
+		const entries = albums?.toJS?.() ?? albums;
+		if (Array.isArray(entries)) {
+			const used = new Set();
+			const memories = entries.map(album => {
+				let id = String(album.id || '').trim();
+				if (!id || used.has(id)) id = crypto.randomUUID();
+				used.add(id);
+				return { ...album, id };
+			});
+			normalizedData = setEntryDataField(normalizedData, 'memories', memories);
+		}
 		const music = readEntryDataField(normalizedData, 'playlist');
 		if (music) {
 			const plain = music.toJS?.() ?? music;
@@ -1012,6 +1032,10 @@ export function setupAdminCms() {
 		const source = image.getAttribute('src');
 		const previewSources = buildUploadPreviewSources(source);
 		if (!previewSources || image.dataset.jayCmsPreviewLoading === previewSources.sourceKey) return;
+		// Local artwork can precede the GitHub upload. Keep native image URLs
+		// unless this is a pending file or a format that needs conversion.
+		if (isLocalPreview && !uploadPreviewFiles.has(previewSources.sourceKey) &&
+			!/\.hei[cf]$/i.test(previewSources.sourceKey)) return;
 		image.dataset.jayCmsPreviewSource = previewSources.sourceKey;
 		image.dataset.jayCmsPreviewLoading = previewSources.sourceKey;
 		void loadPreviewImage(image, previewSources).finally(() => {

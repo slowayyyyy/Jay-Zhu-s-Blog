@@ -29,6 +29,7 @@ declare global {
 					pic: string;
 					lrc?: string;
 				}>;
+				albumOwner: HTMLElement | null;
 				currentIndex: number;
 				track: {
 					name: string;
@@ -60,6 +61,9 @@ declare global {
 			toggleMute: () => void;
 			seek: (percent: number) => void;
 			seekToTime: (time: number) => void;
+			playAlbum: (owner: HTMLElement, indices: number[], mode: number, index: number) => void;
+			releaseAlbum: (owner: HTMLElement) => void;
+			setPlayMode: (mode: 0 | 2) => void;
 			playTrackByIndex: (index: number) => void;
 			loadTrack: (index: number, autoPlay: boolean) => void;
 		};

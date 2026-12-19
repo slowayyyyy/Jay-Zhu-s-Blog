@@ -1,0 +1,447 @@
+---
+import { Icon } from "astro-icon/components";
+import SceneTrack from "./SceneTrack.astro";
+import type { Memory } from "@/utils/memories";
+interface Props {
+	memory: Memory;
+	inline?: boolean;
+}
+const { memory, inline = false } = Astro.props;
+const { photos, track } = memory;
+---
+<memory-viewer class:list={["album-stage",inline && "inline-stage"]} tabindex="0" role="region" aria-label={memory.title}>
+	<img class="haze" src={photos[0].preview} alt="" loading="lazy"/>
+	<header>
+		<span><Icon is:inline name="material-symbols:photo-library"/> {memory.location || memory.date} {(memory.date || photos.some(p=>p.date)) && <i></i>} <span data-date>{photos[0].date || (memory.location && memory.date)}</span></span>
+		{inline ? <button data-expand aria-label="全屏看照片"><Icon is:inline name="material-symbols:open-in-full-rounded"/></button> :
+			<button data-close aria-label="关闭回忆"><Icon is:inline name="material-symbols:close-rounded"/></button>}
+	</header>
+	<div class="album-body">
+		<section>
+			<h2>{memory.title}</h2>
+			{memory.intro && <p class="prologue">{memory.intro}</p>}
+			{track && <SceneTrack track={track} memory={memory}/>}
+			{memory.momentId && <a class="origin" href={`/dynamic/#moment-${memory.momentId}`}>回到这条说说 <Icon is:inline name="material-symbols:north-east-rounded"/></a>}
+		</section>
+		<div class="photo-page" aria-live="polite">
+			{photos.map((photo,index)=><figure hidden={index!==0} data-taken={photo.date || (memory.location ? memory.date : "")}>
+				<a href={photo.src} aria-label="查看原图" target="_blank" rel="noopener" data-no-swup>
+					<img src={photo.preview} alt={photo.caption || memory.title} loading="lazy" draggable="false"/>
+				</a>
+				<figcaption>{photo.caption}</figcaption>
+			</figure>)}
+		</div>
+	</div>
+	<footer>
+		{photos.length>1 && <button data-prev aria-label="上一张"><Icon is:inline name="material-symbols:arrow-back-rounded"/></button>}
+		<div class="strip">
+			{photos.map((photo,i)=><button data-photo={i} aria-label={`第 ${i+1} 张 ${photo.caption}`} aria-current={i===0?"true":"false"}><img src={photo.preview} alt="" loading="lazy"/></button>)}
+		</div>
+		{photos.length>1 && <button data-next aria-label="下一张"><Icon is:inline name="material-symbols:arrow-forward-rounded"/></button>}
+		<small><strong>01</strong> / {String(photos.length).padStart(2,"0")}</small>
+	</footer>
+</memory-viewer>
+<script>
+	class MemoryViewer extends HTMLElement {
+		index = 0;
+		abort?: AbortController;
+		connectedCallback() {
+			this.abort = new AbortController();
+			const { signal } = this.abort;
+			const dialog = this.closest("dialog");
+			const host = this.closest<HTMLElement>("[data-memory]");
+			if (dialog && host) {
+				const dismiss = async () => {
+					if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+						await dialog.animate(
+							[
+								{ transform: "scale(1)", opacity: 1 },
+								{ transform: "scale(.78)", opacity: 0 },
+							],
+							{ duration: 215, easing: "ease-in" },
+						).finished;
+					}
+					dialog.close();
+				};
+				dialog.addEventListener(
+					"cancel",
+					(event) => {
+						event.preventDefault();
+						dismiss();
+					},
+					{ signal },
+				);
+				this.querySelector("[data-close]")?.addEventListener("click", dismiss, { signal });
+				const open = (target: HTMLElement) => {
+					const rect = target.getBoundingClientRect();
+					dialog.style.transformOrigin =
+						rect.left + rect.width / 2 + "px " + (rect.top + rect.height / 2) + "px";
+					dialog.showModal();
+					this.show(0);
+				};
+				host
+					.querySelectorAll<HTMLElement>("[data-memory-open]")
+					.forEach((button) => button.addEventListener("click", () => open(button), { signal }));
+				// Only selected photos open the musical view. The remaining photos keep their original lightbox.
+				host.querySelectorAll<HTMLImageElement>(".dynamic-content img").forEach((img) => {
+					const index = [...this.querySelectorAll<HTMLAnchorElement>("figure a")].findIndex(
+						(photo) => photo.href === img.src,
+					);
+					if (index < 0) return;
+					img.addEventListener(
+						"click",
+						(event) => {
+							event.preventDefault();
+							event.stopImmediatePropagation();
+							open(img);
+							this.show(index);
+						},
+						{ capture: true, signal },
+					);
+				});
+			}
+			this.addEventListener(
+				"click",
+				(e) => {
+					const target = (e.target as Element).closest("button");
+					if (!target) return;
+					if (target.hasAttribute("data-next")) this.show(this.index + 1);
+					if (target.hasAttribute("data-prev")) this.show(this.index - 1);
+					if (target.dataset.photo) this.show(Number(target.dataset.photo));
+					if (target.hasAttribute("data-expand")) this.expand();
+				},
+				{ signal },
+			);
+			this.querySelector(".origin")?.addEventListener("click", () => dialog?.close(), { signal });
+			this.addEventListener(
+				"keydown",
+				(e) => {
+					if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+						e.preventDefault();
+						this.show(this.index + (e.key === "ArrowRight" ? 1 : -1));
+					}
+					if (e.key === "Escape" && this.classList.contains("expanded")) this.expand();
+				},
+				{ signal },
+			);
+			let start = 0;
+			const pane = this.querySelector<HTMLElement>(".photo-page")!;
+			pane.addEventListener(
+				"touchstart",
+				(e) => {
+					start = e.touches[0].clientX;
+				},
+				{ signal, passive: true },
+			);
+			pane.addEventListener(
+				"touchend",
+				(e) => {
+					const dx = e.changedTouches[0].clientX - start;
+					if (Math.abs(dx) > 48) this.show(this.index + (dx < 0 ? 1 : -1));
+				},
+				{ signal, passive: true },
+			);
+		}
+		expand() {
+			const on = this.classList.toggle("expanded");
+			const button = this.querySelector("button[data-expand]")!;
+			button.setAttribute("aria-label", on ? "退出全屏" : "全屏看照片");
+			button.setAttribute("aria-pressed", String(on));
+		}
+		show(i: number) {
+			const figures = this.querySelectorAll("figure");
+			this.index = (i + figures.length) % figures.length;
+			figures.forEach((figure, j) => (figure.hidden = j !== this.index));
+			this.querySelector("[data-date]")!.textContent = figures[this.index].dataset.taken || "";
+			this.querySelector<HTMLImageElement>(".haze")!.src =
+				figures[this.index].querySelector("img")!.src;
+			this.querySelectorAll<HTMLElement>("[data-photo]").forEach((button, j) => {
+				button.setAttribute("aria-current", String(j === this.index));
+				if (j === this.index)
+					button.parentElement!.scrollLeft =
+						button.offsetLeft - button.parentElement!.clientWidth / 2 + button.clientWidth / 2;
+			});
+			this.querySelector("footer strong")!.textContent = String(this.index + 1).padStart(2, "0");
+		}
+		disconnectedCallback() {
+			this.abort?.abort();
+		}
+	}
+	if (!customElements.get("memory-viewer")) customElements.define("memory-viewer", MemoryViewer);
+</script>
+<style>
+	.album-stage {
+		display: grid;
+		isolation: isolate;
+		position: relative;
+		grid-template-rows: auto 1fr auto;
+		gap: 1.4rem;
+		color: #fff;
+		background: #1a3655;
+		padding: 1.5rem 4% 2rem;
+		overflow: hidden;
+		width: 100%;
+		min-height: 100%;
+		font:
+			1rem/1.5 -apple-system,
+			"PingFang SC",
+			sans-serif;
+	}
+	.inline-stage {
+		min-height: calc(100svh - 10.8rem);
+		border-radius: 1.45rem;
+	}
+	.haze,
+	.album-stage:before {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		z-index: -2;
+		pointer-events: none;
+		filter: blur(48px);
+		transform: scale(1.27);
+	}
+	.album-stage:before {
+		content: "";
+		z-index: -1;
+		filter: none;
+		background:
+			linear-gradient(115deg, #0b1b2bce, #24314158 66%, #121c2da3),
+			linear-gradient(0deg, #0d1a2cdc, transparent 55%);
+	}
+	header,
+	footer,
+	header span,
+	button,
+	.origin,
+	.strip {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	header {
+		justify-content: space-between;
+		font-size: 0.88rem;
+		letter-spacing: 0.12em;
+	}
+	header i:has(+[data-date]:empty) { display:none }
+	header i {
+		height: 1px;
+		width: 2.4rem;
+		background: #ffffff80;
+	}
+	header :global(svg),
+	footer :global(svg) {
+		font-size: 1.3rem;
+	}
+	button {
+		border: 1px solid #ffffff58;
+		justify-content: center;
+		border-radius: 50%;
+		width: 2.75rem;
+		height: 2.75rem;
+		background: #ffffff0b;
+		cursor: pointer;
+		flex: none;
+		color: #fff;
+	}
+	button:hover {
+		background: #ffffff36;
+	}
+	.album-body {
+		display: grid;
+		grid-template-columns: 46% minmax(0, 1fr);
+		align-items: center;
+		width: 100%;
+		max-width: 82rem;
+		margin: auto;
+	}
+	section {
+		padding-left: 10%;
+		min-width: 0;
+	}
+	h2 {
+		margin: 0 0 2.2rem;
+		font:
+			600 clamp(2rem, 3.15vw, 3.6rem)/1.52 "Songti SC",
+			"STSong",
+			serif;
+		letter-spacing: 0.055em;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+		color: inherit;
+	}
+	h2:has(+.prologue) {margin-bottom:1rem}
+	.prologue {font-size:1.03rem;line-height:2;letter-spacing:.05em;white-space:pre-line;margin:0 0 2rem;color:#fffffff2;text-wrap:pretty}
+	.origin {
+		margin-top: 2.25rem;
+		font-size: 0.85rem;
+		width: fit-content;
+		color: #ffffffce;
+	}
+	.origin:hover {
+		color: white;
+	}
+	.photo-page {
+		min-width: 0;
+		touch-action: pan-y pinch-zoom;
+	}
+	figure {
+		margin: auto;
+		width: fit-content;
+		max-width: 100%;
+		background: #fffdf7;
+		box-shadow: 0 22px 46px #0719314a;
+		padding: 0.82rem 0.82rem 0.6rem;
+		transform: rotate(2deg);
+		animation: turn 0.55s ease-out;
+	}
+	figure:nth-child(even) {
+		transform: rotate(-1.5deg);
+	}
+	figure a {
+		display: block;
+		cursor: zoom-in;
+	}
+	figure img {
+		max-height: 49svh;
+		max-width: 100%;
+		margin: auto;
+		display: block;
+		object-fit: contain;
+	}
+	figcaption {
+		text-align: center;
+		color: #324458;
+		letter-spacing: 0.14em;
+		font:
+			1rem/2.6 "Songti SC",
+			"STSong",
+			serif;
+		overflow-wrap: anywhere;
+	}
+	footer {
+		justify-content: center;
+		position: relative;
+		gap: 1.5rem;
+	}
+	footer small {
+		position: absolute;
+		right: 0;
+		font: 1rem Georgia;
+		letter-spacing: 0.15em;
+		color: #fff9;
+	}
+	footer strong {
+		color: white;
+		font-size: 1.35rem;
+		font-weight: 400;
+	}
+	.strip {
+		max-width: 60%;
+		overflow: auto;
+		position: relative;
+		scrollbar-width: none;
+		padding: 0.3rem;
+	}
+	.strip button {
+		height: 3.65rem;
+		width: 4.4rem;
+		border-radius: 0.25rem;
+		border: 2px solid transparent;
+		overflow: hidden;
+		opacity: 0.55;
+	}
+	.strip button[aria-current="true"] {
+		border-color: #fff;
+		opacity: 1;
+	}
+	.strip img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	@keyframes turn {
+		from {
+			opacity: 0;
+			translate: 12px 0;
+		}
+	}
+	.expanded {
+		position: fixed;
+		inset: 0;
+		z-index: 200;
+		height: 100dvh;
+		overflow: auto;
+		border-radius: 0;
+	}
+	.expanded [data-expand] {
+		background: #fff;
+		color: #214363;
+	}
+	:global(html:has(.expanded.inline-stage)),
+	:global(html:has(.memory-dialog[open])) {
+		overflow: hidden;
+	}
+	@media (max-width: 760px) {
+		.album-stage {
+			padding: 1rem 5%;
+			gap: 0.85rem;
+		}
+		.album-body {
+			display: flex;
+			flex-direction: column-reverse;
+			justify-content: center;
+			gap: 1.6rem;
+		}
+		section {
+			padding: 0;
+			text-align: center;
+			width: 100%;
+		}
+		h2 {
+			margin: 0 auto 1rem;
+			font-size: 1.65rem;
+		}
+		.prologue {font-size:.92rem;margin:0 0 1.1rem;line-height:1.75}
+		h2:has(+.prologue){margin-bottom:.5rem}
+		section :global(scene-track),
+		.origin {
+			margin: auto;
+		}
+		.origin {
+			margin-top: 1rem;
+		}
+		.photo-page {
+			max-width: 92%;
+		}
+		figure {
+			padding: 0.55rem 0.55rem 0.3rem;
+		}
+		.album-body:has(:global(.tracks:not([hidden]))) figure img{max-height:27svh}
+		.album-body:has(:global(.tracks:not([hidden]))){gap:1rem}
+		figure img {
+			max-height: 32svh;
+		}
+		figcaption {
+			font-size: 0.9rem;
+		}
+		footer {
+			gap: 0.8rem;
+		}
+		footer small {
+			display: none;
+		}
+		.strip button {
+			width: 3.55rem;
+			height: 3.2rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		figure {
+			animation: none;
+		}
+	}
+</style>

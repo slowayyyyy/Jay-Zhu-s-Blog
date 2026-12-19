@@ -3,6 +3,30 @@
 	"description": "这里统一索引当前博客使用和保留的洛琪希、艾莉丝与希露菲视觉素材。新增素材后，可在壁纸、时间问候、文章封面或其他对应模块中选择；替换前请先查看“当前用途”，避免跨模块重复使用。",
 	"assets": [
 		{
+			"id": "autumn-4199",
+			"name": "秋天，隔了两页 · 桥边新绿",
+			"kind": "图片",
+			"src": "/uploads/autumn-4199.jpg",
+			"usage": "音乐回忆相册",
+			"note": "取自 IMG_4199.HEIC，保留原图比例。"
+		},
+		{
+			"id": "autumn-4652",
+			"name": "秋天，隔了两页 · 水面碎光",
+			"kind": "图片",
+			"src": "/uploads/autumn-4652.jpg",
+			"usage": "音乐回忆相册",
+			"note": "取自 IMG_4652.HEIC，保留原图比例。"
+		},
+		{
+			"id": "autumn-4654",
+			"name": "秋天，隔了两页 · 满树黄昏",
+			"kind": "图片",
+			"src": "/uploads/autumn-4654.jpg",
+			"usage": "音乐回忆相册",
+			"note": "取自 IMG_4654.HEIC，保留原图比例。"
+		},
+		{
 			"id": "home-dusk-castle-eris",
 			"name": "艾莉丝 · 暮色城堡宽檐帽海鸟",
 			"kind": "图片",
@@ -638,9 +662,9 @@
 			"id": "moment-20261026051439-IMG-4415-60ec8806",
 			"name": "杭州 · 简单布置",
 			"kind": "图片",
-			"src": "/uploads/20261026051439-IMG-4415-60ec8806.jpg",
-			"usage": "2026-10-26 杭州说说配图；HEIC 原文件保留",
-			"note": "由站长原 HEIC 转为通用 JPEG，保留完整画面与方向。"
+			"src": "/uploads/20261026-hangzhou-desk.jpg",
+			"usage": "杭州说说与音乐记忆馆《窗外，杭州》",
+			"note": "桌面修订版，保留原图尺寸，原件已在站外备份。"
 		},
 		{
 			"id": "moment-20261026051455-IMG-4416-36493072",

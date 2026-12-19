@@ -1,4 +1,7 @@
 ---
+import MemoryMuseum from "@/components/scenes/MemoryMuseum.astro";
+import museum from "@/data/memory-albums.json";
+import { getMemories } from "@/utils/memories";
 import { Icon } from "astro-icon/components";
 import AlbumCard from "@/components/pages/gallery/AlbumCard.astro";
 import { galleryConfig, siteConfig } from "@/config";
@@ -13,6 +16,7 @@ if (!siteConfig.pages.gallery) {
 	return Astro.redirect("/404/");
 }
 
+const memories = await getMemories();
 const title = galleryContent.title;
 const description = galleryContent.description;
 
@@ -28,8 +32,9 @@ const albums = galleryConfig.albums.map((album) => {
 const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
 ---
 
-<MainGridLayout title={title} description={description}>
-  <div
+<MainGridLayout title={memories.length ? museum.title || title : title} description={memories.length ? museum.subtitle || description : description}>
+  {memories.length > 0 && <MemoryMuseum slot="scene" memories={memories}/>}
+  {(albums.length > 0 || !memories.length) && <div
     class="flex w-full rounded-(--radius-large) overflow-visible relative min-h-32"
   >
     <div class="card-base aiovtue-gallery-shell z-10 px-4 md:px-6 py-4 relative w-full">
@@ -121,7 +126,7 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
         </div>
       )}
     </div>
-  </div>
+  </div>}
 
   <script slot="head" is:inline>
     if (!customElements.get("gallery-filter")) {

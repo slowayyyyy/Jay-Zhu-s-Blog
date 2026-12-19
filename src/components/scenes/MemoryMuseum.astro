@@ -1,0 +1,568 @@
+---
+import { Icon } from "astro-icon/components";
+import type { Memory } from "@/utils/memories";
+import museum from "@/data/memory-albums.json";
+import MemoryDialog from "./MemoryDialog.astro";
+interface Props {
+	memories: Memory[];
+}
+const { memories } = Astro.props;
+const serial = (n: number) => String(n).padStart(2,"0");
+---
+<memory-museum class="memory-shelf">
+	<header>
+		<h1>{museum.title || "音乐记忆馆"}</h1>
+		{museum.subtitle && <p>{museum.subtitle}</p>}
+		<div class="counter"><b>01</b> <i></i> {serial(memories.length)}</div>
+	</header>
+	{memories.map((book,i)=>
+		<article data-memory hidden={i!==0}>
+			<img class="view" alt="" src={book.photos[0].preview} loading={i===0?"eager":"lazy"}/>
+			<div class="inner">
+				<div class="story">
+					<div class="date"><i></i>{book.date}{book.location && !book.title.includes(book.location) && <span>{book.location}</span>}</div>
+					<h2>{book.title}</h2>
+					{book.intro && <p>{book.intro}</p>}
+					<div class="meta">{book.photos.length} 张照片 {book.songs.length>0 && <>　·　{book.songs.length>1 ? "歌单 "+book.songs.length+" 首" : "单曲《"+book.track?.name+"》"}</>}</div>
+					<button class="read" data-memory-open aria-haspopup="dialog">
+						{museum.openLabel||"翻开相册"} <Icon is:inline name="material-symbols:arrow-forward-rounded"/>
+					</button>
+				</div>
+				<button class="sleeve" data-memory-open aria-label={"翻开"+book.title} aria-haspopup="dialog">
+					{book.track && <span class="disc"><img src={book.track.cover} alt="" loading="lazy"/></span>}
+					<span class="paper">
+						<img src={book.photos[0].preview} alt="" loading="lazy"/>
+						<span class="inscription">{book.title} <em>Vol. {serial(i+1)}</em></span>
+					</span>
+				</button>
+			</div>
+			<MemoryDialog memory={book}/>
+		</article>
+	)}
+	{memories.length>1 && <nav aria-label="挑选相册">
+		<button class="arrow" data-turn="-1" aria-label="上一本"><Icon is:inline name="material-symbols:arrow-back-rounded"/></button>
+		<div class="collection">
+			{memories.map((book,i)=>
+				<button class="tab" data-volume={i} aria-pressed={i===0?"true":"false"}>
+					<img src={book.photos[0].preview} alt="" loading="lazy"/>
+					<span><strong>{book.title}</strong><small>{book.date}{book.songs.length>0 && "　/　"+(book.songs.length===1?"单曲":book.songs.length+" 首")}</small></span>
+				</button>
+			)}
+		</div>
+		<button class="arrow" data-turn="1" aria-label="下一本"><Icon is:inline name="material-symbols:arrow-forward-rounded"/></button>
+	</nav>}
+</memory-museum>
+<script>
+	class MemoryMuseum extends HTMLElement {
+		position = 0;
+		abort?: AbortController;
+		connectedCallback() {
+			this.abort = new AbortController();
+			const { signal } = this.abort;
+			const books = this.querySelectorAll<HTMLElement>("article[data-memory]");
+			const tabs = this.querySelectorAll<HTMLButtonElement>("[data-volume]");
+			const choose = (pos: number) => {
+				this.position = (pos + books.length) % books.length;
+				books.forEach((book, i) => (book.hidden = i !== this.position));
+				tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === this.position)));
+				this.querySelector("b")!.textContent = String(this.position + 1).padStart(2, "0");
+				const tab = tabs[this.position];
+				if (tab)
+					tab.parentElement!.scrollLeft =
+						tab.offsetLeft - (tab.parentElement!.clientWidth - tab.clientWidth) / 2;
+			};
+			this.querySelector("nav")?.addEventListener(
+				"click",
+				(e) => {
+					const button = (e.target as Element).closest("button");
+					if (!button) return;
+					choose(
+						button.dataset.volume !== undefined
+							? Number(button.dataset.volume)
+							: this.position + Number(button.dataset.turn),
+					);
+				},
+				{ signal },
+			);
+			this.addEventListener(
+				"keydown",
+				(e) => {
+					if (this.querySelector("dialog[open]") || !tabs.length) return;
+					if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+					e.preventDefault();
+					choose(this.position + (e.key === "ArrowRight" ? 1 : -1));
+					tabs[this.position].focus({ preventScroll: true });
+				},
+				{ signal },
+			);
+		}
+		disconnectedCallback() {
+			this.abort?.abort();
+		}
+	}
+	if (!customElements.get("memory-museum")) customElements.define("memory-museum", MemoryMuseum);
+</script>
+<style>
+	memory-museum {
+		display: grid;
+		position: relative;
+		isolation: isolate;
+		grid-template-rows: auto 1fr auto;
+		font-family: "Songti SC", "STSong", serif;
+		margin: 0 1rem 2rem;
+		border-radius: 1.4rem;
+		overflow: hidden;
+		min-height: clamp(40rem, calc(100svh - 7rem), 59rem);
+		background: #183859;
+		color: #fff;
+		--gutter: 5.2%;
+	}
+	header,
+	nav,
+	.counter,
+	.meta,
+	.read,
+	.date,
+	.arrow,
+	.tab,
+	.inscription {
+		display: flex;
+		align-items: center;
+	}
+	header {
+		padding: 2.15rem var(--gutter) 0;
+		gap: 1.4rem;
+	}
+	h1 {
+		font-size: 1.35rem;
+		letter-spacing: 0.19em;
+		font-weight: 600;
+	}
+	header p {
+		font-size: 0.88rem;
+		color: #ffffffe5;
+		letter-spacing: 0.08em;
+	}
+	.counter {
+		margin-left: auto;
+		font: italic 1.05rem Georgia;
+		gap: 0.75rem;
+	}
+	.counter b {
+		font-size: 1.5rem;
+		font-weight: 400;
+	}
+	.counter i,
+	.date i {
+		width: 3.5rem;
+		height: 1px;
+		background: #fffe;
+	}
+	article[hidden] {
+		display: none;
+	}
+	article {
+		display: grid;
+		align-items: center;
+	}
+	.view,
+	article:before {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		z-index: -2;
+		pointer-events: none;
+	}
+	.view {
+		filter: saturate(0.78);
+		object-position: 50% 47%;
+	}
+	article:before {
+		content: "";
+		z-index: -1;
+		background:
+			linear-gradient(95deg, #0a213edb, #162f4f84 46%, #233c5e22 83%),
+			linear-gradient(#11294359, transparent 41%, #10233838 63%, #061829e8);
+	}
+	.inner {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 4%;
+		padding: 3rem 8%;
+	}
+	.story {
+		min-width: 0;
+		text-shadow: 0 2px 15px #04234434;
+	}
+	.date {
+		font:
+			italic 1.16rem Georgia,
+			"Songti SC",
+			serif;
+		letter-spacing: 0.1em;
+		gap: 1rem;
+	}
+	.date i {
+		width: 2.35rem;
+	}
+	h2 {
+		font-size: clamp(2.6rem, 4.2vw, 4.6rem);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.065em;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+		margin: 1.4rem 0;
+	}
+	h1,
+	h2 {
+		color: inherit;
+	}
+	.story p {
+		white-space: pre-line;
+		line-height: 2;
+		letter-spacing: 0.09em;
+		font-size: clamp(1.02rem, 1.27vw, 1.3rem);
+	}
+	.meta {
+		font:
+			0.87rem/1.6 -apple-system,
+			"PingFang SC",
+			sans-serif;
+		letter-spacing: 0.1em;
+		margin-top: 1.8rem;
+		color: #ebf4ff;
+	}
+	button {
+		cursor: pointer;
+		color: inherit;
+	}
+	button:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+	.read {
+		background: #fffdf7;
+		color: #1d3851;
+		gap: 2rem;
+		padding: 0.95rem 1.6rem;
+		border-radius: 3rem;
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		margin-top: 1rem;
+		transition: gap 0.25s;
+	}
+	.read:hover {
+		gap: 2.65rem;
+	}
+	.read :global(svg),
+	.arrow :global(svg) {
+		font-size: 1.35rem;
+	}
+	.sleeve {
+		display: block;
+		position: relative;
+		width: min(100%, 32rem);
+		margin: auto;
+		isolation: isolate;
+		transform: rotate(4deg);
+		filter: drop-shadow(0.3rem 1.25rem 1.4rem #05182865);
+	}
+	.paper {
+		display: block;
+		position: relative;
+		width: 75%;
+		padding: 4% 3% 0 6%;
+		background: linear-gradient(
+			90deg,
+			#ece6db,
+			#faf6ed 3%,
+			#d4cfc3 4%,
+			#faf7f0 6%,
+			#fffdf7 98%,
+			#efeee7
+		);
+		border-radius: 1.5% 1% 1% 1%;
+		box-shadow:
+			0 3px #d7d2c5,
+			0 5px #f4f0e9,
+			0 7px #b9b7b2,
+			5px 3px 12px #060e1e55;
+	}
+	.paper > img {
+		width: 100%;
+		aspect-ratio: 1.07;
+		object-fit: cover;
+	}
+	.inscription {
+		font-weight: 600;
+		font-size: clamp(0.88rem, 1.25vw, 1.12rem);
+		letter-spacing: 0.09em;
+		color: #203549;
+		padding: 6% 0;
+		justify-content: space-between;
+		gap: 0.3rem;
+		text-align: left;
+		overflow-wrap: anywhere;
+	}
+	em {
+		color: #536574;
+		font: italic 0.9em Georgia;
+		white-space: nowrap;
+	}
+	.disc {
+		position: absolute;
+		width: 73%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		right: 1%;
+		top: 50%;
+		translate: 0 -50%;
+		transition: translate 0.7s;
+		box-shadow:
+			0 0 0 2px #161823,
+			inset 0 0 0 4px #242530;
+		background:
+			repeating-radial-gradient(#0000 0 1.5px, #fff2 1.75px 2px, #0002 2.25px 3px),
+			conic-gradient(
+				#070910,
+				#4f5561 12%,
+				#161626 21%,
+				#08090f 31%,
+				#434652 43%,
+				#12121b 50%,
+				#070810 60%,
+				#30313a 69%,
+				#080910 78%,
+				#333741 91%,
+				#070910
+			);
+	}
+	.disc img {
+		width: 39%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: 50%;
+	}
+	.sleeve:hover .disc {
+		translate: 9% -50%;
+	}
+	.paper:only-child {
+		margin: auto;
+	}
+	nav {
+		margin: 0 var(--gutter);
+		gap: 2rem;
+		border-top: 1px solid #fff5;
+		padding: 1rem 0;
+	}
+	.arrow {
+		border: 1px solid #fff6;
+		border-radius: 50%;
+		height: 2.8rem;
+		width: 2.8rem;
+		justify-content: center;
+		flex: none;
+	}
+	.arrow:hover {
+		background: #fff2;
+	}
+	.collection {
+		position: relative;
+		display: flex;
+		gap: 1.6rem;
+		overflow-x: auto;
+		flex: 1;
+		scrollbar-width: thin;
+		scrollbar-color: #fff4 transparent;
+	}
+	.tab {
+		flex: none;
+		gap: 1rem;
+		text-align: left;
+		padding: 0.55rem 0.7rem;
+		opacity: 0.7;
+		border-bottom: 2px solid transparent;
+	}
+	.tab:hover,
+	.tab[aria-pressed="true"] {
+		opacity: 1;
+	}
+	.tab[aria-pressed="true"] {
+		border-color: #f6ead4;
+	}
+	.tab img {
+		width: 3.9rem;
+		aspect-ratio: 1.24;
+		object-fit: cover;
+		border: 2px solid #fff;
+	}
+	.tab strong,
+	.tab small {
+		display: block;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		max-width: 13em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.tab small {
+		margin-top: 0.4rem;
+		font:
+			italic 0.8rem Georgia,
+			"Songti SC",
+			serif;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.inner {
+			animation: arrive 0.55s ease-out both;
+		}
+		.view {
+			animation: light 0.65s ease-out both;
+		}
+		@keyframes arrive {
+			from {
+				opacity: 0;
+				translate: 0 1rem;
+			}
+		}
+		@keyframes light {
+			from {
+				opacity: 0.45;
+			}
+		}
+	}
+	@media (max-width: 760px) {
+		memory-museum {
+			margin: 0 0.6rem 1rem;
+			--gutter: 5%;
+			min-height: calc(100svh - 5.6rem);
+			border-radius: 1rem;
+		}
+		header {
+			padding-top: 1.1rem;
+		}
+		h1 {
+			font-size: 1.1rem;
+		}
+		header p {
+			display: none;
+		}
+		.counter {
+			font-size: 0.9rem;
+		}
+		.counter b {
+			font-size: 1.2rem;
+		}
+		.counter i {
+			width: 2rem;
+		}
+		.inner {
+			display: flex;
+			flex-direction: column-reverse;
+			gap: 2rem;
+			padding: 1.8rem 6% 1.4rem;
+		}
+		.sleeve {
+			width: min(76%, 36svh, 21rem);
+		}
+		article:before {
+			background: linear-gradient(#0c2549ad, #1a325239 32%, #112b51ca 62%, #081d31f7);
+		}
+		.story {
+			width: 100%;
+		}
+		.date {
+			font-size: 0.91rem;
+			gap: 0.7rem;
+		}
+		.date i {
+			width: 1.8rem;
+		}
+		h2 {
+			margin: 0.7rem 0;
+			font-size: 2rem;
+		}
+		.story p {
+			font-size: 0.95rem;
+			letter-spacing: 0.045em;
+			line-height: 1.8;
+		}
+		.meta {
+			font-size: 0.78rem;
+			margin-top: 1rem;
+			letter-spacing: 0.025em;
+		}
+		.read {
+			padding: 0.72rem 1.2rem;
+			font-size: 0.92rem;
+			margin-top: 0.65rem;
+		}
+		nav {
+			gap: 0.55rem;
+			padding: 0.5rem 0;
+		}
+		.collection {
+			gap: 0.55rem;
+			scrollbar-width: none;
+		}
+		.arrow {
+			width: 2.25rem;
+			height: 2.25rem;
+		}
+		.tab {
+			padding: 0.55rem 0.2rem;
+			gap: 0.4rem;
+		}
+		.tab img {
+			width: 2.4rem;
+			aspect-ratio: 0.95;
+		}
+		.tab strong {
+			font-size: 0.9rem;
+			max-width: 9em;
+		}
+		.tab small {
+			font-size: 0.66rem;
+			letter-spacing: 0;
+		}
+		.tab strong {
+			font-size: 0.85rem;
+			letter-spacing: 0.015em;
+		}
+		.tab {
+			gap: 0.35rem;
+		}
+		@media (max-width: 420px) {
+			.tab img {
+				display: none;
+			}
+			.tab {
+				padding: 0.7rem 0.3rem;
+			}
+			.collection {
+				gap: 0.7rem;
+				justify-content: safe center;
+			}
+		}
+		@media (max-width: 355px) {
+			.arrow {
+				width: 2rem;
+				height: 2rem;
+			}
+			.collection {
+				gap: 0.35rem;
+			}
+			.tab strong {
+				font-size: 0.79rem;
+			}
+		}
+	}
+</style>

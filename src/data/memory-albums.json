@@ -1,0 +1,58 @@
+{
+	"title": "音乐记忆馆",
+	"subtitle": "每一本相册，都有它的声音。",
+	"openLabel": "翻开相册",
+	"memories": [
+		{
+			"id": "hangzhou-window",
+			"title": "窗外，杭州",
+			"date": "2026.10.26",
+			"location": "杭州",
+			"intro": "一扇窗，装得下多远的风景？\n也装得下那天，屋里安静的几分钟。",
+			"mode": "playlist",
+			"order": "list",
+			"tracks": [
+				"mj-apanay-time-machine",
+				"yoasobi-tabun",
+				"david-tao-putong-pengyou"
+			],
+			"hidden": false,
+			"photos": [
+				{
+					"src": "/uploads/20261026051455-IMG-4416-36493072.jpg",
+					"caption": "再看一眼有过的幸福。"
+				},
+				{
+					"src": "/uploads/20261026-hangzhou-desk.jpg",
+					"caption": "留一角，给自己的日常。"
+				}
+			]
+		},
+		{
+			"id": "autumn-pages",
+			"title": "秋天，隔了两页",
+			"date": "2026.09 — 11",
+			"intro": "九月，桥那头还是一片绿。\n在相册里翻了两页，已是十一月底。",
+			"track": "david-tao-liusha",
+			"hidden": false,
+			"photos": [
+				{
+					"src": "/uploads/autumn-4199.jpg",
+					"caption": "九月的绿，漫过了桥。",
+					"date": "09.21　08:15"
+				},
+				{
+					"src": "/uploads/autumn-4652.jpg",
+					"caption": "风一吹，水面就碎成了光。",
+					"date": "11.28　14:56"
+				},
+				{
+					"src": "/uploads/autumn-4654.jpg",
+					"caption": "再抬头，满树都是黄昏。",
+					"date": "11.28　16:21"
+				}
+			],
+			"mode": "single"
+		}
+	]
+}

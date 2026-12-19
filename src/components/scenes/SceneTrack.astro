@@ -1,0 +1,349 @@
+---
+import { Icon } from "astro-icon/components";
+import type { Memory } from "@/utils/memories";
+interface Props {
+	memory?: Memory;
+	track: NonNullable<Memory["track"]>;
+}
+const { track, memory } = Astro.props;
+const multi = memory && memory.songs.length>1;
+---
+<scene-track data-index={track.index} data-album={memory?.id} data-random={String(!!memory?.random)}>
+	<div class="transport">
+	<button type="button" aria-label={`播放 ${track.name}`} aria-pressed="false">
+		<span class="vinyl"><img alt="" src={track.cover} loading="lazy" /></span>
+		<span class="song"><strong>{track.name}</strong><small>{track.artist}</small></span>
+		<span class="sound">
+			<Icon is:inline name="material-symbols:play-arrow-rounded" class="play"/>
+			<Icon is:inline name="material-symbols:pause-rounded" class="pause"/>
+		</span>
+	</button>
+	{multi && <div class="steps">
+		<button type="button" data-step="-1" aria-label="上一首"><Icon is:inline name="material-symbols:skip-previous-rounded"/></button>
+		<button type="button" data-step="1" aria-label="下一首"><Icon is:inline name="material-symbols:skip-next-rounded"/></button>
+	</div>}
+	</div>
+	{multi && <div class="program">
+		<div class="program-head">
+			<button type="button" data-list aria-expanded="false">歌单 · {memory.songs.length} 首 <span>⌄</span></button>
+			<button type="button" data-order>
+				<Icon is:inline name="material-symbols:repeat-rounded" class="repeat"/>
+				<Icon is:inline name="material-symbols:shuffle-rounded" class="shuffle"/>
+				<span>{memory.random?"随机播放":"顺序循环"}</span>
+			</button>
+		</div>
+		<div class="tracks" hidden>
+			{memory.songs.map((item,i)=><button type="button" data-song={item.index} data-cover={item.cover} title={item.name+" · "+item.artist}>
+				<em>{String(i+1).padStart(2,"0")}</em><span>{item.name}</span><small>{item.artist}</small>
+			</button>)}
+		</div>
+	</div>}
+	<small role="status"></small>
+</scene-track>
+<script>
+	class SceneTrack extends HTMLElement {
+		get button() {
+			return this.querySelector("button")!;
+		}
+		bindings?: AbortController;
+		get entries() {
+			return Array.from(this.querySelectorAll<HTMLButtonElement>("[data-song]"));
+		}
+		sync = () => {
+			const state = window.__fireflyMusic?.getState();
+			const active = state?.albumOwner === this;
+			const entries = this.entries;
+			const row =
+				active || state?.isPlaying || state?.currentTime
+					? entries.find((el) => Number(el.dataset.song) === state?.currentIndex)
+					: undefined;
+			const selected = entries.length
+				? Boolean(row)
+				: state?.currentIndex === Number(this.dataset.index);
+			const playing = selected && !!state?.isPlaying;
+			if (entries.length) {
+				const focus = row || entries[0];
+				this.dataset.index = focus.dataset.song;
+				this.querySelector("strong")!.textContent = focus.querySelector("span")!.textContent;
+				this.querySelector(".song small")!.textContent = focus.querySelector("small")!.textContent;
+				const image = this.querySelector("img")!;
+				if (focus.dataset.cover) {
+					if (image.getAttribute("src") !== focus.dataset.cover) image.src = focus.dataset.cover;
+				} else image.removeAttribute("src");
+				for (const el of entries) el.setAttribute("aria-current", String(el === focus));
+				if (active) this.dataset.random = String(state.playMode === 2);
+				this.querySelector("[data-order] span")!.textContent =
+					active && state.playMode === 1
+						? "单曲循环"
+						: this.dataset.random === "true"
+							? "随机播放"
+							: "顺序循环";
+			}
+			this.button.setAttribute("aria-pressed", String(playing));
+			this.button.setAttribute(
+				"aria-label",
+				(playing ? "暂停 " : "播放 ") + this.querySelector("strong")!.textContent,
+			);
+			this.querySelector("[role=status]")!.textContent =
+				selected && state?.error ? "暂时无法播放，点按重试" : "";
+		};
+		handle = async (event: Event) => {
+			const button = (event.target as Element).closest("button");
+			if (!button) return;
+			if (button.hasAttribute("data-list")) {
+				const list = this.querySelector<HTMLElement>(".tracks")!;
+				list.hidden = !list.hidden;
+				button.setAttribute("aria-expanded", String(!list.hidden));
+				return;
+			}
+			const player = window.__fireflyMusic;
+			if (button.hasAttribute("data-order")) {
+				const random = this.dataset.random !== "true";
+				this.dataset.random = String(random);
+				if (player?.getState().albumOwner === this) player.setPlayMode(random ? 2 : 0);
+				this.sync();
+				return;
+			}
+			try {
+				if (!player) throw new Error();
+				await player.init();
+				if (!this.isConnected || this.closest("dialog:not([open])")) return;
+				const index = Number(this.dataset.index);
+				const state = player.getState();
+				if (!this.dataset.album) {
+					if (state.currentIndex === index) player.togglePlay();
+					else player.playTrackByIndex(index);
+				} else {
+					const indices = this.entries.map((el) => Number(el.dataset.song));
+					if (!indices.length) indices.push(index);
+					const step = Number(button.dataset.step || 0);
+					const random = this.dataset.random === "true";
+					if (step && state.albumOwner === this) {
+						if (step > 0) player.playNext();
+						else player.playPrev();
+					} else if (button === this.button && index === state.currentIndex && state.isPlaying) {
+						player.togglePlay();
+					} else {
+						let chosen = Number(button.dataset.song ?? index);
+						if (step)
+							chosen = indices[(indices.indexOf(index) + step + indices.length) % indices.length];
+						else if (
+							random &&
+							!button.dataset.song &&
+							state.albumOwner !== this &&
+							!(state.currentTime && indices.includes(state.currentIndex))
+						)
+							chosen = indices[Math.floor(Math.random() * indices.length)];
+						player.playAlbum(this, indices, random ? 2 : 0, chosen);
+					}
+				}
+				this.sync();
+			} catch {
+				this.querySelector("[role=status]")!.textContent = "暂时无法播放，点按重试";
+			}
+		};
+		release = () => window.__fireflyMusic?.releaseAlbum(this);
+		connectedCallback() {
+			this.bindings = new AbortController();
+			const { signal } = this.bindings;
+			this.sync();
+			this.addEventListener("click", this.handle, { signal });
+			this.closest("dialog")?.addEventListener("close", this.release, { signal });
+			for (const name of ["fm:init", "fm:track", "fm:play-state", "fm:error", "fm:mode"])
+				window.addEventListener(name, this.sync, { signal });
+		}
+		disconnectedCallback() {
+			this.bindings?.abort();
+			this.release();
+		}
+	}
+	if (!customElements.get("scene-track")) customElements.define("scene-track", SceneTrack);
+</script>
+<style>
+	scene-track {
+		display: block;
+		max-width: 100%;
+		min-width: 0;
+		width: fit-content;
+	}
+	button {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		max-width: 100%;
+		text-align: left;
+		color: inherit;
+		cursor: pointer;
+	}
+	.song {
+		display: grid;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+	.song > * {
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		overflow: hidden;
+	}
+	.song strong {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		line-height: 1.35;
+		font-size: 0.97rem;
+		font-weight: 600;
+	}
+	.song small {
+		font-size: 0.78rem;
+		opacity: 0.8;
+	}
+	.vinyl,
+	.sound {
+		flex: none;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+	}
+	.vinyl {
+		width: 3.35rem;
+		aspect-ratio: 1;
+		background:
+			repeating-radial-gradient(#0000 0 1px, #fff1 1px 2px),
+			conic-gradient(#101312, #474746, #111315, #232322, #0f0f10, #484848, #111, #101312);
+		box-shadow: 0 3px 9px #051e4329;
+		animation: spin 12s linear infinite paused;
+	}
+	.vinyl img {
+		width: 58%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+	.sound {
+		border: 1px solid currentColor;
+		width: 2.35rem;
+		height: 2.35rem;
+		font-size: 1.4rem;
+		margin-left: 0.25rem;
+		transition: background 0.25s;
+	}
+	button:hover .sound {
+		background: #87b9d538;
+	}
+	[aria-pressed="true"] .vinyl {
+		animation-play-state: running;
+	}
+	button[aria-pressed="true"] :global(.play),
+	button[aria-pressed="false"] :global(.pause) {
+		display: none;
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.vinyl {
+			animation: none;
+		}
+	}
+	.transport,
+	.steps,
+	.program-head {
+		display: flex;
+		align-items: center;
+	}
+	.transport {
+		gap: 0.6rem;
+	}
+	.transport > button {
+		min-width: 0;
+		flex: 1;
+	}
+	.steps button {
+		font-size: 1.45rem;
+		justify-content: center;
+		width: 2.4rem;
+		height: 2.75rem;
+	}
+	scene-track:has(.program) {
+		width: min(22rem, 100%);
+		display: block;
+	}
+	.program {
+		margin-top: 0.85rem;
+		border-top: 1px solid #a6bac34f;
+		font-size: 0.83rem;
+	}
+	.program-head {
+		justify-content: space-between;
+	}
+	.program-head button {
+		height: 2.7rem;
+		gap: 0.4rem;
+	}
+	[data-random="true"] :global(.repeat),
+	[data-random="false"] :global(.shuffle) {
+		display: none;
+	}
+	[data-list][aria-expanded="true"] span {
+		transform: rotate(180deg);
+	}
+	.tracks {
+		max-height: 9rem;
+		overflow: auto;
+		scrollbar-width: thin;
+	}
+	.tracks button {
+		width: 100%;
+		height: 2.75rem;
+		opacity: 0.8;
+		border-top: 1px solid #a6bac331;
+	}
+	.tracks button[aria-current="true"],
+	.tracks button:hover {
+		opacity: 1;
+		background: #a2c4df28;
+	}
+	.tracks span,
+	.tracks small {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.tracks small {
+		margin-left: auto;
+		max-width: 37%;
+		flex-shrink: 0;
+	}
+	.tracks span {
+		white-space: normal;
+		line-height: 1.25;
+		font-size: 0.84rem;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.tracks button {
+		height: auto;
+		min-height: 2.75rem;
+		padding: 0.25rem;
+		gap: 0.6rem;
+	}
+	.tracks small {
+		font-size: 0.76rem;
+	}
+	em {
+		font: italic 0.9rem Georgia;
+		padding-left: 0.35rem;
+	}
+	@media (max-width: 760px) {
+		.transport {
+			gap: 0.25rem;
+		}
+		.steps button {
+			width: 2.2rem;
+		}
+		.program {
+			margin-top: 0.45rem;
+		}
+	}
+</style>

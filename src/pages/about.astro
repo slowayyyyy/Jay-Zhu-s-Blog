@@ -1,4 +1,6 @@
 ---
+import scenes from "@/data/scenes.json";
+import Introduction from "@/components/scenes/Introduction.astro";
 import { getCollection, getEntry, render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Markdown from "@components/common/Markdown.astro";
@@ -10,6 +12,7 @@ import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import changelogContent from "@/data/changelog.json";
 import profileData from "@/data/profile.json";
 
+const AboutContainer = scenes.about.enabled ? "dialog" : "div";
 const aboutPost = await getEntry("spec", "about");
 
 if (!aboutPost) {
@@ -69,13 +72,14 @@ const serverStats = [
 ---
 
 <MainGridLayout title={aboutData.heroTitle || i18n(I18nKey.about)} description={aboutData.heroSubtitle || profileConfig.bio}>
-	<!--
-		ABOUT DESIGN CONTRACT
-		THESIS: 用 Aemeath 的 GitHub profile / README 信息秩序呈现 Jay Zhu 的研究与生活。
-		WORLD: 轻量边框、标签、状态行与项目列表；蓝色代表本站，金色代表被认真打磨的项目，薄荷色代表 RSS 连接。
-		FIRST VIEWPORT: 先看到头像、身份、简介与行动入口，再看到 README 标签页与置顶项目。
-		FINISH: 桌面双栏，手机单列；所有项目、友链与朋友圈入口保持可触达。
-	-->
+	<Introduction slot="scene" />
+	<AboutContainer id="about-full" data-part="letter" aria-label="关于我">
+		{scenes.about.enabled && <nav class="letter-nav" aria-label="阅读更多">
+			<button type="button" data-part="letter" aria-pressed="true">自述</button>
+			<button type="button" data-part="notes" aria-pressed="false">项目与近况</button>
+			<button type="button" data-part="contact" aria-pressed="false">兴趣与联系</button>
+			<button type="button" data-dismiss aria-label="回到对话"><Icon is:inline name="material-symbols:close-rounded"/></button>
+		</nav>}
 	<section class="github-profile" aria-labelledby="about-title">
 		<header class="profile-header card-base onload-animation">
 			<div class="profile-header__main">
@@ -145,9 +149,9 @@ const serverStats = [
 					<header class="profile-panel__header">
 						<div class="profile-panel__title">
 							<Icon is:inline name="material-symbols:menu-book-rounded" aria-hidden="true" />
-							<h2 id="readme-title">README.md</h2>
+							<h2 id="readme-title">{scenes.about.enabled ? aboutData.heroTitle : "README.md"}</h2>
 						</div>
-						<span class="profile-panel__meta">公开 · 持续更新</span>
+						<span class="profile-panel__meta">{scenes.about.enabled ? profileConfig.name : "公开 · 持续更新"}</span>
 					</header>
 					<div class="profile-readme__body">
 						{aboutData.quote && <p class="profile-readme__quote">“{aboutData.quote}”</p>}
@@ -262,7 +266,7 @@ const serverStats = [
 					</div>
 				</section>
 
-				<section class="profile-panel profile-side-panel profile-server-panel card-base" aria-labelledby="server-title" data-server-metrics data-server-endpoint={serverStatusEndpoint}>
+				{!scenes.about.enabled && <section class="profile-panel profile-side-panel profile-server-panel card-base" aria-labelledby="server-title" data-server-metrics data-server-endpoint={serverStatusEndpoint}>
 					<header class="profile-side-heading profile-server-heading">
 						<Icon is:inline name="material-symbols:cloud-outline" aria-hidden="true" />
 						<h2 id="server-title">站点状态</h2>
@@ -281,7 +285,7 @@ const serverStats = [
 						))}
 					</div>
 					<p class="profile-side-note server-note" data-server-note>读取公开部署信息 · 每 60 秒检查一次</p>
-				</section>
+				</section>}
 			</aside>
 		</div>
 
@@ -297,8 +301,8 @@ const serverStats = [
 			</div>
 		</footer>
 	</section>
+	</AboutContainer>
 </MainGridLayout>
-
 <script is:inline>
 	(() => {
 		const runtimeKey = "__azureCorridorAboutServerRuntime";
@@ -1414,6 +1418,118 @@ const serverStats = [
 		.profile-action:hover,
 		.project-card:hover {
 			transform: none;
+		}
+	}
+</style>
+<style>
+	dialog#about-full {
+		width: min(45rem, 92vw);
+		max-height: 86dvh;
+		margin: auto;
+		border: 0;
+		padding: 0;
+		border-radius: 1rem;
+		overflow: auto;
+		overscroll-behavior: contain;
+		background: var(--card-bg);
+		color: var(--content-regular);
+		box-shadow: 0 1rem 8rem #05142b54;
+	}
+	dialog#about-full[open] {
+		animation: unseal 0.35s ease-out;
+	}
+	dialog#about-full::backdrop {
+		background: #091f3c66;
+		backdrop-filter: blur(12px);
+	}
+	@keyframes unseal {
+		from {
+			opacity: 0;
+			translate: 0 1rem;
+		}
+	}
+	.letter-nav {
+		display: flex;
+		gap: clamp(0.7rem, 3vw, 2rem);
+		align-items: center;
+		position: sticky;
+		top: 0;
+		z-index: 3;
+		padding: 0.65rem 5%;
+		background: var(--card-bg);
+		border-bottom: 1px solid var(--line-divider);
+	}
+	.letter-nav button {
+		font-size: 0.94rem;
+		min-height: 2.7rem;
+		white-space: nowrap;
+		cursor: pointer;
+		color: var(--content-meta);
+	}
+	.letter-nav button[aria-pressed="true"] {
+		color: var(--content-regular);
+		font-weight: bold;
+		border-bottom: 2px solid var(--primary);
+	}
+	.letter-nav [data-dismiss] {
+		margin-left: auto;
+		font-size: 1.4rem;
+		width: 2.4rem;
+		display: grid;
+		place-items: center;
+	}
+	dialog .github-profile {
+		padding: 1.8rem 6% 2.2rem;
+	}
+	dialog .profile-layout {
+		grid-template-columns: 1fr;
+	}
+	dialog .profile-tabs,
+	dialog .profile-header,
+	dialog .profile-footer,
+	dialog[data-part="letter"] .profile-main > :not(.profile-readme),
+	dialog:not([data-part="letter"]) .profile-readme,
+	dialog:not([data-part="contact"]) .profile-sidebar,
+	dialog[data-part="contact"] .profile-main {
+		display: none;
+	}
+	dialog .profile-sidebar {
+		position: static;
+		grid-template-columns: 1fr;
+	}
+	dialog .profile-panel {
+		background: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+		padding: 0;
+	}
+	dialog .profile-readme {
+		font-family: "Songti SC", "STSong", serif;
+	}
+	dialog .profile-readme__body {
+		border-top: 0;
+		padding: 0;
+	}
+	dialog .profile-readme__quote {
+		background: none;
+		padding: 0;
+		border: 0;
+		font-size: 1.1rem;
+		font-weight: 500;
+		letter-spacing: 0.05em;
+		font-style: italic;
+	}
+	dialog .profile-markdown :global(p) {
+		font-size: 1.03rem;
+		line-height: 2;
+		letter-spacing: 0.035em;
+	}
+	dialog .profile-markdown {
+		color: var(--content-regular);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		dialog#about-full[open] {
+			animation: none;
 		}
 	}
 </style>

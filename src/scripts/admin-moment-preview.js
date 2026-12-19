@@ -21,10 +21,21 @@ export function momentPreviewSegments(value = '') {
 	return groupMomentImages({type:'root',children},'moment-preview').children;
 }
 
-export function setupMomentPreview({ CMS, h, styles }) {
+export function setupMomentPreview({ CMS, h, styles, createClass, onBody }) {
 	const markdown = CMS.getWidget('markdown');
 	CMS.registerPreviewStyle(styles, {raw:true});
-	CMS.registerWidget('moment-markdown', markdown.control, props => {
+	// Decap memoizes sibling controls. Publish only the current draft, even with preview closed.
+	const MomentControl = createClass && onBody ? createClass({
+		syncPhotos() {
+			onBody(this.props.value || "");
+		},
+		componentDidMount() { queueMicrotask(() => this.syncPhotos()); },
+		componentDidUpdate(prev) {
+			if (prev.value !== this.props.value) this.syncPhotos();
+		},
+		render() { return h(markdown.control, this.props); },
+	}) : markdown.control;
+	CMS.registerWidget('moment-markdown', MomentControl, props => {
 		const pieces=momentPreviewSegments(props.value || '');
 		return h('div', {className:'dynamic-content'}, ...pieces.map((piece,index)=>{
 			if (piece.type==='text') return h(markdown.preview,{...props,key:index,value:piece.value});

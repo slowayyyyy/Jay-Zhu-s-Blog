@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
+import MemoryDialog from "@/components/scenes/MemoryDialog.astro";
+import { getMemories } from "@/utils/memories";
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "@/config";
 import pagesCopy from "@/data/pages-copy.json";
@@ -7,11 +9,12 @@ import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/url-utils";
 import "@/styles/moment-gallery.css";
 
+const memories = new Map((await getMemories()).filter(m=>m.momentId).map(m=>[m.momentId,m]));
 const entries = (await getCollection("dynamic")).sort(
 	(a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.published.getTime() - a.data.published.getTime(),
 );
 const moments = await Promise.all(entries.map(async (entry) => ({
-	entry, Content: (await render(entry)).Content,
+	entry, memory: memories.get(entry.id), Content: (await render(entry)).Content,
 })));
 const formatter = new Intl.DateTimeFormat("zh-CN", {
 	// CMS stores wall-clock values without an offset; YAML loads them as UTC.
@@ -36,8 +39,8 @@ const {
 			<span>{moments.length} 条记录</span>
 		</header>
 		<div class="dynamic-feed" aria-label="说说时间线">
-			{moments.map(({ entry, Content }) => (
-				<article class:list={["dynamic-item", entry.data.pinned && "is-pinned"]} id={`moment-${entry.id}`}>
+			{moments.map(({ entry, memory, Content }) => (
+				<article data-memory={memory ? "" : undefined} class:list={["dynamic-item", entry.data.pinned && "is-pinned"]} id={`moment-${entry.id}`}>
 					<a class="dynamic-avatar" href={url("/about/")} aria-label={`关于${profileConfig.name}`}>
 						<img src={profileConfig.avatar} alt="" width="44" height="44" loading="lazy" />
 					</a>
@@ -47,6 +50,9 @@ const {
 							{entry.data.pinned && <span class="dynamic-pin"><Icon is:inline name="material-symbols:keep-rounded" />置顶</span>}
 						</div>
 						<div class="dynamic-content prose"><Content /></div>
+						{memory && <><button class="memory-entry" data-memory-open>
+							<Icon is:inline name="material-symbols:photo-library"/>展开回忆{memory.track && <span>♫　{memory.track.name}</span>}
+						</button><MemoryDialog memory={memory}/></>}
 						<footer class="dynamic-meta">
 							<div class="dynamic-meta-text">
 								<a href={`#moment-${entry.id}`}><time datetime={entry.data.published.toISOString()}>{formatter.format(entry.data.published)}</time></a>
@@ -68,6 +74,9 @@ const {
 </MainGridLayout>
 
 <style>
+	.memory-entry{display:flex;align-items:center;gap:.5rem;color:var(--feed-accent);font-size:.86rem;cursor:pointer;margin-top:.5rem;min-height:2.4rem;max-width:100%;white-space:nowrap}
+	.memory-entry span{opacity:.9;overflow:hidden;text-overflow:ellipsis}
+	.memory-entry:hover{text-decoration:underline}
 	.dynamic-shell { --feed-accent: color-mix(in srgb, var(--primary) 52%, var(--content-regular));
 		--feed-muted: color-mix(in srgb, var(--content-regular) 70%, var(--card-bg));
 		padding: clamp(1.1rem, 2.5vw, 2.2rem);

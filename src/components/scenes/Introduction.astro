@@ -1,0 +1,570 @@
+---
+import { Icon } from "astro-icon/components";
+import { cropStyle } from "@/lib/music-library.mjs";
+import scenes from "@/data/scenes.json";
+import { findTrack } from "@/utils/memories";
+import SceneTrack from "./SceneTrack.astro";
+
+const about = scenes.about;
+const questions = (about.questions || []).filter(q=>q.question?.trim() && q.answer?.trim());
+const placement = (crop: typeof about.desktop) =>
+	cropStyle(crop) + ";transform-origin:" + (crop.positionX ?? 50) + "% " + (crop.positionY ?? 50) + "%";
+const mobile = about.mobile?.src ? about.mobile : about.desktop;
+---
+{about.enabled && <jay-intro data-motion={String(about.motion !== false)} style={`--shade:${Math.max(.18,Math.min(.9,(about.shade ?? 50)/100))}`}>
+	<div class="landscape" aria-hidden="true">
+		{about.desktop?.src && <img class="intro-view wide" src={about.desktop.src} alt="" style={placement(about.desktop)} fetchpriority="high"/>}
+		{mobile?.src && <img class="intro-view small" src={mobile.src} alt="" style={placement(mobile)} />}
+		{questions.map((q,i)=>q.backdrop?.src && <img class="intro-view response-art" data-art={i} data-src={q.backdrop.src} alt="" style={placement(q.backdrop)}/>)}
+		<div class="dapple">{Array.from({length:18},(_,i)=><i style={`left:${(i*31)%99}%;top:${(i*57)%97}%;animation-delay:-${(i*7)%19}s;animation-duration:${13+i%7}s`}/>)}</div>
+	</div>
+	<header>
+		<a href="/" class="leave"><Icon is:inline name="material-symbols:arrow-back-rounded"/>{about.backLabel || "回到回廊"}</a>
+		<div>
+			<button class="letter" type="button" aria-haspopup="dialog" aria-controls="about-full"><Icon is:inline name="material-symbols:mail-outline-rounded"/>{about.fullLabel || "读一封信"}</button>
+			<button class="view" type="button" aria-pressed="false" aria-label="只看风景" title="只看风景"><Icon is:inline name="material-symbols:open-in-full-rounded"/><Icon is:inline name="material-symbols:close-rounded"/></button>
+		</div>
+	</header>
+	<div class="chapter">
+		<div class="story">
+			<div data-menu>
+				{about.kicker && <div class="ornament"><i />{about.kicker}</div>}
+				<h1>{about.greeting}</h1>
+				<p>{about.opening}</p>
+				<div class="choices">
+					{questions.map((q,i)=><button data-ask={i} type="button">
+						<span aria-hidden="true">✧</span>{q.question}<Icon is:inline name="material-symbols:arrow-forward-rounded"/>
+					</button>)}
+				</div>
+			</div>
+			{questions.map((q,i)=>{
+				const track=findTrack(q.track);
+				return <div data-reply hidden>
+					<div class="ornament"><i />{String(i+1).padStart(2,"0")}　/　{String(questions.length).padStart(2,"0")}</div>
+					<h2 tabindex="-1">{q.question}</h2>
+					<p>{q.answer}</p>
+					{track && <SceneTrack track={track}/>}
+					{q.label && /^(?:\/(?!\/)|https?:\/\/)/i.test(q.href || "") && <a class="visit" href={q.href}>{q.label}<Icon is:inline name="material-symbols:north-east-rounded"/></a>}
+					<div class="branches">
+						<button type="button" data-again><Icon is:inline name="material-symbols:arrow-back-rounded"/>{about.againLabel || "换个话题"}</button>
+						{questions.length>1 && <button type="button" data-ask={(i+1)%questions.length}>{about.nextLabel || "下一问"}<Icon is:inline name="material-symbols:arrow-forward-rounded"/></button>}
+					</div>
+				</div>
+			})}
+		</div>
+	</div>
+</jay-intro>}
+<script>
+	class JayIntro extends HTMLElement {
+		bindings?: AbortController;
+		connectedCallback() {
+			this.bindings = new AbortController();
+			const { signal } = this.bindings;
+			const menu = this.querySelector<HTMLElement>("[data-menu]")!;
+			const view = this.querySelector<HTMLButtonElement>(".view")!;
+			const chapter = this.querySelector<HTMLElement>(".chapter")!;
+			let current = -1;
+			const answer = (n: number) => {
+				const last = current;
+				current = n;
+				menu.hidden = n !== -1;
+				this.querySelectorAll<HTMLElement>("[data-reply]").forEach((reply, i) => {
+					reply.hidden = i !== n;
+					if (n === i) reply.querySelector("h2")?.focus({ preventScroll: true });
+				});
+				this.querySelectorAll<HTMLImageElement>("[data-art]").forEach((img) => {
+					const on = Number(img.dataset.art) === n;
+					if (on && !img.src) img.src = img.dataset.src!;
+					img.classList.toggle("shown", on);
+				});
+				chapter.scrollTop = 0;
+				if (n === -1) menu.querySelectorAll("button")[last]?.focus({ preventScroll: true });
+			};
+			const scenery = () => {
+				const on = this.classList.toggle("only-view");
+				view.setAttribute("aria-pressed", String(on));
+				view.title = on ? "回到对话" : "只看风景";
+				view.setAttribute("aria-label", view.title);
+				chapter.inert = on;
+			};
+			// Both the scene and its letter are replaced during client-side navigation.
+			const read = (dialog: HTMLDialogElement, part: string) => {
+				dialog.dataset.part = part;
+				dialog.querySelectorAll<HTMLButtonElement>(".letter-nav [data-part]").forEach((tab) => {
+					tab.setAttribute("aria-pressed", String(tab.dataset.part === part));
+				});
+				dialog.scrollTop = 0;
+			};
+			document.addEventListener(
+				"click",
+				(event) => {
+					const target = event.target as Element;
+					const dialog = target.closest<HTMLDialogElement>("dialog#about-full");
+					if (!dialog) return;
+					if (target.closest("[data-dismiss]")) dialog.close();
+					const tab = target.closest<HTMLButtonElement>(".letter-nav button[data-part]");
+					if (tab?.dataset.part) read(dialog, tab.dataset.part);
+				},
+				{ signal },
+			);
+			this.addEventListener(
+				"click",
+				(event) => {
+					const button = (event.target as Element).closest("button");
+					if (!button) return;
+					if (button.dataset.ask !== undefined) answer(Number(button.dataset.ask));
+					if (button.hasAttribute("data-again")) answer(-1);
+					if (button === view) scenery();
+					if (button.matches(".letter")) {
+						const letter = document.querySelector<HTMLDialogElement>("dialog#about-full");
+						if (!letter) return;
+						read(letter, "letter");
+						letter.showModal();
+					}
+				},
+				{ signal },
+			);
+			document.addEventListener(
+				"keydown",
+				(event) => {
+					if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+					if (chapter.inert) scenery();
+					else if (current !== -1) answer(-1);
+				},
+				{ signal },
+			);
+		}
+		disconnectedCallback() {
+			this.bindings?.abort();
+		}
+	}
+	if (!customElements.get("jay-intro")) customElements.define("jay-intro", JayIntro);
+</script>
+<style>
+	:global(html:has(jay-intro)),
+	:global(body:has(jay-intro)) {
+		overflow: hidden !important;
+		background: #183351 !important;
+	}
+	:global(
+		body:has(jay-intro)
+			:is(
+				#top-row,
+				#home-navigation-trigger,
+				#back-to-top-btn,
+				#back-to-home-btn,
+				#main-grid > .footer,
+				#canvas_sakura,
+				#floating-toc-wrapper,
+				.reading-progress-bar,
+				#spine-model-container
+			)
+	) {
+		display: none !important;
+	}
+	:global(body:has(jay-intro) #scene-panel) {
+		position: fixed;
+		inset: 0;
+		z-index: 90;
+	}
+	jay-intro {
+		position: relative;
+		display: block;
+		isolation: isolate;
+		overflow: hidden;
+		width: 100%;
+		height: 100dvh;
+		color: #fff;
+		background: #224567;
+		--edge: clamp(1.5rem, 4.7vw, 6rem);
+		font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+	}
+	.landscape,
+	.intro-view,
+	.dapple,
+	jay-intro:before {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		width: 100%;
+		pointer-events: none;
+	}
+	.landscape {
+		z-index: -2;
+		overflow: hidden;
+	}
+	.intro-view {
+		object-fit: cover;
+	}
+	.small {
+		display: none;
+	}
+	.response-art {
+		opacity: 0;
+		transition: opacity 0.9s;
+	}
+	.shown {
+		opacity: 1;
+	}
+	jay-intro:before {
+		content: "";
+		z-index: -1;
+		background:
+			linear-gradient(
+				90deg,
+				rgba(9, 31, 57, calc(var(--shade) + 0.25)),
+				rgba(15, 44, 78, var(--shade)) 37%,
+				transparent 69%
+			),
+			linear-gradient(180deg, #09234183, transparent 24%, transparent 66%, #0b203659);
+		transition: opacity 0.65s;
+	}
+	header,
+	header > div,
+	a,
+	button,
+	.ornament,
+	.branches {
+		display: flex;
+		align-items: center;
+	}
+	header {
+		position: absolute;
+		inset: 0 0 auto;
+		justify-content: space-between;
+		z-index: 2;
+		padding: calc(1.5rem + env(safe-area-inset-top)) var(--edge) 0;
+		font:
+			500 0.94rem/1.5 -apple-system,
+			"PingFang SC",
+			sans-serif;
+		letter-spacing: 0.07em;
+	}
+	header > div {
+		gap: 2rem;
+	}
+	button,
+	a {
+		color: inherit;
+		cursor: pointer;
+		min-height: 2.85rem;
+		gap: 0.62rem;
+		text-shadow: 0 2px 10px #05152882;
+		transition:
+			opacity 0.3s,
+			color 0.25s;
+	}
+	button:focus-visible,
+	a:focus-visible {
+		outline: 2px solid white;
+		outline-offset: 4px;
+	}
+	button:hover,
+	a:hover {
+		color: #fff3ca;
+	}
+	.view {
+		width: 2.85rem;
+		justify-content: center;
+	}
+	.view[aria-pressed="false"] :global(svg:last-child),
+	.view[aria-pressed="true"] :global(svg:first-child) {
+		display: none;
+	}
+	:global(jay-intro) :global(svg) {
+		font-size: 1.35rem;
+	}
+	.chapter {
+		height: 100%;
+		overflow: auto;
+		padding: calc(7rem + env(safe-area-inset-top)) 0 4rem;
+		display: flex;
+		align-items: safe center;
+		scrollbar-width: thin;
+		transition:
+			opacity 0.42s,
+			translate 0.45s;
+	}
+	.story {
+		width: min(47vw, 42rem);
+		margin-left: 9vw;
+		overflow-wrap: anywhere;
+		text-shadow: 0 2px 18px #05183250;
+	}
+	.ornament {
+		gap: 1.2rem;
+		font-size: 1rem;
+		letter-spacing: 0.35em;
+		color: #f9edcf;
+	}
+	.ornament i {
+		height: 1px;
+		width: 4rem;
+		background: linear-gradient(90deg, #f9edcf00, #f9edcf);
+		position: relative;
+	}
+	.ornament i:after {
+		content: "";
+		position: absolute;
+		right: 0;
+		top: -3px;
+		width: 7px;
+		height: 7px;
+		background: #f9edcf;
+		transform: rotate(45deg);
+	}
+	h1,
+	h2 {
+		margin: 1.2rem 0 1rem;
+		color: inherit;
+		font:
+			600 clamp(2.5rem, 4.45vw, 5.4rem)/1.34 "Songti SC",
+			"STSong",
+			serif;
+		letter-spacing: 0.025em;
+		text-wrap: balance;
+	}
+	h2 {
+		font-size: clamp(2rem, 3.35vw, 3.8rem);
+		outline: 0;
+	}
+	p {
+		font-size: clamp(1.03rem, 1.25vw, 1.36rem);
+		line-height: 2;
+		letter-spacing: 0.065em;
+		white-space: pre-line;
+		max-width: 31em;
+	}
+	.choices {
+		margin-top: clamp(2rem, 6vh, 5rem);
+		width: min(24rem, 100%);
+	}
+	.choices button {
+		font-size: 1.14rem;
+		letter-spacing: 0.09em;
+		text-align: left;
+		width: 100%;
+		position: relative;
+		min-height: 3.7rem;
+		padding: 0.7rem 0.5rem;
+		gap: 1.15rem;
+		transition:
+			padding 0.32s,
+			color 0.32s;
+	}
+	.choices button:after {
+		content: "";
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		height: 1px;
+		background: linear-gradient(90deg, #fff6, #fff2 80%, transparent);
+	}
+	.choices span {
+		font-size: 1.2rem;
+		color: #ffebbf;
+	}
+	.choices :global(svg) {
+		margin-left: auto;
+		opacity: 0.6;
+		transition: translate 0.28s;
+	}
+	.choices button:is(:hover, :focus-visible) {
+		padding-left: 1.3rem;
+		background: linear-gradient(90deg, transparent, #fff2, transparent);
+	}
+	.choices button:hover :global(svg) {
+		translate: 4px;
+	}
+	.visit,
+	.branches {
+		font-size: 1rem;
+		letter-spacing: 0.07em;
+		margin-top: 1.5rem;
+		width: fit-content;
+	}
+	.visit {
+		color: #fff2c7;
+		border-bottom: 1px solid #ffefc877;
+	}
+	.branches {
+		margin-top: 3.2rem;
+		gap: 2.6rem;
+	}
+	.story :global(scene-track) {
+		margin-top: 1.65rem;
+		font-family: -apple-system, sans-serif;
+	}
+	.only-view .chapter,
+	.only-view .leave,
+	.only-view .letter,
+	.only-view:before,
+	.only-view .dapple {
+		opacity: 0;
+		visibility: hidden;
+	}
+	.only-view .view {
+		background: #122b476b;
+		border-radius: 50%;
+	}
+	.dapple i {
+		position: absolute;
+		background: #fff6cf;
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		box-shadow: 0 0 9px 3px #ffd98986;
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-motion="true"] .dapple i {
+			animation-name: drift;
+			animation-iteration-count: infinite;
+		}
+		[data-motion="true"] .landscape {
+			animation: breeze 24s ease-in-out infinite alternate;
+		}
+		[data-motion="true"] [data-menu],
+		[data-motion="true"] [data-reply] {
+			animation: arrive 0.6s ease-out;
+		}
+		[data-motion="true"] .choices button {
+			animation: arrive 0.6s 0.13s backwards;
+		}
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(0.75rem);
+		}
+	}
+	@keyframes breeze {
+		to {
+			transform: scale(1.045);
+		}
+	}
+	@keyframes drift {
+		0%,
+		100% {
+			opacity: 0;
+			translate: 0 2rem;
+		}
+		45% {
+			opacity: 0.7;
+		}
+		90% {
+			opacity: 0;
+			translate: -5rem -8rem;
+		}
+	}
+	@media (max-width: 850px) and (orientation: portrait) {
+		.wide {
+			display: none;
+		}
+		.small {
+			display: block;
+		}
+		.intro-view {
+			height: 70%;
+			mask-image: linear-gradient(black 62%, transparent);
+		}
+		jay-intro:before {
+			background: linear-gradient(
+				#06182e90,
+				transparent 19%,
+				transparent 24%,
+				rgba(8, 33, 59, var(--shade)) 43%,
+				#0c2643eb 70%,
+				#0c2138
+			);
+		}
+		header {
+			padding-top: calc(0.6rem + env(safe-area-inset-top));
+			font-size: 0.94rem;
+		}
+		header > div {
+			gap: 0.95rem;
+		}
+		.chapter {
+			align-items: safe end;
+			padding: 35svh 0 calc(4svh + env(safe-area-inset-bottom));
+			mask-image: linear-gradient(transparent 3.7rem, #000 6.5rem);
+		}
+		.story {
+			width: auto;
+			flex: 1;
+			min-width: 0;
+			margin: 0 7.5vw;
+		}
+		.ornament {
+			font-size: 0.94rem;
+		}
+		.ornament i {
+			width: 2.35rem;
+		}
+		h1,
+		h2 {
+			font-size: clamp(2rem, 7.9vw, 3.25rem);
+			margin: 0.7rem 0;
+		}
+		p {
+			font-size: 1.04rem;
+			line-height: 1.75;
+		}
+		.choices {
+			margin-top: 1.5rem;
+			width: 100%;
+		}
+		.choices button {
+			min-height: 3.4rem;
+			font-size: 1.12rem;
+		}
+		.branches {
+			margin-top: 1.5rem;
+		}
+	}
+	@media (max-height: 540px) and (orientation: landscape) {
+		header {
+			padding-top: 0.35rem;
+		}
+		h1,
+		h2 {
+			font-size: 1.8rem;
+			margin: 0.35rem 0;
+		}
+		p {
+			line-height: 1.5;
+			font-size: 1rem;
+		}
+		.choices button {
+			font-size: 0.98rem;
+			padding: 0.25rem;
+		}
+		.chapter {
+			padding: 4.5rem 0 0.75rem;
+			mask-image: linear-gradient(transparent 3rem, #000 4.5rem);
+		}
+		.choices {
+			margin-top: 0.8rem;
+		}
+		.choices button {
+			min-height: 2.65rem;
+		}
+	}
+	@media (max-height: 620px) and (orientation: portrait) {
+		.chapter {
+			padding-top: 32svh;
+		}
+		.choices {
+			margin-top: 1rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.response-art,
+		.chapter,
+		.choices button {
+			transition: none;
+		}
+	}
+</style>

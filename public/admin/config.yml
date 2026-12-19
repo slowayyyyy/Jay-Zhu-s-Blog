@@ -195,6 +195,14 @@ collections:
         widget: moment-markdown
         hint: 可连续粘贴或插入多张图片，选填图片说明。右侧预览与前台共用多图网格：单图保留比例，2 张并排，4 张两行，其余三列。HEIC/HEIF 自动转 JPEG。图片间插入文字即可分组。
 
+      - { label: 收入音乐回忆相册, name: memoryEnabled, widget: boolean, default: false, required: false, hint: 开启并选择下方照片后，访客可在说说与相册打开回忆。关闭后同步从相册和首页精选撤下。 }
+      - { label: 回忆标题, name: memoryTitle, widget: string, required: false, hint: 留空使用正文第一段。 }
+      - { label: 收录照片与封面, name: memoryPhotos, widget: memory-photos, required: false, hint: 仅收录选中的照片。原图从正文移除后同步撤下。 }
+      - { label: 配乐模式, name: memoryMode, widget: select, options: [{ label: 单曲, value: single }, { label: 歌单, value: playlist }], default: single, hint: 只有所选模式生效，切换时保留另一种模式的选曲。 }
+      - { label: 单曲配乐, name: memoryTrack, widget: music-track-picker, multiple: false, required: false, hint: 单曲模式使用。留空时仅展示照片。 }
+      - { label: 歌单曲目, name: memoryTracks, widget: music-track-picker, multiple: true, ordered: true, required: false, hint: 按勾选顺序收录，可上下调整。隐藏歌曲自动跳过。 }
+      - { label: 歌单默认播放方式, name: memoryOrder, widget: select, options: [{ label: 顺序循环, value: list }, { label: 随机播放, value: random }], default: list, required: false }
+
   - name: category_settings
     label: 文章分区
     label_singular: 分区
@@ -1030,29 +1038,109 @@ collections:
               - { label: 标题, name: title, widget: string }
               - { label: 链接, name: href, widget: string }
 
-      - label: 关于我 · 正文与头图文案
+      - label: 首页精选与关于我对话
+        name: scenes
+        file: src/data/scenes.json
+        format: json
+        description: 选择首页第二屏的内容，设置关于我的全屏场景和对话。长文在「关于我 · 信件正文与资料」中修改。
+        fields:
+          - label: 首页第二屏
+            name: home
+            widget: object
+            fields:
+              - { label: 展示内容, name: source, widget: scene-source, required: false, hint: 选公开文章或已收录的音乐回忆。新内容发布并构建后刷新后台即可选择。 }
+              - { label: 小标题, name: label, widget: string, required: false }
+              - { label: 打开回忆的按钮文字, name: action, widget: string, required: false }
+          - label: 关于我 · 初次见面
+            name: about
+            widget: object
+            fields:
+              - { label: 启用全屏对话, name: enabled, widget: boolean, default: true, hint: 关闭后恢复原资料页。 }
+              - { label: 背景呼吸与光点, name: motion, widget: boolean, default: true, required: false }
+              - { label: 背景遮罩强度（%）, name: shade, widget: number, value_type: int, min: 18, max: 90, default: 50 }
+              - { label: 桌面背景与取景, name: desktop, widget: image-crop, preview_aspect: "16 / 9", crop_hint: 问答在左侧，建议把人物放在右侧。 }
+              - { label: 手机背景与取景, name: mobile, widget: image-crop, preview_aspect: "2 / 3", required: false, crop_hint: 建议把脸放在上半部，留空沿用桌面背景。 }
+              - { label: 开场小标题, name: kicker, widget: string, required: false }
+              - { label: 欢迎标题, name: greeting, widget: string }
+              - { label: 开场白, name: opening, widget: text }
+              - { label: 返回首页按钮, name: backLabel, widget: string, required: false }
+              - { label: 切换问题按钮, name: nextLabel, widget: string, required: false }
+              - { label: 返回问题列表按钮, name: againLabel, widget: string, required: false }
+              - { label: 读信按钮, name: fullLabel, widget: string, required: false }
+              - label: 问答与关联内容
+                name: questions
+                widget: list
+                required: false
+                summary: "{{fields.question}}"
+                fields:
+                  - { label: 问题, name: question, widget: string }
+                  - { label: 回答, name: answer, widget: text }
+                  - { label: 链接文字, name: label, widget: string, required: false }
+                  - { label: 跳转地址, name: href, widget: string, required: false, hint: 可填站内路径如 /music/ 或完整 https 网址。 }
+                  - { label: 回答时切换的背景（可选）, name: backdrop, widget: image-crop, preview_aspect: "16 / 9", required: false, crop_hint: 仅在选中此问题时显示。留空沿用开场图。 }
+                  - { label: 关联歌曲, name: track, widget: music-track-picker, multiple: false, required: false }
+
+      - label: 关于我 · 信件正文与资料
         name: about
         file: src/content/spec/about.md
         format: frontmatter
         editor:
           preview: true
-        description: 编辑 /about/ 页面的顶部头图文案、引言、README 长正文与结尾；头像和联系方式在上方“个人资料与项目卡片”修改。
+        description: 全屏对话里点击「读一封信」可查看自述。身份标签和结尾用于关闭全屏后的资料页。项目、兴趣与联系方式在「个人资料与项目卡片」修改。
         fields:
           - { label: 页面名称与顶部眉题, name: heroTitle, widget: string }
           - { label: 关于页身份标签, name: roleLabel, widget: string, required: false }
           - { label: 关于页副标题介绍, name: heroSubtitle, widget: text }
-          - { label: README 上方引言, name: quote, widget: text, required: false }
+          - { label: 信件引言, name: quote, widget: text, required: false }
           - { label: 兴趣方向介绍, name: interestsIntro, widget: text, required: false }
           - { label: 技术轨迹说明, name: stackNote, widget: text, required: false }
           - { label: 结尾标题, name: closingTitle, widget: string }
           - { label: 结尾说明, name: closingText, widget: text, required: false }
-          - { label: README 正文, name: body, widget: richtext }
+          - { label: 信件正文, name: body, widget: richtext }
+
+      - label: 音乐记忆馆与相册
+        name: memory_albums
+        file: src/data/memory-albums.json
+        format: json
+        editor:
+          preview: true
+        description: 可独立建册，无需发表说说。拖动相册调整顺序，第一本可见相册为入馆展示。发布构建后，刷新后台可在「首页精选与关于我对话」选作首页第二屏。
+        fields:
+          - { label: 记忆馆名称, name: title, widget: string }
+          - { label: 馆内寄语, name: subtitle, widget: string, required: false }
+          - { label: 打开按钮文字, name: openLabel, widget: string }
+          - label: 音乐回忆
+            name: memories
+            widget: list
+            required: false
+            summary: "{{fields.title}} · {{fields.date}}"
+            fields:
+              - { label: 内部编号, name: id, widget: hidden, required: false }
+              - { label: 隐藏这本相册, name: hidden, widget: boolean, default: false, required: false, hint: 同时从首页和画廊撤下。已上传的照片仍在素材库中。 }
+              - { label: 相册标题, name: title, widget: string }
+              - { label: 日期或时间范围, name: date, widget: string, required: false }
+              - { label: 地点, name: location, widget: string, required: false }
+              - { label: 卷首语, name: intro, widget: text, required: false }
+              - { label: 配乐模式, name: mode, widget: select, options: [{ label: 单曲, value: single }, { label: 歌单, value: playlist }], default: single, hint: 只有所选模式生效，切换时保留另一种模式的选曲。 }
+              - { label: 单曲配乐, name: track, widget: music-track-picker, multiple: false, required: false, hint: 单曲模式使用。留空时仅展示照片。 }
+              - { label: 歌单曲目, name: tracks, widget: music-track-picker, multiple: true, ordered: true, required: false, hint: 按勾选顺序收录，可上下调整。隐藏歌曲自动跳过。 }
+              - { label: 歌单默认播放方式, name: order, widget: select, options: [{ label: 顺序循环, value: list }, { label: 随机播放, value: random }], default: list, required: false }
+              - label: 照片与图注
+                name: photos
+                widget: list
+                min: 1
+                summary: "{{fields.caption}}"
+                hint: 拖动改变翻页顺序，第一张即封面。建议使用 JPG、WebP 或 PNG。
+                fields:
+                  - { label: 照片, name: src, widget: image-crop, source_only: true, crop_hint: 保留原图比例。可从素材库选择，也可上传 HEIC、JPG、PNG 或 WebP。 }
+                  - { label: 图注, name: caption, widget: string, required: false }
+                  - { label: 拍摄日期与时间, name: date, widget: string, required: false }
 
       - label: 画廊与相册
         name: gallery
         file: src/data/gallery.json
         format: json
-        description: 管理 /gallery/ 画廊页面的标题、瀑布流列宽，以及每个相册的封面、照片列表与访问密码。
+        description: 编辑画廊标题和普通相册。音乐回忆请在「音乐记忆馆与相册」中管理，也可以从「说说动态」收录。
         fields:
           - { label: 页面标题, name: title, widget: string }
           - { label: 页面介绍, name: description, widget: text }
@@ -1060,6 +1148,7 @@ collections:
           - label: 相册列表
             name: albums
             widget: list
+            required: false
             summary: "{{fields.name}} · {{fields.id}}"
             fields:
               - { label: 相册标识, name: id, widget: string, hint: 只用英文、数字和短横线（如 campus-2026），发布后不要随意修改。 }

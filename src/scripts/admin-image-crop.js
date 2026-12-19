@@ -3,6 +3,8 @@ const readFieldOption = (field, name, fallback) => {
 	return value ?? fallback;
 };
 
+const savesSourceOnly = (field) => readFieldOption(field, "source_only", false);
+
 const readValue = (value, name) => value?.get?.(name) ?? value?.[name];
 
 const unwrapCropValue = (value) => {
@@ -127,7 +129,9 @@ export function setupImageCropWidget({
 			}
 		},
 
+
 		setCropValue(patch) {
+			if (savesSourceOnly(this.props.field)) return this.props.onChange(patch.src);
 			this.props.onChange({
 				...normalizeCropValue(this.props.value),
 				...patch,
@@ -153,20 +157,20 @@ export function setupImageCropWidget({
 			if (this.state.localPreviewUrl?.startsWith("blob:")) {
 				URL.revokeObjectURL(this.state.localPreviewUrl);
 			}
-			this.props.onChange(selectLibraryImage(this.props.value, image.src));
-			this.setState({ localPreviewUrl: "", previewError: false, error: "" });
-			showStatus?.(
-				`已选用“${image.name}”。调整取景后保存站点设置。`,
-				"success",
-				4200,
+			this.props.onChange(
+				savesSourceOnly(this.props.field)
+					? image.src
+					: selectLibraryImage(this.props.value, image.src),
 			);
+			this.setState({ localPreviewUrl: "", previewError: false, error: "" });
+			showStatus?.(`已选用“${image.name}”，请保存当前页面。`, "success", 4200);
 		},
 
 		async handleFileChange(event) {
 			const file = event.target.files?.[0];
 			event.target.value = "";
 			if (!file) return;
-			if (!file.type?.startsWith("image/")) {
+			if (!file.type?.startsWith("image/") && !/\.hei[cf]$/i.test(file.name)) {
 				this.setState({ error: "请选择 JPG、PNG、WebP、GIF 等图片文件。" });
 				return;
 			}
@@ -181,17 +185,22 @@ export function setupImageCropWidget({
 				localPreviewUrl,
 				previewError: false,
 			});
-			showStatus?.("正在上传取景图片，请不要关闭页面…", "pending");
+			showStatus?.("正在上传图片，请不要关闭页面…", "pending");
 
 			try {
 				const uploadedUrl = await uploadImage(file);
 				this.setCropValue({ src: uploadedUrl });
-				this.setState({ uploading: false, error: "" });
-				showStatus?.(
-					"图片已上传。调整取景后，再保存站点设置。",
-					"success",
-					4200,
-				);
+				// HEIC is converted during upload. Keep the local blob for other images.
+				const converted =
+					/\.hei[cf]$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type);
+				if (converted) URL.revokeObjectURL(localPreviewUrl);
+				this.setState({
+					uploading: false,
+					error: "",
+					localPreviewUrl: converted ? "" : localPreviewUrl,
+					previewError: false,
+				});
+				showStatus?.("图片已上传，请保存当前页面。", "success", 4200);
 			} catch (error) {
 				const message =
 					error?.message === "local_preview_upload_unavailable"
@@ -374,6 +383,7 @@ export function setupImageCropWidget({
 
 		render() {
 			const value = normalizeCropValue(this.props.value);
+			const sourceOnly = savesSourceOnly(this.props.field);
 			const previewSource = this.state.localPreviewUrl || value.src;
 			const aspectRatio = readFieldOption(
 				this.props.field,
@@ -416,7 +426,7 @@ export function setupImageCropWidget({
 								style: {
 									width: "100%",
 									height: "100%",
-									objectFit: "cover",
+									objectFit: sourceOnly ? "contain" : "cover",
 									objectPosition: `${value.positionX}% ${value.positionY}%`,
 									transform: `scale(${value.zoom})`,
 									transformOrigin: `${value.positionX}% ${value.positionY}%`,
@@ -438,16 +448,17 @@ export function setupImageCropWidget({
 									? "图片无法加载。请从已有素材中重新选择，或检查图片路径。"
 									: "从已有素材中选择，或从 Mac 上传图片",
 							),
-					h("div", {
-						"aria-hidden": true,
-						style: {
-							position: "absolute",
-							inset: "10%",
-							border: "1px dashed rgba(255,255,255,.78)",
-							boxShadow: "0 0 0 999px rgba(8,23,31,.12)",
-							pointerEvents: "none",
-						},
-					}),
+					!sourceOnly &&
+						h("div", {
+							"aria-hidden": true,
+							style: {
+								position: "absolute",
+								inset: "10%",
+								border: "1px dashed rgba(255,255,255,.78)",
+								boxShadow: "0 0 0 999px rgba(8,23,31,.12)",
+								pointerEvents: "none",
+							},
+						}),
 				),
 				h(
 					"p",
@@ -500,29 +511,31 @@ export function setupImageCropWidget({
 						this.state.uploading ? "正在上传…" : "从 Mac 上传新图片",
 						h("input", {
 							type: "file",
-							accept: "image/jpeg,image/png,image/webp,image/gif,image/avif",
+							accept:
+								"image/jpeg,image/png,image/webp,image/gif,image/avif,.heic,.heif",
 							disabled: this.state.uploading,
 							onChange: this.handleFileChange,
 							style: { display: "none" },
 						}),
 					),
-					h(
-						"button",
-						{
-							type: "button",
-							onClick: () =>
-								this.setCropValue({ positionX: 50, positionY: 50, zoom: 1 }),
-							style: {
-								padding: "9px 13px",
-								border: "1px solid #b9c8ce",
-								borderRadius: "8px",
-								background: "#fff",
-								color: "#304047",
-								cursor: "pointer",
+					!sourceOnly &&
+						h(
+							"button",
+							{
+								type: "button",
+								onClick: () =>
+									this.setCropValue({ positionX: 50, positionY: 50, zoom: 1 }),
+								style: {
+									padding: "9px 13px",
+									border: "1px solid #b9c8ce",
+									borderRadius: "8px",
+									background: "#fff",
+									color: "#304047",
+									cursor: "pointer",
+								},
 							},
-						},
-						"恢复居中",
-					),
+							"恢复居中",
+						),
 				),
 				this.state.galleryOpen ? this.renderLibrary() : null,
 				h(
@@ -550,19 +563,20 @@ export function setupImageCropWidget({
 						},
 					}),
 				),
-				h(
-					"div",
-					{
-						style: {
-							display: "grid",
-							gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
-							gap: "14px",
+				!sourceOnly &&
+					h(
+						"div",
+						{
+							style: {
+								display: "grid",
+								gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
+								gap: "14px",
+							},
 						},
-					},
-					this.renderRange("左右焦点", "positionX", 0, 100, 1, "%"),
-					this.renderRange("上下焦点", "positionY", 0, 100, 1, "%"),
-					this.renderRange("画面缩放", "zoom", 1, 2, 0.05, "×"),
-				),
+						this.renderRange("左右焦点", "positionX", 0, 100, 1, "%"),
+						this.renderRange("上下焦点", "positionY", 0, 100, 1, "%"),
+						this.renderRange("画面缩放", "zoom", 1, 2, 0.05, "×"),
+					),
 				this.state.error
 					? h(
 							"p",

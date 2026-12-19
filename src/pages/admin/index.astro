@@ -4,7 +4,18 @@ import { join } from "node:path";
 import mediaLibrary from "../../data/media-library.json";
 import { buildAdminImageLibrary } from "../../lib/admin-image-library.mjs";
 
-const initialPostStatuses = (await getCollection("posts")).map((post) => ({
+import { getMemories } from "@/utils/memories";
+
+const posts = await getCollection("posts");
+const sceneChoices = [
+	...(await getMemories()).map(item => ({
+		value: "memory:" + item.id, label: "回忆 · " + item.date + " · " + item.title,
+	})),
+	...posts.filter(post => !post.data.draft && !post.data.password).map(post => ({
+		value: "post:" + post.id, label: "文章 · " + post.data.title,
+	})),
+];
+const initialPostStatuses = posts.map((post) => ({
 	slug:
 		post.filePath
 			?.replaceAll("\\", "/")
@@ -39,7 +50,8 @@ const imageLibrary = await buildAdminImageLibrary(
 				<span class="cms-loading__pulse" aria-hidden="true"></span>
 			</div>
 		</div>
-		<script define:vars={{ initialPostStatuses, imageLibrary }} is:inline>
+		<script define:vars={{ initialPostStatuses, imageLibrary, sceneChoices }} is:inline>
+			window.__JAY_SCENE_CHOICES__ = sceneChoices;
 			window.__JAY_INITIAL_POST_STATUSES__ = initialPostStatuses;
 			window.__JAY_IMAGE_LIBRARY__ = imageLibrary;
 		</script>

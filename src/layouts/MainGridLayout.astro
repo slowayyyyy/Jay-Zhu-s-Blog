@@ -1220,6 +1220,7 @@ const hasMultipleImages =
 <div id="main-content-shell" class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${!(isBannerMode && isBackgroundEnabled) ? 'no-banner-layout' : ''}`} style={isFullscreenMode ? 'top: 0;' : `top: ${finalMainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative w-full xl:w-[92vw] max-w-(--page-width) mx-auto pointer-events-auto">
+        <div id="scene-panel" class="transition-swup-fade"><slot name="scene" /></div>
         <div id="main-grid"
           class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!sidebarConfig.mobileShowSidebar ? 'mobile-no-sidebar' : ''}`}
           data-sidebar-enable={sidebarLayoutConfig.enable ? "true" : "false"}
@@ -1397,4 +1398,22 @@ const hasMultipleImages =
     }
   }
 
+</style>
+
+<style is:global>
+	#scene-panel:has(> *) { scroll-margin-top: 5rem; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #top-row { position:fixed!important;inset:0 0 auto;height:4rem!important; }
+	@media (max-width: 850px) {
+		body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #back-to-home-btn { display:none!important; }
+	}
+	body:has(.inline-stage.expanded) :is(#top-row,#back-to-home-btn,#back-to-top-btn) { visibility:hidden!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #wallpaper-wrapper { visibility:hidden!important;height:0!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) :is(#wallpaper-wrapper,#canvas_sakura,welcome-toast),
+	body.home-nav-solid:has(#scene-panel > .home-feature) welcome-toast { display:none!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #main-content-shell { position:static!important;top:0!important;margin-top:0!important;padding-top:5rem!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #main-grid { transform:none!important;grid-template-columns:minmax(0,1fr)!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #main-grid>div:has(>#swup-container),
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #main-grid>.footer { grid-column:1/-1!important; }
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #main-grid>[id*="sidebar"],
+	body:has(#scene-panel > :is(jay-intro,.memory-shelf)) #category-bar-wrapper { display:none!important; }
 </style>

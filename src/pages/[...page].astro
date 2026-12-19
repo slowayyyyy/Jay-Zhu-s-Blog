@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from "astro";
 import { Icon } from "astro-icon/components";
 import Pagination from "@/components/common/Pagination.astro";
-import HomeBentoDeck from "@/components/features/HomeBentoDeck.astro";
+import HomeFeature from "@/components/scenes/HomeFeature.astro";
+import scenes from "@/data/scenes.json";
+import { getMemories } from "@/utils/memories";
 import PostPage from "@/components/layout/PostPage.astro";
 import { siteConfig } from "@/config";
 import homeBanner from "@/data/home-banner.json";
@@ -17,14 +19,15 @@ export const getStaticPaths = (async ({ paginate }) => {
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
 const { page } = Astro.props;
-const allPosts = page.currentPage === 1 ? await getSortedPosts() : [];
+const source = page.currentPage === 1 ? scenes.home.source || "" : "";
+const memory = source.startsWith("memory:") ? (await getMemories()).find(item => source === "memory:"+item.id) : undefined;
+const featuredPost = source.startsWith("post:") ? (await getSortedPosts()).find(post => !post.data.draft && !post.data.password && source === "post:"+post.id) : undefined;
+const listing = featuredPost ? {...page,data:page.data.filter(post => post.id !== featuredPost.id)} : page;
 const len = page.data.length;
 ---
 
 <MainGridLayout>
-  {page.currentPage === 1 && allPosts.length > 0 && (
-    <HomeBentoDeck posts={allPosts} />
-  )}
+  <HomeFeature slot="scene" memory={memory} post={featuredPost} />
   <header class="home-section-heading onload-animation">
     <div class="home-section-heading__left">
       <h2 class="home-section-heading__title">
@@ -36,7 +39,7 @@ const len = page.data.length;
       )}
     </div>
   </header>
-  <PostPage page={page} />
+  <PostPage page={listing} />
   {
     page.total > page.size && (
       <Pagination

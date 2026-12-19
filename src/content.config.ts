@@ -31,6 +31,14 @@ type PostData = {
 };
 
 type DynamicData = {
+	memoryEnabled?: boolean;
+	memoryTitle?: string;
+	memoryTrack?: string;
+	memoryMode?: string;
+	memoryTracks?: string[];
+	memoryOrder?: string;
+	memoryPhotos?: string[];
+
 	published: Date;
 	pinned: boolean;
 	location: string;
@@ -107,6 +115,13 @@ const dynamicCollection: DynamicCollection = defineCollection({
 		published: z.date(),
 		pinned: z.boolean().optional().default(false),
 		location: z.string().optional().default(""),
+		memoryEnabled: z.boolean().optional(),
+		memoryTitle: z.string().nullish().transform(v => v ?? ""),
+		memoryMode: z.string().nullish().transform(v => v ?? "single"),
+		memoryTracks: z.array(z.string()).nullish().transform(v => v ?? []),
+		memoryOrder: z.string().nullish().transform(v => v ?? "list"),
+		memoryTrack: z.string().nullish().transform(v => v ?? ""),
+		memoryPhotos: z.array(z.string()).nullish().transform(v => v ?? []),
 	}),
 });
 

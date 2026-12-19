@@ -31,3 +31,28 @@ test('CMS preview shares frontend one/two/four/nine-image layouts, keeps caption
 	assert.equal(pieces.length,3);assert.equal(pieces[1].value,'\n\nBetween\n\n');
 	assert.equal(momentPreviewSegments('```md\n![code](/not-image.jpg)\n```')[0].type,'text');
 });
+
+test('Album picker receives the draft without changing native Markdown control props', async () => {
+	const changes = [];
+	const control = {};
+	let editor;
+	const CMS = {
+		getWidget: () => ({ control }),
+		registerPreviewStyle() {},
+		registerWidget: (_, component) => { editor = component; },
+	};
+	setupMomentPreview({
+		CMS, h: (type, props) => ({type, props}),
+		createClass: methods => methods,
+		onBody: body => changes.push(body),
+	});
+	const props = { value: '![桌面](/uploads/desk.jpg)' };
+	const view = { ...editor, props };
+	assert.deepEqual(view.render(), {type: control, props});
+	view.componentDidMount();
+	await Promise.resolve();
+	view.componentDidUpdate(props);
+	view.props = { value: '' };
+	view.componentDidUpdate(props);
+	assert.deepEqual(changes, [props.value, '']);
+});

@@ -1,0 +1,267 @@
+---
+import { Icon } from "astro-icon/components";
+import type { CollectionEntry } from "astro:content";
+import scenes from "@/data/scenes.json";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+import type { Memory } from "@/utils/memories";
+import SceneTrack from "./SceneTrack.astro";
+import MemoryDialog from "./MemoryDialog.astro";
+interface Props {
+	memory?: Memory;
+	post?: CollectionEntry<"posts">;
+}
+const { memory, post } = Astro.props;
+const { home } = scenes;
+const photos: {preview: string; caption: string}[] =
+	memory?.photos.slice(0, 2) ||
+	(post?.data.image ? [{ preview: post.data.image, caption: post.data.title }] : []);
+---
+{(memory || post) && <section class="home-feature" data-memory>
+	<svg class="current" width="100%" height="100%" viewBox="0 0 1300 400" preserveAspectRatio="none" aria-hidden="true">
+		{Array.from({length:10},(_,i)=><path d={`M-50 ${220+i*14} Q 220 ${570-i*10} 655 ${265+i*6} T 1350 ${165+i*12}`} fill="none" stroke="currentColor" stroke-width=".9"/>)}
+	</svg>
+	<div class="leaf">
+		<div class="folio"><span>✦</span> {home.label} <i></i> {memory?.date || post?.data.published.toISOString().slice(0,10).replaceAll("-",".")}
+		{memory?.location && <span class="place"><Icon is:inline name="material-symbols:location-on-outline-rounded"/>{memory.location}</span>}</div>
+		<h2>{memory?.title || post?.data.title}</h2>
+		{memory?.track && <SceneTrack track={memory.track} memory={memory.songs.length>1 ? memory : undefined}/>}
+		{post && <p>{post.data.description}</p>}
+		{memory ? <button class="read" data-memory-open>{home.action||"展开回忆"}<Icon is:inline name="material-symbols:arrow-forward-rounded"/></button> :
+			post && <a class="read" href={getPostUrlBySlug(post.id)}>阅读全文 <Icon is:inline name="material-symbols:arrow-forward-rounded"/></a>}
+	</div>
+	{photos.length>0 && <div class:list={["stack",post && "article-stack"]}>
+		{photos.map(photo=><figure><img loading="lazy" src={photo.preview} alt={photo.caption}/><figcaption>{memory && photo.caption}</figcaption></figure>)}
+		{memory ? <button data-memory-open aria-label="打开照片"/> : post && <a href={getPostUrlBySlug(post.id)} aria-label="阅读全文"/>}
+	</div>}
+	{memory && <MemoryDialog memory={memory}/>}
+</section>}
+<style>
+	:global(body.is-home.immersive-home.enable-banner #main-content-shell:has(.home-feature)::before) {
+		content: "";
+		position: absolute;
+		inset: -8rem 0 auto;
+		height: 12rem;
+		pointer-events: none;
+		background: linear-gradient(transparent, var(--aiovtue-paper-bg) 67%, transparent);
+		opacity: 0;
+		transition: opacity 0.5s ease;
+	}
+	:global(
+		body.is-home.immersive-home.enable-banner.home-nav-solid
+			#main-content-shell:has(.home-feature)::before
+	) {
+		opacity: 1;
+	}
+
+	.home-feature {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		display: grid;
+		grid-template-columns: 1.08fr 1fr;
+		align-items: center;
+		gap: 1rem;
+		border-radius: 1.45rem;
+		margin: 0 1rem 2rem;
+		color: #214361;
+		background:
+			radial-gradient(ellipse at 8% 105%, #f7efe6, transparent 56%),
+			linear-gradient(117deg, #f0f7fb 20%, #c5e2f5);
+		min-height: clamp(23rem, 32vw, 31rem);
+		padding: 2.5rem 6%;
+	}
+	:global(.dark) .home-feature {
+		color: #edf6ff;
+		background:
+			radial-gradient(ellipse at 4% 105%, #40394c, transparent 56%),
+			linear-gradient(110deg, #152539, #254665);
+	}
+	.current {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		color: #72aad34f;
+	}
+	.leaf {
+		min-width: 0;
+	}
+	.leaf:only-of-type {
+		grid-column: 1/-1;
+	}
+	.folio,
+	.read,
+	.place {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+	.folio {
+		font-size: 0.86rem;
+		letter-spacing: 0.14em;
+		opacity: 0.88;
+	}
+	.folio i {
+		width: 2.5rem;
+		height: 1px;
+		background: currentColor;
+		opacity: 0.6;
+	}
+	.place {
+		gap: 0.2rem;
+		margin-left: 0.4rem;
+	}
+	h2 {
+		margin: 1.7rem 0 1.65rem;
+		font:
+			600 clamp(1.7rem, 2.65vw, 3.1rem)/1.55 "Songti SC",
+			"STSong",
+			serif;
+		letter-spacing: 0.045em;
+		color: inherit;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.read {
+		font-size: 0.98rem;
+		letter-spacing: 0.09em;
+		width: fit-content;
+		margin-top: 2.15rem;
+		padding: 0.4rem 0;
+		border-bottom: 1px solid currentColor;
+		gap: 1.2rem;
+		cursor: pointer;
+		color: inherit;
+	}
+	.read :global(svg) {
+		transition: translate 0.3s;
+	}
+	.read:hover :global(svg) {
+		translate: 0.35rem;
+	}
+	.stack {
+		position: relative;
+		height: clamp(18rem, 23vw, 22rem);
+		width: 100%;
+		max-width: 33rem;
+		margin: auto;
+	}
+	.stack button,
+	.stack a {
+		position: absolute;
+		inset: 0;
+		cursor: zoom-in;
+		z-index: 2;
+	}
+	figure {
+		position: absolute;
+		margin: 0;
+		background: #fffdf9;
+		padding: 0.7rem 0.7rem 0;
+		box-shadow:
+			0 12px 25px #36577436,
+			0 2px 4px #3657741c;
+		display: flex;
+		flex-direction: column;
+		transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+	}
+	figure:first-child {
+		height: 100%;
+		width: 47%;
+		right: 7%;
+		top: -1%;
+		transform: rotate(6deg);
+		z-index: 1;
+	}
+	figure:nth-child(2) {
+		height: 78%;
+		width: 60%;
+		top: 10%;
+		left: 0;
+		transform: rotate(-8deg);
+	}
+	 .article-stack figure img { object-fit:contain; }
+	.article-stack figure { background: white; }
+	figure:only-child {
+		width: 85%;
+	}
+	figure:first-child::before {
+		content: "";
+		position: absolute;
+		top: -0.6rem;
+		left: 32%;
+		height: 1.65rem;
+		width: 36%;
+		background: #f8edcfbe;
+		transform: rotate(-10deg);
+	}
+	figure img {
+		display: block;
+		flex: 1;
+		min-height: 0;
+		width: 100%;
+		object-fit: cover;
+	}
+	figcaption {
+		height: 2.65rem;
+		text-align: center;
+		font:
+			1rem/2.6 "Songti SC",
+			"STSong",
+			serif;
+		letter-spacing: 0.13em;
+		color: #3c5362;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.stack:hover figure:first-child {
+			transform: rotate(9deg) translate(6%, -2%);
+		}
+		.stack:hover figure:nth-child(2) {
+			transform: rotate(-11deg) translate(-4%, 0);
+		}
+	}
+	@media (max-width: 760px) {
+		.home-feature {
+			display: flex;
+			flex-direction: column-reverse;
+			gap: 2.2rem;
+			padding: 2.2rem 1.45rem 1.7rem;
+			margin: 0 0.65rem 1.5rem;
+			min-height: 0;
+		}
+		.stack {
+			height: 52vw;
+			max-height: 19rem;
+		}
+		.leaf {
+			width: 100%;
+		}
+		.folio {
+			font-size: 0.8rem;
+			gap: 0.35rem;
+		}
+		.folio i {
+			width: 1.45rem;
+		}
+		h2 {
+			margin: 0.7rem 0 1rem;
+			font-size: clamp(1.45rem, 6vw, 2rem);
+		}
+		.read {
+			margin-top: 1rem;
+		}
+		figure {
+			padding: 0.42rem 0.42rem 0;
+		}
+		figcaption {
+			height: 2rem;
+			font-size: 0.8rem;
+		}
+		figure:first-child::before {
+			height: 1.25rem;
+		}
+	}
+</style>
