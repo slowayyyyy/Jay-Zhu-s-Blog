@@ -795,16 +795,17 @@ collections:
         name: music_room
         file: src/data/music-room.json
         format: json
-        description: 配置 /music/ 乐境门厅页与 /music/room/ 全屏聆听室：门厅标题动图、精选曲目、夜海背景、黑胶唱臂、歌词字号、情境歌单与界面文案。
+        description: 配置 /music/ 乐境门厅页与 /music/room/ 全屏聆听室：门厅标题与入口动图、精选曲目、夜海背景、黑胶唱臂、歌词字号、情境歌单与界面文案。
         fields:
-          - label: 乐境门厅顶部文案（/music/）
+          - label: 乐境门厅与播放面板（/music/）
             name: foyerPage
             widget: object
             fields:
               - { label: 门厅页面标题, name: title, widget: string }
               - { label: 门厅页面介绍, name: intro, widget: text }
-              - { label: 门厅顶部右侧图片或动图, name: heroImage, widget: image, required: false, hint: 只控制 /music/ 门厅页顶部插图，不影响唱片封面。 }
-              - { label: 顶部图片替代文字, name: heroImageAlt, widget: string, required: false }
+              - { label: 门厅默认显示歌词, name: openLyrics, widget: boolean, default: true, hint: 关闭后默认显示可搜索的歌单。全站关闭歌词时始终显示歌单。 }
+              - { label: 聆听室入口图片或动图, name: heroImage, widget: image, required: false, hint: 显示在乐境播放器下方的聆听室入口，右侧取景。 }
+              - { label: 入口图片替代文字, name: heroImageAlt, widget: string, required: false }
               - { label: 旧说明标题（保留，不渲染）, name: referenceTitle, widget: hidden, required: false }
               - { label: 旧说明正文（保留，不渲染）, name: referenceText, widget: hidden, required: false }
               - { label: 旧说明标记（保留，不渲染）, name: referenceMeta, widget: hidden, required: false }

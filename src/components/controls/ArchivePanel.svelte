@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 
+import pagesCopy from "@/data/pages-copy.json";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -35,6 +36,7 @@ interface ActiveFilter {
 	values: string[];
 }
 
+let showTags = false;
 let groups: Group[] = [];
 let activeFilters: ActiveFilter[] = [];
 let primaryFilter: ActiveFilter | null = null;
@@ -50,32 +52,12 @@ function toggleYear(year: number) {
 		collapsedYears.delete(year);
 	}
 	collapsedYears = new Set(collapsedYears);
-
-	// 用 Web Animations API 做旋转动画，绕开 Swup 对 CSS transition 的干扰
-	requestAnimationFrame(() => {
-		const arrow = document.querySelector(
-			`[data-year="${year}"] .archive-arrow`,
-		);
-		if (arrow) {
-			arrow.animate(
-				[
-					{ transform: willCollapse ? "rotate(0deg)" : "rotate(-90deg)" },
-					{ transform: willCollapse ? "rotate(-90deg)" : "rotate(0deg)" },
-				],
-				{ duration: 200, easing: "ease", fill: "forwards" },
-			);
-		}
-	});
 }
 
 function formatDate(date: Date) {
 	const month = (date.getMonth() + 1).toString().padStart(2, "0");
 	const day = date.getDate().toString().padStart(2, "0");
 	return `${month}-${day}`;
-}
-
-function formatTag(tagList: string[]) {
-	return tagList.map((t) => `#${t}`).join(" ");
 }
 
 function formatFilterValues(filter: ActiveFilter) {
@@ -196,7 +178,18 @@ onMount(async () => {
 });
 </script>
 
-<div class="card-base px-8 py-6">
+<div class="card-base archive-index">
+	<header>
+		<h1>{pagesCopy.archive.title || i18n(I18nKey.archive)}</h1>
+		<nav aria-label="文章索引">
+			{#if primaryFilter}<a href="/archive/">全部</a>{/if}
+			<a href="/categories/">{pagesCopy.archive.categoriesTitle}</a>
+			<a href="/tags/">{pagesCopy.archive.tagsTitle}</a>
+			<button class="tag-toggle" aria-pressed={showTags} on:click={() => showTags = !showTags}>
+				{showTags ? "收起标签" : "展开标签"}
+			</button>
+		</nav>
+	</header>
 	{#if primaryFilter}
 		<div class="mb-5">
 			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -216,94 +209,116 @@ onMount(async () => {
 		</div>
 	{/if}
 
-	{#each groups as group}
-		<div data-year={group.year}>
-			<button
-				class="flex flex-row w-full items-center h-15 cursor-pointer rounded-lg
-				       hover:bg-(--btn-plain-bg-hover) transition-colors group/yr"
-				on:click={() => toggleYear(group.year)}
-				aria-expanded={!collapsedYears.has(group.year)}
-			>
-				<div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75
-				            group-hover/yr:text-(--primary)">
-					{group.year}
-				</div>
-				<div class="w-[15%] md:w-[10%]">
-					<div
-							class="h-3 w-3 bg-none rounded-full outline outline-(--primary) mx-auto
-                  -outline-offset-2 z-50 outline-3"
-					></div>
-				</div>
-				<div class="w-[70%] md:w-[80%] transition text-left text-50 flex items-center gap-2
-				            group-hover/yr:text-(--primary)">
-					{group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
-					<span class="archive-arrow" style={collapsedYears.has(group.year) ? 'transform: rotate(-90deg)' : ''}>
-						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-							<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
-						</svg>
-					</span>
-				</div>
-			</button>
-
-			{#if !collapsedYears.has(group.year)}
-			{#each group.posts as post}
-				<a
-						href={getPostUrlBySlug(post.id)}
-						aria-label={post.data.title}
-						class="group btn-plain block! h-10 w-full rounded-lg hover:text-[initial]"
+	{#each groups as group (group.year)}
+		<section data-year={group.year}>
+			<h2>
+				<button
+					class="year-toggle"
+					on:click={() => toggleYear(group.year)}
+					aria-expanded={!collapsedYears.has(group.year)}
 				>
-					<div class="flex flex-row justify-start items-center h-full">
-						<!-- date -->
-						<div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
-							{formatDate(post.data.published)}
-						</div>
-
-						<!-- dot and line -->
-						<div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
-							<div
-									class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
-                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-(--primary)
-                       outline outline-4 z-50
-                       outline-(--card-bg)
-                       group-hover:outline-(--btn-plain-bg-hover)
-                       group-active:outline-(--btn-plain-bg-active)"
-							></div>
-						</div>
-
-						<!-- post title -->
-						<div
-								class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
-                     group-hover:translate-x-1 transition-all group-hover:text-(--primary)
-                     text-75 pr-8 whitespace-nowrap text-ellipsis overflow-hidden flex items-center gap-2"
-						>
-							{#if post.data.category}
-								<span class="shrink-0 inline-block text-xs font-medium px-1.5 py-0.5 rounded
-								             bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.25_0.025_var(--hue))]
-								             text-(--primary) group-hover:bg-(--primary) group-hover:text-white!
-								             transition-colors">
-									{post.data.category}
-								</span>
+					{group.year}
+					<small>{group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}</small>
+					<svg class="archive-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+				</button>
+			</h2>
+			{#if !collapsedYears.has(group.year)}
+				{#each group.posts as post (post.id)}
+					<a class="archive-row" href={getPostUrlBySlug(post.id)}>
+						<time datetime={post.data.published.toISOString()}>{formatDate(post.data.published)}</time>
+						<span class="archive-title">
+							{post.data.title}
+							{#if showTags && post.data.tags?.length}
+								<span class="article-tags">{post.data.tags.map(tag => "#" + tag).join("　")}</span>
 							{/if}
-							<span class="truncate">{post.data.title}</span>
-						</div>
-
-						<!-- tag list -->
-						<div
-								class="hidden md:block md:w-[15%] text-left text-sm transition
-                     whitespace-nowrap text-ellipsis overflow-hidden text-30"
-						>
-							{formatTag(post.data.tags)}
-						</div>
-					</div>
-				</a>
-			{/each}
+						</span>
+						{#if post.data.category && !categories.length}
+							<small>{post.data.category}</small>
+						{/if}
+					</a>
+				{/each}
 			{/if}
-		</div>
+		</section>
+	{:else}
+		{#if primaryFilter}<p>没有符合筛选条件的文章。<a href="/archive/">查看全部文章</a></p>{/if}
 	{/each}
 </div>
 
 <style>
-	.archive-arrow {
-		display: inline-flex;
+	.archive-index {
+		--archive-ink: color-mix(in srgb, var(--primary) 52%, var(--content-regular));
+		--archive-muted: color-mix(in srgb, var(--content-regular) 69%, var(--card-bg));
+		container-type: inline-size;
+		padding: clamp(1.1rem, 2.5vw, 2.2rem);
+		color: var(--content-regular);
+	}
+	header, nav, .year-toggle { display: flex; gap: 1rem; align-items: center; }
+	header {
+		justify-content: space-between;
+		flex-wrap: wrap;
+		padding-bottom: 1rem;
+		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--line-divider);
+	}
+	h1 { font-size: 1.75rem; font-weight: 700; }
+	.tag-toggle { color: var(--archive-ink); padding-block: .5rem; font-size: .9rem; }
+	.article-tags { display: block; font-size: .83rem; color: var(--archive-ink); font-weight: 400; padding-top: .2rem; }
+	nav { flex-wrap: wrap; font-size: .95rem; color: var(--archive-muted); }
+	nav a:hover, p a, .archive-row:hover .archive-title { color: var(--archive-ink); text-decoration: underline; text-underline-offset: .25em; }
+	section { position: relative; padding-left: 1.5rem; margin: .4rem 0; }
+	section::before {
+		content: "";
+		position: absolute;
+		left: .4rem;
+		inset-block: 1.5rem .8rem;
+		width: 1px;
+		background: var(--line-divider);
+	}
+	.year-toggle {
+		position: relative;
+		width: 100%;
+		font-size: 1.6rem;
+		font-weight: 700;
+		color: var(--archive-ink);
+		gap: .75rem;
+		padding: .5rem 0;
+	}
+	.year-toggle::before, .archive-row::before {
+		content: "";
+		position: absolute;
+		left: -1.1rem;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		border-radius: 50%;
+		background: var(--card-bg);
+		box-shadow: 0 0 0 .25rem var(--card-bg);
+	}
+	.year-toggle::before { width: .78rem; height: .78rem; border: 3px solid var(--primary); }
+	.year-toggle small { margin-left: auto; font-size: .9rem; color: var(--archive-muted); font-weight: 400; }
+	.archive-arrow { width: 1.15rem; }
+	[aria-expanded="false"] .archive-arrow { transform: rotate(-90deg); }
+	.archive-row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 3.45rem minmax(0,1fr) auto;
+		gap: .2rem 1rem;
+		align-items: baseline;
+		padding: .82rem 0;
+		line-height: 1.65;
+	}
+	.archive-row + .archive-row { border-top: 1px solid var(--line-divider); }
+	.archive-row::before { width: .4rem; height: .4rem; top: 1.65rem; background: var(--archive-muted); }
+	.archive-row:is(:hover,:focus-visible)::before { background: var(--primary); }
+	.archive-row time { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--archive-muted); }
+	.archive-title { font-size: 1.03rem; font-weight: 600; overflow-wrap: anywhere; }
+	.archive-row small { font-size: .8rem; color: var(--archive-muted); max-width: 8em; overflow-wrap: anywhere; }
+	.archive-index :is(a,button):focus-visible { outline: 2px solid var(--archive-ink); outline-offset: 3px; }
+	@container (max-width: 510px) {
+		nav { gap: .8rem; }
+		.archive-row { grid-template-columns: 3rem minmax(0,1fr); column-gap: .6rem; }
+		.archive-row small { grid-column: 2; max-width: none; }
+		.archive-title { font-size: 1rem; }
 	}
 </style>

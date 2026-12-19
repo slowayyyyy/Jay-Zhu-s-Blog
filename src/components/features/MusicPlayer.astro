@@ -20,7 +20,8 @@ const initialCover = config.local?.playlist?.[0]?.cover;
 const showSleeve = variant === "room" && roomConfig.appearance?.showSleeve !== false;
 
 const viewConfigStr = JSON.stringify({
-	openLyrics: variant === "room" && roomConfig.player.openLyrics,
+	foyer: variant === "foyer",
+	openLyrics: variant === "foyer" ? roomConfig.foyerPage.openLyrics !== false : variant === "room" && roomConfig.player.openLyrics,
 	defaultTranslation: roomConfig.player.defaultTranslation,
 	showLyrics: config.showLyrics ?? true,
 	i18n: {
@@ -50,6 +51,10 @@ const widgetId =
 <div class="music-top flex items-center gap-2 mb-2 px-1">
     <!-- Circular Cover -->
     <div class="music-record relative shrink-0 w-14 h-14 group">
+            {variant === "foyer" && <button class="foyer-disc" aria-label={i18n(I18nKey.musicPlay)}>
+                <Icon is:inline name="material-symbols:play-arrow-rounded" class="song-play-icon" aria-hidden="true" />
+                <Icon is:inline name="material-symbols:pause-rounded" class="song-pause-icon" aria-hidden="true" />
+            </button>}
             {showSleeve && <img class="music-jacket" src={initialCover} alt="" aria-hidden="true" />}
             <div class="w-full h-full rounded-full overflow-hidden shadow-lg border-2 border-white dark:border-neutral-700 relative z-10 bg-(--primary)/10 flex items-center justify-center">
             {(variant === "room" || variant === "foyer") && <img class="music-record-texture" src={roomConfig.player.recordImage?.src || "/assets/images/music-room/vinyl.webp"} alt="" style={cropStyle(roomConfig.player.recordImage)} />}
@@ -292,6 +297,9 @@ const widgetId =
     };
 
     // ── UI update functions ──────────────────────────────────
+    var disc = cfg.foyer && widget.querySelector('.foyer-disc');
+    if (disc) disc.addEventListener('click', function () { mgr.togglePlay(); });
+
     function setLoading(bool) {
         // Buffering must not intercept Pause, Next or translation clicks.
         ui.loading.classList.toggle('opacity-0', !bool);
@@ -300,6 +308,10 @@ const widgetId =
     }
 
     function updatePlayStateUI(isPlaying) {
+        if (disc) {
+            disc.dataset.playing = String(isPlaying);
+            disc.setAttribute('aria-label', isPlaying ? cfg.i18n.pause : cfg.i18n.play);
+        }
         if (isPlaying) {
             ui.btnPlay.classList.add('bg-(--primary)', 'text-white', 'hover:brightness-110');
             ui.btnPlay.classList.remove('bg-(--btn-regular-bg)', 'hover:bg-(--btn-regular-bg-hover)', 'active:bg-(--btn-regular-bg-active)', 'text-(--primary)');
@@ -620,7 +632,7 @@ const widgetId =
             lineEl.setAttribute('role', 'option');
             lineEl.setAttribute('aria-label', line.text);
             lineEl.setAttribute('aria-selected', 'false');
-            lineEl.tabIndex = 0;
+            lineEl.tabIndex = !cfg.foyer || index === 0 ? 0 : -1;
             var originalEl = document.createElement('div');
             originalEl.className = 'lrc-original';
             if (Array.isArray(line.words) && line.words.length > 0) {
@@ -648,6 +660,24 @@ const widgetId =
                 mgr.seekToTime(line.time);
             };
             lineEl.onkeydown = function (event) {
+                if (cfg.foyer) {
+                    var target = {
+                        ArrowUp: lineEl.previousElementSibling,
+                        ArrowDown: lineEl.nextElementSibling,
+                        Home: ui.lrcContainer.firstElementChild,
+                        End: ui.lrcContainer.lastElementChild,
+                    }[event.key];
+                    if (target) {
+                        event.preventDefault();
+                        lineEl.tabIndex = -1;
+                        target.tabIndex = 0;
+                        target.focus({ preventScroll: true });
+                        ui.lrcContainer.scrollTop = target.offsetTop + (target.offsetHeight - ui.lrcContainer.clientHeight) / 2;
+                        local.isUserScrolling = true;
+                        resetScrollTimeout();
+                        return;
+                    }
+                }
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     mgr.seekToTime(line.time);
@@ -658,12 +688,20 @@ const widgetId =
         updateTranslationUI();
     }
 
+    // Pointer focus after seeking must not suspend lyric tracking.
+    function navigatingLyrics() {
+        return cfg.foyer && ui.lrcContainer.contains(document.activeElement)
+            && document.activeElement.matches(':focus-visible');
+    }
+
     function updateLrcHighlight(index) {
         if (index === local.currentLrcIndex) return;
         local.currentLrcIndex = index;
 
         var lines = ui.lrcContainer.querySelectorAll('.lrc-line');
+        var navigating = navigatingLyrics();
         lines.forEach(function (line, i) {
+            if (cfg.foyer && !navigating) line.tabIndex = i === Math.max(0, index) ? 0 : -1;
             if (i === index) {
                 line.classList.add('text-(--primary)', 'font-bold', 'text-base');
                 line.classList.remove('text-neutral-400', 'text-sm');
@@ -679,7 +717,7 @@ const widgetId =
         });
 
         // Auto-scroll unless user is scrolling
-        if (index !== -1 && !local.isUserScrolling) {
+        if (index !== -1 && !local.isUserScrolling && !navigating) {
             var line = ui.lrcContainer.querySelector('.lrc-line[data-index="' + index + '"]');
             if (line) {
                 var containerHeight = ui.lrcContainer.clientHeight;
@@ -904,7 +942,7 @@ const widgetId =
         window.dispatchEvent(new CustomEvent('fm:lyrics-preference', { detail: { open: open } }));
     }
 
-    on('fm:lyrics-preference', function (event) { setLyricsOpen(event.detail.open); });
+    if (!cfg.foyer) on('fm:lyrics-preference', function (event) { setLyricsOpen(event.detail.open); });
     ui.btnLrc.addEventListener('click', function () {
         rememberLyrics(ui.btnLrc.getAttribute('aria-expanded') !== 'true');
     });
@@ -929,6 +967,7 @@ const widgetId =
         clearTimeout(local.scrollTimeout);
         local.scrollTimeout = setTimeout(function () {
             local.isUserScrolling = false;
+            if (navigatingLyrics()) return;
             // Snap back to current lyric
             var s = mgr.getState();
             if (s.currentLrcIndex >= 0) {
@@ -992,7 +1031,49 @@ const widgetId =
         if (storedLyricsOpen !== null) lyricsOpen = storedLyricsOpen === 'true';
     } catch (_) {}
     // Do not persist the route's fallback; only explicit visitor actions do that.
-    setLyricsOpen(lyricsOpen);
+    // A panel selection in the foyer must not change the visitor's global drawer preference.
+    if (cfg.foyer) {
+        ui.lrcContainer.addEventListener('focusout', function (event) {
+            if (!ui.lrcContainer.contains(event.relatedTarget)) resetScrollTimeout();
+        });
+        var lyricsButton = widget.querySelector('[data-foyer-lyrics]');
+        var queueButton = widget.querySelector('[data-foyer-list]');
+        var queue = widget.querySelector('.foyer-queue');
+        var search = queue.querySelector('input');
+        var rows = queue.querySelectorAll('[data-song-index]');
+        var empty = queue.querySelector('[role="status"]');
+        lyricsButton.hidden = !cfg.showLyrics;
+        widget.querySelector('.foyer-switch').append(ui.btnTranslation);
+        widget.querySelector('.music-controls').append(ui.btnMute);
+        function showPanel(lyrics) {
+            var show = Boolean(lyrics && cfg.showLyrics);
+            lyricsButton.setAttribute('aria-pressed', String(show));
+            queueButton.setAttribute('aria-pressed', String(!show));
+            queue.hidden = show;
+            ui.lrcDrawer.hidden = !show;
+            widget.dataset.panel = show ? 'lyrics' : 'queue';
+            setLyricsOpen(show);
+            if (show && local.currentLrcIndex >= 0) {
+                var active = ui.lrcContainer.querySelector('[aria-selected="true"]');
+                if (active) ui.lrcContainer.scrollTop = active.offsetTop + (active.offsetHeight - ui.lrcContainer.clientHeight) / 2;
+            }
+        }
+        lyricsButton.addEventListener('click', function () { showPanel(true); });
+        queueButton.addEventListener('click', function () { showPanel(false); });
+        search.addEventListener('input', function () {
+            var query = search.value.trim().toLowerCase();
+            var matches = 0;
+            rows.forEach(function (row) {
+                row.hidden = !row.textContent.toLowerCase().includes(query);
+                if (!row.hidden) matches++;
+            });
+            empty.hidden = matches > 0;
+            empty.parentElement.scrollTop = 0;
+        });
+        showPanel(cfg.openLyrics);
+    } else {
+        setLyricsOpen(lyricsOpen);
+    }
     // ── Init: either sync existing state or trigger init ─────
     var currentState = mgr.getState();
     if (currentState.initialized) {
@@ -1042,8 +1123,8 @@ const widgetId =
         color: transparent;
         background: linear-gradient(
             90deg,
-            var(--primary) 0%,
-            var(--primary) var(--karaoke-progress),
+            var(--karaoke-active, var(--primary)) 0%,
+            var(--karaoke-active, var(--primary)) var(--karaoke-progress),
             var(--content-meta) var(--karaoke-progress),
             var(--content-meta) 100%
         );

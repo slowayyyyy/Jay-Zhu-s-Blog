@@ -207,6 +207,7 @@ const locationTemplate =
 		private showTimer?: number;
 		private closeTimer?: number;
 		private abortController?: AbortController;
+		private contentObserver?: IntersectionObserver;
 
 		connectedCallback() {
 			if (sessionStorage.getItem(welcomeSessionKey)) return;
@@ -217,10 +218,22 @@ const locationTemplate =
 				once: true,
 			});
 
+			// On narrow screens, clear the overlay as soon as the reading area enters view.
+			if (window.matchMedia("(max-width: 640px)").matches &&
+				/\/(?:music|archive|dynamic)\/?$/.test(location.pathname)) {
+				const content = document.getElementById("content-wrapper");
+				if (content) {
+					this.contentObserver = new IntersectionObserver(([entry]) => {
+						if (entry?.isIntersecting) this.close();
+					});
+					this.contentObserver.observe(content);
+				}
+			}
 			this.showTimer = window.setTimeout(() => this.show(), 850);
 		}
 
 		disconnectedCallback() {
+			this.contentObserver?.disconnect();
 			if (this.showTimer) window.clearTimeout(this.showTimer);
 			if (this.closeTimer) window.clearTimeout(this.closeTimer);
 			this.abortController?.abort();
@@ -277,6 +290,8 @@ const locationTemplate =
 		}
 
 		private close() {
+			this.contentObserver?.disconnect();
+			if (this.showTimer) window.clearTimeout(this.showTimer);
 			this.dataset.state = "closed";
 			this.abortController?.abort();
 			if (this.closeTimer) window.clearTimeout(this.closeTimer);

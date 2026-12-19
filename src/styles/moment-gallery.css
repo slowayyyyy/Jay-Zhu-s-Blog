@@ -1,9 +1,9 @@
 .dynamic-content .moment-media-grid {
 	display: grid;
 	grid-template-columns: repeat(var(--moment-columns, 3), minmax(0, 1fr));
-	gap: .5rem;
-	width: min(100%, 390px);
-	margin: .7rem 0;
+	gap: .36rem;
+	width: min(100%, 360px);
+	margin: .6rem 0;
 	align-items: start;
 }
 .dynamic-content .moment-media-grid figure {
@@ -21,7 +21,7 @@
 	max-height: none;
 	aspect-ratio: 1;
 	object-fit: cover;
-	border-radius: .5rem;
+	border-radius: .42rem;
 	cursor: zoom-in;
 }
 .dynamic-content .moment-media-grid figcaption {
@@ -30,9 +30,10 @@
 	text-align: center;
 	font-size: .8rem;
 	line-height: 1.5;
-	color: var(--content-meta, #536879);
+	color: var(--feed-muted, var(--content-meta, #536879));
 	overflow-wrap: anywhere;
 }
+.dynamic-content .moment-media-grid:is([data-count="2"],[data-count="4"]) { width: min(100%, 308px); }
 .dynamic-content .moment-media-grid[data-count="1"] { width: min(100%, 240px); }
 .dynamic-content .moment-media-grid[data-count="1"] img { aspect-ratio: auto; max-height: 240px; object-fit: contain; }
 @media (max-width: 640px) {

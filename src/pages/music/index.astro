@@ -5,28 +5,64 @@ import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import musicPlaylist from "@/data/music-playlist.json";
 import room from "@/data/music-room.json";
 import { musicLibrary, selectTracks } from "@/lib/music-library.mjs";
+import "@/styles/music-foyer.css";
+
 const library = musicLibrary(musicPlaylist.playlist);
 const featured = selectTracks(library, room.foyer.tracks);
-const musicPage = room.foyerPage || {
-	title: "乐境",
-	intro: "",
-	heroImage: "",
-	heroImageAlt: "",
-};
+const musicPage = room.foyerPage;
 ---
 <MainGridLayout title={musicPage.title} description={musicPage.intro}>
-  <section class="music-foyer card-base" data-music-page="foyer" data-music-transition={JSON.stringify(room.transition)}>
-    <header class="foyer-header">
-      <div><h1>{musicPage.title}</h1><p>{musicPage.intro}</p></div>
-      {musicPage.heroImage && <img src={musicPage.heroImage} alt={musicPage.heroImageAlt} />}
-    </header>
-    <MusicPlayer id="music-foyer-player" variant="foyer" />
-    {room.enabled && <a href="/music/room/" class="room-entry" data-music-enter><span><strong>{room.entryLabel}</strong><small>{room.entryDescription}</small></span><Icon is:inline name="material-symbols:north-east-rounded" aria-hidden="true"/></a>}
-    <div class="music-section-head"><div><h2>{room.foyer.title}</h2><p>{room.foyer.description}</p></div></div>
-    <div class="foyer-tracks">
-      {featured.map(track => <button class="song-row" data-song-index={track.index} aria-label={`播放 ${track.name}`}><img src={track.cover} alt="" loading="lazy"/><span><strong>{track.name}</strong><small>{track.artist}</small></span><span class="song-play" aria-hidden="true"><Icon is:inline name="material-symbols:play-arrow-rounded" class="song-play-icon"/><Icon is:inline name="material-symbols:pause-rounded" class="song-pause-icon"/></span></button>)}
-    </div>
-    {!featured.length && <p class="music-empty">{room.emptyMessage}</p>}
-    {room.enabled && <a class="music-text-link" href="/music/room/#library" data-music-enter>查看全部 {library.length} 首歌曲 <Icon is:inline name="material-symbols:arrow-forward-rounded" aria-hidden="true"/></a>}
-  </section>
+	<section class="music-foyer card-base" data-music-page="foyer" data-music-transition={JSON.stringify(room.transition)}>
+		<header class="foyer-header">
+			<h1>{musicPage.title}</h1>
+			<p>{musicPage.intro}</p>
+		</header>
+		<MusicPlayer id="music-foyer-player" variant="foyer">
+			<div slot="room-tabs" class="foyer-switch" role="group" aria-label="切换乐境内容">
+				<button data-foyer-lyrics aria-controls="music-foyer-player-lyrics" aria-pressed="true">{room.labels.lyrics}</button>
+				<button data-foyer-list aria-controls="foyer-queue" aria-pressed="false">{room.labels.playlists}</button>
+			</div>
+			<div slot="room-note" class="foyer-queue" id="foyer-queue" hidden>
+				<label>
+					<Icon is:inline name="material-symbols:search-rounded" aria-hidden="true" />
+					<input type="search" autocomplete="off" placeholder={room.searchPlaceholder} aria-label={room.searchPlaceholder} />
+				</label>
+				<div class="foyer-results">
+					{library.map(track => (
+						<button data-song-index={track.index} aria-label={`播放 ${track.name} · ${track.artist}`}>
+							<img src={track.cover} alt="" loading="lazy" />
+							<span><strong>{track.name}</strong><small>{track.artist}</small></span>
+							<Icon is:inline name="material-symbols:play-arrow-rounded" class="song-play-icon" aria-hidden="true"/>
+							<Icon is:inline name="material-symbols:pause-rounded" class="song-pause-icon" aria-hidden="true"/>
+						</button>
+					))}
+					<p role="status" hidden={library.length > 0}>{library.length ? "没有匹配的歌曲" : room.emptyMessage}</p>
+				</div>
+			</div>
+		</MusicPlayer>
+		{room.enabled && (
+			<a href="/music/room/" class="room-entry" data-music-enter>
+				{musicPage.heroImage && <img src={musicPage.heroImage} alt={musicPage.heroImageAlt || ""} />}
+				<span><strong>{room.entryLabel}</strong><small>{room.entryDescription}</small></span>
+				<Icon is:inline name="material-symbols:north-east-rounded" aria-hidden="true"/>
+			</a>
+		)}
+		<div class="music-section-head">
+			<div><h2>{room.foyer.title}</h2><p>{room.foyer.description}</p></div>
+			{room.enabled && <a class="music-text-link" href="/music/room/#library" data-music-enter>全部 {library.length} 首 <Icon is:inline name="material-symbols:arrow-forward-rounded" aria-hidden="true"/></a>}
+		</div>
+		<div class="foyer-tracks">
+			{featured.map(track => (
+				<button class="song-row" data-song-index={track.index} aria-label={`播放 ${track.name}`}>
+					<img src={track.cover} alt="" loading="lazy"/>
+					<span><strong>{track.name}</strong><small>{track.artist}</small></span>
+					<span class="song-play" aria-hidden="true">
+						<Icon is:inline name="material-symbols:play-arrow-rounded" class="song-play-icon"/>
+						<Icon is:inline name="material-symbols:pause-rounded" class="song-pause-icon"/>
+					</span>
+				</button>
+			))}
+		</div>
+		{!featured.length && <p class="music-empty">{room.emptyMessage}</p>}
+	</section>
 </MainGridLayout>
