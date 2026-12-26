@@ -218,7 +218,7 @@ body.is-home.immersive-home .banner-home-text-overlay {
 	left: 0;
 	right: 0;
 	margin-inline: auto;
-	bottom: clamp(4rem, 7vh, 4.9rem);
+	bottom: var(--quote-clearance, var(--quote-bottom, clamp(4rem, 7vh, 4.9rem)));
 	width: min(calc(100% - 2.5rem), 38rem);
 	display: flex;
 	flex-direction: column;
@@ -269,7 +269,7 @@ body.is-home.immersive-home .banner-home-text-overlay {
 .home-hero-dock {
 	position: absolute;
 	right: clamp(1.35rem, 3.6vw, 3rem);
-	bottom: clamp(1.35rem, 2.8vh, 2.15rem);
+	bottom: var(--welcome-clearance, var(--dock-bottom, clamp(1.35rem, 2.8vh, 2.15rem)));
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
@@ -431,7 +431,7 @@ body:not(.is-home) .scroll-down-label { display: none; }
 
 @media (max-width: 767px) {
 	.home-hero-editorial {
-		bottom: max(6.4rem, calc(env(safe-area-inset-bottom) + 5.8rem));
+		--quote-bottom: max(6.4rem, calc(env(safe-area-inset-bottom) + 5.8rem));
 		width: calc(100% - 2.5rem);
 	}
 	#wallpaper-wrapper #banner-subtitle.home-hero-quote-stage {
@@ -443,7 +443,7 @@ body:not(.is-home) .scroll-down-label { display: none; }
 	.home-hero-dock {
 		left: 1.25rem;
 		right: 1.25rem;
-		bottom: max(3.35rem, calc(env(safe-area-inset-bottom) + 2.95rem));
+		--dock-bottom: max(3.35rem, calc(env(safe-area-inset-bottom) + 2.95rem));
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
@@ -466,21 +466,41 @@ body:not(.is-home) .scroll-down-label { display: none; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-	.home-hero-editorial { bottom: 3rem; }
-	.home-hero-dock { bottom: 0.9rem; }
+	.home-hero-editorial { --quote-bottom: 3rem; }
+	.home-hero-dock { --dock-bottom: 0.9rem; }
 	body.is-home.immersive-home #wallpaper-wrapper .scroll-down-indicator { bottom: .3rem; }
 	body.is-home.immersive-home #wallpaper-wrapper .scroll-down-label { display: none; }
 }
 
 /* Leave room along the bottom edge for the draggable illustration. */
-html:is([data-wallpaper-mode="banner"], [data-wallpaper-mode="fullscreen"]) body.is-home.immersive-home:has(hero-companion) welcome-toast.welcome-toast {
-	bottom: max(10rem, calc(9rem + env(safe-area-inset-bottom)));
-}
 @media (max-width: 767px) {
 	html:is([data-wallpaper-mode="banner"], [data-wallpaper-mode="fullscreen"]) body.is-home.immersive-home:has(hero-companion[data-mobile="true"]) {
-		.home-hero-editorial { bottom: calc(126px + env(safe-area-inset-bottom)); }
-		.home-hero-dock { bottom: calc(70px + env(safe-area-inset-bottom)); }
-		welcome-toast.welcome-toast { bottom: calc(212px + env(safe-area-inset-bottom)); }
+		.home-hero-editorial { --quote-bottom: calc(126px + env(safe-area-inset-bottom)); }
+		.home-hero-dock { --dock-bottom: calc(70px + env(safe-area-inset-bottom)); }
+		/* Allow for the companion's default 10% starting position and 64px mobile size. */
+		welcome-toast.welcome-toast { width: min(19.5rem, calc(90% - 64px - var(--toast-right))); }
+	}
+}
+
+/* Keep the toast anchored. Only lift the caption when it would cross the toast or the controls. */
+@media (max-width: 91rem) {
+	.home-hero-editorial { --quote-clearance: var(--welcome-clearance); }
+}
+@media (max-width: 72rem) {
+	.home-hero-editorial { --quote-clearance: calc(var(--welcome-clearance) + 4.75rem); }
+}
+@media (max-width: 767px) {
+	.home-hero-editorial { --quote-clearance: calc(var(--welcome-clearance) + 3.5rem); }
+}
+@media (max-width: 58rem) {
+	body.is-home.immersive-home:has(> welcome-toast[data-state="visible"]) #wallpaper-wrapper .scroll-down-indicator {
+		visibility: hidden;
+		pointer-events: none;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.home-hero-dock, .home-hero-editorial {
+		transition: bottom 420ms cubic-bezier(.22, 1, .36, 1);
 	}
 }
 

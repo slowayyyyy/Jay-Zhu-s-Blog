@@ -31,7 +31,7 @@ const locationTemplate =
 		<strong class="welcome-toast-title">{titleSuffix}</strong>
 		<p class="welcome-toast-message">{defaultMessage}</p>
 	</div>
-	<button class="welcome-toast-close" type="button" aria-label="关闭欢迎提示">
+	<button class="welcome-toast-close" type="button" aria-label="关闭欢迎提示" disabled>
 		×
 	</button>
 </welcome-toast>
@@ -39,12 +39,16 @@ const locationTemplate =
 
 <style>
 	.welcome-toast {
+		--toast-gap: 1.25rem;
+		--toast-right: max(var(--toast-gap), env(safe-area-inset-right));
 		position: fixed;
-		right: max(1.25rem, env(safe-area-inset-right));
-		bottom: max(1.25rem, env(safe-area-inset-bottom));
+		right: var(--toast-right);
+		bottom: max(var(--toast-gap), env(safe-area-inset-bottom));
 		z-index: 1000;
 		display: grid;
-		width: min(24.5rem, calc(100vw - 2rem));
+		box-sizing: border-box;
+		width: 24.5rem;
+		max-width: calc(100% - var(--toast-right) - max(var(--toast-gap), env(safe-area-inset-left)));
 		padding: 1.05rem 2.7rem 1.05rem 1rem;
 		border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
 		border-radius: 1rem;
@@ -152,10 +156,23 @@ const locationTemplate =
 
 	@media (max-width: 640px) {
 		.welcome-toast {
-			right: 1rem;
-			bottom: calc(5rem + env(safe-area-inset-bottom));
-			left: 1rem;
-			width: auto;
+			--toast-gap: 0.875rem;
+			width: 19.5rem;
+			padding: 0.75rem 2.25rem 0.75rem 0.85rem;
+			gap: 0.6rem;
+		}
+		.welcome-toast-icon {
+			width: 2.2rem;
+			height: 2.2rem;
+		}
+	}
+
+	@media (max-width: 374px) {
+		.welcome-toast {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.welcome-toast-icon {
+			display: none;
 		}
 	}
 
@@ -208,13 +225,15 @@ const locationTemplate =
 		private closeTimer?: number;
 		private abortController?: AbortController;
 		private contentObserver?: IntersectionObserver;
+		private releaseHeroSpace?: () => void;
+		private closeButton: HTMLButtonElement | null = null;
 
 		connectedCallback() {
 			if (sessionStorage.getItem(welcomeSessionKey)) return;
 
-			const closeButton =
+			this.closeButton =
 				this.querySelector<HTMLButtonElement>(".welcome-toast-close");
-			closeButton?.addEventListener("click", () => this.close(), {
+			this.closeButton?.addEventListener("click", () => this.close(), {
 				once: true,
 			});
 
@@ -233,10 +252,30 @@ const locationTemplate =
 		}
 
 		disconnectedCallback() {
-			this.contentObserver?.disconnect();
-			if (this.showTimer) window.clearTimeout(this.showTimer);
-			if (this.closeTimer) window.clearTimeout(this.closeTimer);
-			this.abortController?.abort();
+			this.close();
+		}
+
+		// The greeting can wrap again when the location arrives or the phone rotates.
+		private reserveHeroSpace() {
+			const hero = document.querySelector<HTMLElement>(
+				"body.is-home.immersive-home .home-hero-content",
+			);
+			if (!hero) return;
+			const observer = new ResizeObserver(() => {
+				const height = this.offsetHeight;
+				if (!height) {
+					hero.style.removeProperty("--welcome-clearance");
+					return;
+				}
+				const inset = Number.parseFloat(getComputedStyle(this).bottom);
+				hero.style.setProperty("--welcome-clearance", `${height + inset + 12}px`);
+			});
+			observer.observe(this, { box: "border-box" });
+			this.releaseHeroSpace = () => {
+				observer.disconnect();
+				hero.style.removeProperty("--welcome-clearance");
+				this.releaseHeroSpace = undefined;
+			};
 		}
 
 		private async show() {
@@ -257,7 +296,9 @@ const locationTemplate =
 				this.dataset.locationTemplate || "来自 {location}，很高兴遇见你。";
 
 			if (title) title.textContent = `${greeting}，${titleSuffix}`;
+			if (this.closeButton) this.closeButton.disabled = false;
 			this.dataset.state = "visible";
+			this.reserveHeroSpace();
 
 			if (showLocation) {
 				this.abortController = new AbortController();
@@ -286,12 +327,16 @@ const locationTemplate =
 				message.textContent = defaultMessage;
 			}
 
-			this.closeTimer = window.setTimeout(() => this.close(), 6500);
+			if (this.dataset.state === "visible") {
+				this.closeTimer = window.setTimeout(() => this.close(), 6500);
+			}
 		}
 
 		private close() {
+			this.releaseHeroSpace?.();
 			this.contentObserver?.disconnect();
 			if (this.showTimer) window.clearTimeout(this.showTimer);
+			if (this.closeButton) this.closeButton.disabled = true;
 			this.dataset.state = "closed";
 			this.abortController?.abort();
 			if (this.closeTimer) window.clearTimeout(this.closeTimer);
