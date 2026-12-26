@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { getCollection } from "astro:content";
 import { readMoment } from "@/lib/memory-photos.mjs";
+import { coverStyle } from "@/lib/memory-cover.mjs";
 import { musicLibrary, selectTracks } from "@/lib/music-library.mjs";
 import playlist from "@/data/music-playlist.json";
 import albums from "@/data/memory-albums.json";
@@ -21,6 +22,7 @@ export function findTrack(id?: string): Track | undefined {
 
 export type Memory = {
 	id: string;
+	coverStyle: "letter" | "sleeve" | "dial";
 	date: string;
 	location?: string;
 	title: string;
@@ -32,8 +34,9 @@ export type Memory = {
 	random: boolean;
 };
 
-type Album = Omit<Memory, "photos" | "track" | "random" | "songs"> & {
+type Album = Omit<Memory, "photos" | "track" | "random" | "songs" | "coverStyle"> & {
 	photos?: Original[];
+	coverStyle?: string;
 	hidden?: boolean;
 	track?: string;
 	mode?: string;
@@ -88,6 +91,7 @@ export async function getMemories(): Promise<Memory[]> {
 				...album,
 				date: album.date || "",
 				id: "album-" + album.id,
+				coverStyle: coverStyle(album.coverStyle),
 				photos,
 				...soundtrack(album),
 			});
@@ -107,6 +111,7 @@ export async function getMemories(): Promise<Memory[]> {
 			output.push({
 				id,
 				momentId: id,
+				coverStyle: coverStyle(data.memoryCoverStyle),
 				title: data.memoryTitle?.trim() || line || data.location || "回忆",
 				date: data.published.toISOString().slice(0, 10).replaceAll("-", "."),
 				location: data.location,

@@ -2,8 +2,123 @@ import playlist from "../data/music-playlist.json";
 import { musicLibrary, selectTracks } from "../lib/music-library.mjs";
 import { readMoment } from "../lib/memory-photos.mjs";
 
+import { coverOptions, coverStyle } from "../lib/memory-cover.mjs";
+import { home } from "../data/scenes.json";
+
+// Small inline illustrations also work inside Decap's preview iframe.
+function coverSample(h, style) {
+	const element = (tag, props) => h(tag, props);
+	const paper = (fill) =>
+		element("rect", { width: 110, height: 76, rx: 7, fill });
+	const line = (d, stroke, width) =>
+		element("path", {
+			d,
+			stroke,
+			strokeWidth: width,
+			fill: "none",
+			strokeLinecap: "round",
+		});
+	const circle = (cx, cy, r, fill) => element("circle", { cx, cy, r, fill });
+	const art = {
+		letter: [
+			paper("#f8f3e6"),
+			element("rect", {
+				x: 70,
+				y: 9,
+				width: 29,
+				height: 34,
+				fill: "#54765c",
+				stroke: "#fff",
+				strokeWidth: 3,
+				transform: "rotate(7 84 26)",
+			}),
+			line("M72 29L84 20 95 30", "#c9d4a3", 3),
+			line(
+				"M47 36h25M47 40h25M72 38a12 12 0 1 1 -24 0 12 12 0 1 1 24 0",
+				"#b85844",
+				1.2,
+			),
+			line("M12 14h21M12 35h20M12 42h25M12 57h80", "#324c61", 2.6),
+			...Array.from({ length: 10 }, (_, n) =>
+				line("M" + (6 + n * 10) + " 73l3-4", n % 2 ? "#49667c" : "#bc6455", 3),
+			),
+		],
+		sleeve: [
+			paper("#182d49"),
+			circle(70, 38, 24, "#0d1117"),
+			circle(70, 38, 12, "#326398"),
+			element("rect", { x: 15, y: 12, width: 51, height: 52, fill: "#f8f3e6" }),
+			element("rect", { x: 20, y: 16, width: 41, height: 41, fill: "#c8b17d" }),
+			line("M22 48l17-14 6 7 9-4 5 5", "#f6e6c4", 3),
+			line("M26 14v48", "#334360", 7),
+		],
+		dial: [
+			paper("#e7eeec"),
+			...Array.from({ length: 48 }, (_, n) =>
+				element("path", {
+					transform: "rotate(" + n * 7.5 + " 39 38)",
+					d: "M39 12v" + (n % 4 === 0 ? 11 : 8),
+					stroke: ["#917648", "#56746b", "#4e675c", "#73855d"][
+						Math.floor(n / 12)
+					],
+					strokeWidth: 1.7,
+				}),
+			),
+			line("M39 26v12l11 4", "#426475", 2),
+			line("M50 49l10 10", "#ab4830", 2),
+			line("M87 15v24M79 25v32", "#273a4b", 3),
+		],
+	};
+	return h(
+		"svg",
+		{ viewBox: "0 0 110 76", width: 88, "aria-hidden": true },
+		...art[style],
+	);
+}
+
+function registerCoverWidget({ CMS, h, createClass }) {
+	const Control = createClass({
+		render() {
+			const selected = coverStyle(this.props.value);
+			return h(
+				"div",
+				{
+					role: "group",
+					id: this.props.forID,
+					"aria-label": "首页选页装帧",
+					className: "jay-memory-covers",
+				},
+				...coverOptions.map(({ value, label, hint }) => {
+					const active = selected === value;
+					return h(
+						"button",
+						{
+							key: value,
+							type: "button",
+							"aria-pressed": active,
+							onClick: () => this.props.onChange(value),
+						},
+						coverSample(h, value),
+						h("strong", {}, label),
+						h("small", {}, hint),
+					);
+				}),
+			);
+		},
+	});
+	CMS.registerWidget("memory-cover", Control, ({ value }) =>
+		h("span", {}, coverName(value)),
+	);
+}
+
+function coverName(value) {
+	return coverOptions.find((option) => option.value === coverStyle(value))
+		.label;
+}
+
 export function setupSceneWidgets() {
 	const { CMS, h, createClass } = window;
+	registerCoverWidget({ CMS, h, createClass });
 	const choices = window.__JAY_SCENE_CHOICES__ || [];
 	const Source = createClass({
 		render() {
@@ -175,7 +290,11 @@ export function setupSceneWidgets() {
 						h(
 							"small",
 							{},
-							[album.hidden ? "已隐藏" : "音乐记忆馆", album.date, album.location]
+							[
+								album.hidden ? "已隐藏" : "音乐记忆馆",
+								album.date,
+								album.location,
+							]
 								.filter(Boolean)
 								.join("　·　"),
 						),
@@ -183,6 +302,26 @@ export function setupSceneWidgets() {
 							"h2",
 							{ style: { color: "inherit", margin: "16px 0" } },
 							album.title || "未命名相册",
+						),
+						h(
+							"div",
+							{
+								style: {
+									display: "flex",
+									alignItems: "center",
+									gap: 12,
+									margin: "12px 0",
+									color: "#e2f1ff",
+								},
+							},
+							coverSample(h, coverStyle(album.coverStyle)),
+							h(
+								"span",
+								{},
+								(!album.hidden && home.source === "memory:album-" + album.id
+									? "当前首页选页 · "
+									: "首页装帧 · ") + coverName(album.coverStyle),
+							),
 						),
 						h(
 							"p",

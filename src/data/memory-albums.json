@@ -30,30 +30,31 @@
 		},
 		{
 			"id": "autumn-pages",
-			"title": "秋天，隔了两页",
+			"coverStyle": "dial",
+			"title": "秋天有多长",
 			"date": "2026.09 — 12",
-			"intro": "九月，桥那头还是一片绿。\n在相册里翻了两页，已是十一月底。\n再翻一页，便是冬天。",
+			"intro": "后来翻相册才发现，九月的桥和十二月的雪之间，\n只夹着十一月二十八日的一个下午。",
 			"track": "david-tao-liusha",
 			"hidden": false,
 			"photos": [
 				{
 					"src": "/uploads/autumn-4199.jpg",
-					"caption": "九月的绿，漫过了桥。",
+					"caption": "桥那头，夏天还没走。",
 					"date": "09.21　08:15"
 				},
 				{
 					"src": "/uploads/autumn-4652.jpg",
-					"caption": "风一吹，水面就碎成了光。",
+					"caption": "三点差四分，光落在水上。",
 					"date": "11.28　14:56"
 				},
 				{
 					"src": "/uploads/autumn-4654.jpg",
-					"caption": "再抬头，满树都是黄昏。",
+					"caption": "过了八十五分钟，光到了树上。",
 					"date": "11.28　16:21"
 				},
 				{
 					"src": "/uploads/winter-4749.jpg",
-					"caption": "雪落进路灯的光里，才看得分明。",
+					"caption": "再翻一页，光里有了雪。",
 					"date": "12.19　21:46"
 				}
 			],

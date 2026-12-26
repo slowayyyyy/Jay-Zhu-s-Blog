@@ -4,14 +4,19 @@ import type { Memory } from "@/utils/memories";
 interface Props {
 	memory?: Memory;
 	track: NonNullable<Memory["track"]>;
+	sleeve?: boolean;
 }
-const { track, memory } = Astro.props;
+const { track, memory, sleeve = false } = Astro.props;
 const multi = memory && memory.songs.length>1;
 ---
 <scene-track data-index={track.index} data-album={memory?.id} data-random={String(!!memory?.random)}>
+	<slot />
 	<div class="transport">
 	<button type="button" aria-label={`播放 ${track.name}`} aria-pressed="false">
-		<span class="vinyl"><img alt="" src={track.cover} loading="lazy" /></span>
+		{sleeve ? <span class="levels" aria-hidden="true">
+			{[25, 51, 39, 79, 95, 46, 60, 82, 40, 26, 47, 28].map((height, i) =>
+				<i style={`height:${height}%;animation-delay:${-i * .36}s`}></i>)}
+		</span> : <span class="vinyl"><img data-track-cover alt="" src={track.cover || undefined} loading="lazy" /></span>}
 		<span class="song"><strong>{track.name}</strong><small>{track.artist}</small></span>
 		<span class="sound">
 			<Icon is:inline name="material-symbols:play-arrow-rounded" class="play"/>
@@ -64,9 +69,12 @@ const multi = memory && memory.songs.length>1;
 			if (entries.length) {
 				const focus = row || entries[0];
 				this.dataset.index = focus.dataset.song;
-				this.querySelector("strong")!.textContent = focus.querySelector("span")!.textContent;
+				const name = focus.querySelector("span")!.textContent;
+				this.querySelector(".song strong")!.textContent = name;
+				const band = this.querySelector("[data-track-band]");
+				if (band) band.textContent = name;
 				this.querySelector(".song small")!.textContent = focus.querySelector("small")!.textContent;
-				const image = this.querySelector("img")!;
+				const image = this.querySelector<HTMLImageElement>("[data-track-cover]")!;
 				if (focus.dataset.cover) {
 					if (image.getAttribute("src") !== focus.dataset.cover) image.src = focus.dataset.cover;
 				} else image.removeAttribute("src");
@@ -82,7 +90,7 @@ const multi = memory && memory.songs.length>1;
 			this.button.setAttribute("aria-pressed", String(playing));
 			this.button.setAttribute(
 				"aria-label",
-				(playing ? "暂停 " : "播放 ") + this.querySelector("strong")!.textContent,
+				(playing ? "暂停 " : "播放 ") + this.querySelector(".song strong")!.textContent,
 			);
 			this.querySelector("[role=status]")!.textContent =
 				selected && state?.error ? "暂时无法播放，点按重试" : "";
@@ -231,6 +239,23 @@ const multi = memory && memory.songs.length>1;
 	}
 	[aria-pressed="true"] .vinyl {
 		animation-play-state: running;
+	}
+	.levels {
+		display: flex;
+		align-items: center;
+		flex: none;
+		gap: .19rem;
+		height: 1.4rem;
+		color: var(--foil, currentColor);
+	}
+	.levels i { width: 1.5px; background: currentColor; }
+	@media (prefers-reduced-motion: no-preference) {
+		.levels i { animation: level .92s ease-in-out infinite alternate paused; }
+		[aria-pressed="true"] .levels i { animation-play-state: running; }
+	}
+	@keyframes level {
+		from { transform: scaleY(.45); }
+		to { transform: scaleY(1.15); }
 	}
 	button[aria-pressed="true"] :global(.play),
 	button[aria-pressed="false"] :global(.pause) {

@@ -164,11 +164,11 @@ export const ADMIN_QUICK_ROUTES = [
 	{
 		group: "个人与独立页面",
 		title: "音乐记忆馆与相册",
-		desc: "编辑馆名，独立建册，设置单曲、歌单与播放顺序，编辑图注或隐藏整本相册",
+		desc: "逐本选择首页装帧，管理相册、图注、单曲或歌单与播放顺序",
 		path: "个人与独立页面 → 音乐记忆馆与相册",
 		collection: "pages_content",
 		entry: "memory_albums",
-		keywords: "相册 画廊 音乐 回忆 图片 配乐 时间 封面 首页",
+		keywords: "相册 画廊 音乐 回忆 图片 配乐 时间 封面 首页 装帧 季节来信 唱片折页 光阴刻度",
 	},
 	{
 		group: "个人与独立页面",

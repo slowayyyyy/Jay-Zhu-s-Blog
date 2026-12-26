@@ -33,6 +33,7 @@ type PostData = {
 type DynamicData = {
 	memoryEnabled?: boolean;
 	memoryTitle?: string;
+	memoryCoverStyle?: string;
 	memoryTrack?: string;
 	memoryMode?: string;
 	memoryTracks?: string[];
@@ -117,6 +118,7 @@ const dynamicCollection: DynamicCollection = defineCollection({
 		location: z.string().optional().default(""),
 		memoryEnabled: z.boolean().optional(),
 		memoryTitle: z.string().nullish().transform(v => v ?? ""),
+		memoryCoverStyle: z.string().nullish().transform(v => v ?? ""),
 		memoryMode: z.string().nullish().transform(v => v ?? "single"),
 		memoryTracks: z.array(z.string()).nullish().transform(v => v ?? []),
 		memoryOrder: z.string().nullish().transform(v => v ?? "list"),

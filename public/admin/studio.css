@@ -1363,3 +1363,49 @@ body.typora-import-page .import-status a {
 		min-height: 44px;
 	}
 }
+
+/* Each album owns one choice. Switch to three rows in narrow editor panes. */
+.jay-memory-covers {
+	container: memory-covers / inline-size;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 8px;
+}
+
+.jay-memory-covers > button {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	padding: 10px 3px;
+	border: 2px solid #dbe3ea;
+	border-radius: 8px;
+	background: white;
+	color: #203b4e;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.jay-memory-covers > button:hover { border-color: #7b9aaa; }
+.jay-memory-covers > button[aria-pressed="true"] {
+	border-color: #27677e;
+	background: #edf7f9;
+}
+.jay-memory-covers > button:focus-visible { outline: 2px solid #27677e; outline-offset: 1px; }
+.jay-memory-covers small { font-size: 12px; }
+
+@container memory-covers (max-width: 366px) {
+	.jay-memory-covers > button {
+		display: grid;
+		flex-basis: 100%;
+		grid-template-columns: min(28%, 76px) 1fr;
+		gap: 2px 10px;
+		text-align: left;
+		padding: 8px;
+	}
+	.jay-memory-covers > button svg { grid-row: span 2; width: 100%; }
+}

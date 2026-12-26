@@ -197,6 +197,7 @@ collections:
 
       - { label: 收入音乐回忆相册, name: memoryEnabled, widget: boolean, default: false, required: false, hint: 开启并选择下方照片后，访客可在说说与相册打开回忆。关闭后同步从相册和首页精选撤下。 }
       - { label: 回忆标题, name: memoryTitle, widget: string, required: false, hint: 留空使用正文第一段。 }
+      - { label: 首页选页装帧, name: memoryCoverStyle, widget: memory-cover, default: letter, required: false, hint: 收录为相册并设为首页精选后生效。说说照片没有拍摄时间时，光阴刻度显示页码。 }
       - { label: 收录照片与封面, name: memoryPhotos, widget: memory-photos, required: false, hint: 仅收录选中的照片。原图从正文移除后同步撤下。 }
       - { label: 配乐模式, name: memoryMode, widget: select, options: [{ label: 单曲, value: single }, { label: 歌单, value: playlist }], default: single, hint: 只有所选模式生效，切换时保留另一种模式的选曲。 }
       - { label: 单曲配乐, name: memoryTrack, widget: music-track-picker, multiple: false, required: false, hint: 单曲模式使用。留空时仅展示照片。 }
@@ -1148,12 +1149,12 @@ collections:
             name: home
             widget: object
             fields:
-              - { label: 展示内容, name: source, widget: scene-source, required: false, hint: 选公开文章或已收录的音乐回忆。新内容发布并构建后刷新后台即可选择。 }
+              - { label: 展示内容, name: source, widget: scene-source, required: false, hint: 选公开文章或音乐回忆。不同相册的装帧在「音乐记忆馆与相册」或原说说中单独选择。 }
               - { label: 小标题, name: label, widget: string, required: false }
               - { label: 打开回忆的按钮文字, name: action, widget: string, required: false }
               - { label: 回忆选页预览照片数, name: previewCount, widget: number, value_type: int, min: 1, max: 4, default: 3, required: false, hint: 从所选相册或说说按顺序取图。展开后可看全部照片。 }
               - { label: 选页显示配乐播放器, name: showTrack, widget: boolean, default: true, required: false, hint: 歌曲、照片顺序与图注在原相册或说说中编辑。 }
-              - { label: 选页纸色, name: tone, widget: select, options: [{ label: 随照片切换, value: auto }, { label: 青苔, value: moss }, { label: 水雾, value: mist }, { label: 琥珀, value: amber }, { label: 樱粉, value: blush }], default: auto, required: false }
+              - { label: 选页纸色, name: tone, widget: select, options: [{ label: 跟随装帧与照片, value: auto }, { label: 青苔, value: moss }, { label: 水雾, value: mist }, { label: 琥珀, value: amber }, { label: 樱粉, value: blush }], default: auto, required: false, hint: 选固定纸色可覆盖装帧底色，光阴刻度仍按照片取色。 }
           - label: 关于我 · 初次见面
             name: about
             widget: object
@@ -1221,6 +1222,7 @@ collections:
               - { label: 内部编号, name: id, widget: hidden, required: false }
               - { label: 隐藏这本相册, name: hidden, widget: boolean, default: false, required: false, hint: 同时从首页和画廊撤下。已上传的照片仍在素材库中。 }
               - { label: 相册标题, name: title, widget: string }
+              - { label: 首页选页装帧, name: coverStyle, widget: memory-cover, default: letter, required: false, hint: 仅对这一本生效。在「首页精选与关于我对话」选中本册，即可在首页第二屏展示。 }
               - { label: 日期或时间范围, name: date, widget: string, required: false }
               - { label: 地点, name: location, widget: string, required: false }
               - { label: 卷首语, name: intro, widget: text, required: false }
@@ -1237,7 +1239,7 @@ collections:
                 fields:
                   - { label: 照片, name: src, widget: image-crop, source_only: true, crop_hint: 保留原图比例。可从素材库选择，也可上传 HEIC、JPG、PNG 或 WebP。 }
                   - { label: 图注, name: caption, widget: string, required: false }
-                  - { label: 拍摄日期与时间, name: date, widget: string, required: false }
+                  - { label: 拍摄日期与时间, name: date, widget: string, required: false, hint: 如 11.28 14:56 或 2026-11-28 14:56。只有日期时省略指针，留空按页码展示。 }
 
       - label: 画廊与相册
         name: gallery
