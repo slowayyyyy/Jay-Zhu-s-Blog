@@ -1,7 +1,55 @@
 {
 	"title": "苍蓝回廊视觉素材",
-	"description": "这里统一索引当前博客使用和保留的洛琪希、艾莉丝与希露菲视觉素材。新增素材后，可在壁纸、时间问候、文章封面或其他对应模块中选择；替换前请先查看“当前用途”，避免跨模块重复使用。",
+	"description": "这里统一索引当前博客使用和保留的鲁迪、洛琪希、艾莉丝与希露菲视觉素材。新增素材后，可在壁纸、时间问候、文章封面或其他对应模块中选择；替换前请先查看“当前用途”，避免跨模块重复使用。",
 	"assets": [
+		{
+			"id": "rudy-traveler",
+			"name": "鲁迪 · 旅行魔术师",
+			"kind": "图片",
+			"src": "/uploads/rudy-traveler.webp",
+			"usage": "首页横幅与壁纸 · 首页小人物 · 鲁迪",
+			"note": "选择这张主图即可使用全部动作。另有四组过渡画与八帧泥偶彩蛋，按需自动载入。"
+		},
+		{
+			"id": "rudy-motion-everyday",
+			"name": "鲁迪 · 日常动作过渡",
+			"kind": "图片",
+			"src": "/uploads/rudy-motion-everyday.webp",
+			"usage": "首页小人物 · 旅行魔术师自动配套",
+			"note": "眨眼、检查杖尖、靠杖打盹和惊醒。无需单独选为人物插画。"
+		},
+		{
+			"id": "rudy-motion-magic",
+			"name": "鲁迪 · 施法动作过渡",
+			"kind": "图片",
+			"src": "/uploads/rudy-motion-magic.webp",
+			"usage": "首页小人物 · 旅行魔术师自动配套",
+			"note": "预知眼、闪避、凝聚岩炮与发射。无需单独选为人物插画。"
+		},
+		{
+			"id": "rudy-motion-flight",
+			"name": "鲁迪 · 拖动和落地过渡",
+			"kind": "图片",
+			"src": "/uploads/rudy-motion-flight.webp",
+			"usage": "首页小人物 · 旅行魔术师自动配套",
+			"note": "腾空、抓杖、蹬腿、落地起身、拍灰和行礼。无需单独选为人物插画。"
+		},
+		{
+			"id": "rudy-motion-journal",
+			"name": "鲁迪 · 旅行与手作过渡",
+			"kind": "图片",
+			"src": "/uploads/rudy-motion-journal.webp",
+			"usage": "首页小人物 · 旅行魔术师自动配套",
+			"note": "抽出地图、转动地图、远眺、捏泥偶和送礼。无需单独选为人物插画。"
+		},
+		{
+			"id": "apprentice-keepsakes",
+			"name": "鲁迪与洛琪希 · 长拖彩蛋",
+			"kind": "图片",
+			"src": "/uploads/apprentice-keepsakes.webp",
+			"usage": "首页小人物 · 两人共用的长拖动作",
+			"note": "鲁迪的泥偶和洛琪希的水鲸各八帧。互动时自动加载，无需选为人物插画。"
+		},
 		{
 			"id": "roxy-moments",
 			"name": "洛琪希 · 十六帧互动",

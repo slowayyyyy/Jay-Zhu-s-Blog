@@ -1,49 +1,97 @@
 ---
 import banner from "@/data/home-banner.json";
+import { rudySheets } from "@/scripts/companion-motion";
 
-const settings = banner.companion;
-const legacy = settings?.image === "/uploads/roxy-reactions.webp";
-const atlas = legacy || settings?.image === "/uploads/roxy-moments.webp";
-const interactive = atlas && settings?.interactive !== false;
-const eggs = interactive && settings.eggs?.enabled ? settings.eggs : undefined;
-const hint = interactive
-	? `洛琪希。点帽檐或按 H，点衣服或按回车施法。${eggs?.book ? "长按或按 B 翻书。" : ""}拖动或按方向键移动，双击或按 Home 复位。`
-	: "首页小人物。拖动或按方向键移动，双击或按 Home 复位。";
+const people = [
+	{ actor: "roxy", settings: banner.companion, name: "洛琪希" },
+	{ actor: "rudy", settings: banner.rudy, name: "鲁迪" },
+] as const;
 ---
 
-{settings?.enabled && settings.image && (
-	<hero-companion
-		data-mobile={String(settings.mobile !== false)}
-		data-x={settings.position ?? 10}
-		data-y={settings.positionY ?? 100}
-		data-interactive={String(interactive)}
-		data-sleep={settings.sleepAfter ?? 45}
-		data-hat={settings.hatLine}
-		data-spell={settings.spellLine}
-		data-wake={settings.wakeLine}
-		data-eggs={eggs && JSON.stringify(eggs)}
-		style={{
-			"--height": Math.min(150, Math.max(64, settings.size || 116)) + "px",
-			"--mobile-height": Math.min(64, Math.max(40, settings.mobileSize || 64)) + "px",
-		}}
-	>
-		<button type="button" aria-label={hint} aria-keyshortcuts={`ArrowLeft ArrowRight ArrowUp ArrowDown Home${interactive ? " H Enter" : ""}${eggs?.book ? " B" : ""}`}>
-			<span class:list={["portrait", { atlas, legacy }]}>
-				<img src={settings.image} alt="" draggable="false" decoding="async" />
-			</span>
-			{interactive && <>
-				<span class="glint" aria-hidden="true">✦</span>
-				<span class="water" aria-hidden="true">
-					{Array.from({length: 10}, (_, i) => <i style={{ "--index": i }} />)}
+{people.map(({ actor, settings, name }) => {
+	if (!settings?.enabled || !settings.image) return null;
+	const rudy = actor === "rudy";
+	const legacy = settings.image === "/uploads/roxy-reactions.webp";
+	const traveler = settings.image === "/uploads/rudy-traveler.webp";
+	const roxy = settings.image === "/uploads/roxy-moments.webp";
+	const modern = rudy ? traveler : roxy;
+	const atlas = legacy || roxy || traveler;
+	const interactive = (modern || (actor === "roxy" && legacy)) && settings.interactive !== false;
+	const speech = interactive && settings.showSpeech === true;
+	const eggs = interactive && settings.eggs?.enabled ? settings.eggs : undefined;
+	// Keep the configured gestures available without sending hidden lines to visitors.
+	const actions = Object.entries(eggs ?? {})
+		.filter(([, value]) => typeof value === "string" && value.trim())
+		.map(([key]) => key);
+	const staff = rudy && actions.includes("staff");
+	const dragSeconds = modern && eggs ? Math.max(0, Math.min(15, eggs.dragSeconds ?? 3)) : 0;
+	const hint = [
+		name + "。",
+		interactive && (rudy ? "点额头或按 H 使用预知眼，点衣服或按回车施放岩炮。" : "点帽檐或按 H，点衣服或按回车施法。"),
+		staff && "点杖尖或按 S 查看宝石。",
+		actions.includes("book") && (rudy ? "长按或按 B 看地图。" : "长按或按 B 翻书。"),
+		dragSeconds > 0 && `拖动并按住${dragSeconds}秒，或按 G 看彩蛋。`,
+		"拖动或按方向键移动，双击或按 Home 复位。",
+	].filter(Boolean).join("");
+	const keys = ["ArrowLeft ArrowRight ArrowUp ArrowDown Home", interactive && "H Enter", staff && "S", actions.includes("book") && "B", dragSeconds > 0 && "G"].filter(Boolean).join(" ");
+	return (
+		<hero-companion
+			data-actor={actor}
+			data-mobile={String(settings.mobile !== false)}
+			data-x={settings.position ?? 10}
+			data-mobile-x={settings.mobilePosition}
+			data-y={settings.positionY ?? 100}
+			data-beside={actor === "rudy" && settings.beside ? "roxy" : undefined}
+			data-interactive={String(interactive)}
+			data-sleep={settings.sleepAfter ?? 45}
+			data-actions={actions.length ? actions.join(" ") : undefined}
+			data-hat={speech ? settings.hatLine : undefined}
+			data-spell={speech ? settings.spellLine : undefined}
+			data-wake={speech ? settings.wakeLine : undefined}
+			data-eggs={speech && eggs ? JSON.stringify(eggs) : undefined}
+			data-drag-after={dragSeconds}
+			style={{
+				"--height": Math.min(150, Math.max(64, settings.size || 116)) + "px",
+				"--mobile-height": Math.min(64, Math.max(40, settings.mobileSize || 64)) + "px",
+			}}
+		>
+			<button type="button" aria-label={hint} aria-keyshortcuts={keys}>
+				<span class="suspension" aria-hidden="true">
+					<span class="figure">
+						<span class:list={["portrait", { atlas, legacy, traveler }]}>
+							<img src={settings.image} alt="" draggable="false" decoding="async" loading="lazy" />
+							{interactive && rudy && Object.entries(rudySheets).map(([reel, src]) =>
+								<img class="reel" data-reel={reel} data-src={src} alt="" draggable="false" decoding="async" fetchpriority="low" />
+							)}
+							{dragSeconds > 0 && <img class="story" data-src="/uploads/apprentice-keepsakes.webp" alt="" draggable="false" decoding="async" />}
+						</span>
+						{interactive && rudy && <span class="traveler-fx" aria-hidden="true">
+							<span class="foresight" />
+							<span class="sapphire" />
+							<span class="earth">
+								{Array.from({ length: 7 }, (_, i) => <i style={{ "--index": i, "--lift": [3, 6, 4, 7, 5, 3, 6][i] }} />)}
+							</span>
+							<span class="clay" />
+						</span>}
+					</span>
 				</span>
-				{eggs?.rain && <span class="shower" aria-hidden="true">
-					{Array.from({ length: 13 }, (_, i) => <i style={{ "--lane": i, "--beat": (i * 5) % 13 }} />)}
-				</span>}
-			</>}
-		</button>
-		<span class="speech" role="status" aria-live="polite" aria-atomic="true"></span>
-	</hero-companion>
-)}
+				{interactive && !rudy && <>
+					<span class="glint" aria-hidden="true">✦</span>
+					<span class="water" aria-hidden="true">
+						{Array.from({ length: 10 }, (_, i) => <i style={{ "--index": i }} />)}
+					</span>
+					{eggs?.rain && <span class="shower" aria-hidden="true">
+						{Array.from({ length: 13 }, (_, i) => <i style={{ "--lane": i, "--beat": (i * 5) % 13 }} />)}
+					</span>}
+					{dragSeconds > 0 && <span class="motes" aria-hidden="true">
+						{Array.from({ length: 8 }, (_, i) => <i style={{ "--index": i }} />)}
+					</span>}
+				</>}
+			</button>
+			{speech && <span class="speech" role="status" aria-atomic="true"></span>}
+		</hero-companion>
+	);
+})}
 <script>
 	import "@/scripts/hero-companion";
 </script>
@@ -64,6 +112,8 @@ const hint = interactive
 		-webkit-touch-callout: none;
 		transition: none;
 	}
+	hero-companion:has(.speech:not(:empty)) { z-index: 28 !important; }
+	hero-companion:is(:focus-within, [data-dragging]) { z-index: 29 !important; }
 	button {
 		display: block;
 		width: 100%;
@@ -77,10 +127,18 @@ const hint = interactive
 	}
 	button:active { cursor: grabbing; }
 	button:focus-visible { outline: 2px solid white; }
+	.suspension, .figure { position: absolute; pointer-events: none; inset: 0; }
+	.suspension { transform-origin: 50% 24%; }
+	.figure { transform-origin: 50% 95%; }
+	[data-pose="lift"] .figure { transform-origin: 50% 24%; }
 	.portrait, .glint, .speech, .water, .shower { position: absolute; pointer-events: none; }
 	.portrait {
 		inset: 0;
 		overflow: hidden;
+	}
+	/* Cast the shadow outside the animated drawing to avoid resampling
+	   a low-resolution, pre-filtered face on every small rotation. */
+	[data-actor="roxy"] .portrait, [data-actor="rudy"] .suspension {
 		filter: drop-shadow(0 2px 4px #0a183b45);
 	}
 	.portrait img {
@@ -102,6 +160,14 @@ const hint = interactive
 		inset: 0 auto auto 0;
 	}
 	.legacy img { width: 300%; height: 200%; }
+	.traveler img:first-child { height: 1000%; }
+	[data-face-right] .traveler { scale: -1 1; }
+	.portrait .story,
+	[data-story] .portrait img:first-child { visibility: hidden; }
+	[data-story] .portrait .story { visibility: visible; }
+	.atlas img.reel { height: 800%; visibility: hidden; }
+	[data-insert] .traveler img:not([data-show]) { visibility: hidden; }
+	[data-insert] .traveler img[data-show] { visibility: visible; }
 	.glint {
 		left: 14%;
 		top: 5%;
@@ -155,12 +221,18 @@ const hint = interactive
 		border-radius: 50%;
 		box-shadow: 0 0 14px 5px #97eaffb8;
 	}
+	.motes { display: none; pointer-events: none; }
+	.traveler-fx { display: none; pointer-events: none; }
 	@media (prefers-reduced-motion: no-preference) {
 		.glint { transition: opacity .18s; }
 		[data-frame="3"] .glint, [data-frame="7"] .glint { animation: glimmer .54s ease-out; }
-		[data-frame="14"] .portrait { animation: doze 3.6s ease-in-out infinite; }
-		[data-pose="land"] .portrait { animation: settle .26s ease-out; }
+		[data-actor="roxy"][data-frame="14"] .portrait { animation: doze 3.6s ease-in-out infinite; }
+		[data-actor="roxy"][data-pose="land"] .portrait { animation: settle .26s ease-out; }
 		.speech:not(:empty) { animation: speak .17s ease-out; }
+		.speech[data-lift-dock]:not(:empty) {
+			animation-delay: .2s;
+			animation-fill-mode: backwards;
+		}
 		[data-pose="rain"] .shower {
 			display: block;
 			inset: -4% -30% 0;
@@ -197,7 +269,129 @@ const hint = interactive
 			animation: sparkle 1.15s ease-out both;
 			animation-delay: calc(var(--index) * .035s);
 		}
+		/* No scaling or rotation of the draggable hit area. */
+		[data-pose="lift"][data-dragging] .motes,
+		[data-pose="craft"] .motes {
+			display: block;
+			position: absolute;
+			inset: 0;
+			filter: drop-shadow(0 0 3px #62dfff);
+		}
+		.motes i {
+			--side: 1;
+			position: absolute;
+			right: 5%;
+			bottom: 24%;
+			width: 6%;
+			aspect-ratio: 1;
+			opacity: 0;
+			border-radius: 50%;
+			background: radial-gradient(circle at 34% 28%, white 12%, #acf4ff45 23% 44%, #95edff 60%, white 71%);
+			animation: float-up 1.72s ease-out calc(var(--index) * .22s) infinite both;
+		}
+		.motes i:nth-child(odd) { --side: -1; left: 6%; }
+		.motes i:nth-child(3n) { width: 4%; }
+		.motes i:nth-child(4n+1) { bottom: 38%; }
+		[data-pose="lift"] .motes i {
+			animation-name: gather;
+			animation-delay: calc(.54s + var(--index) * .18s);
+		}
+		[data-actor="roxy"][data-pose="craft"][data-frame="22"] .portrait { animation: present 2.8s ease-in-out infinite; }
+		[data-actor="roxy"][data-frame="23"] .portrait { animation: settle .38s ease-out; }
+		.traveler-fx { display: block; position: absolute; inset: 0; }
+		.traveler-fx > span { display: none; position: absolute; }
+		[data-frame="5"] .foresight {
+			display: block;
+			left: 53%; top: 29%;
+			translate: -50% -50%;
+			width: 21%; aspect-ratio: 1;
+			border: 1px solid #fff8ba;
+			border-radius: 50%;
+			box-shadow: inset 0 0 5px #ffaa32, 0 0 4px #ffa82ce0;
+			animation: focus-eye .7s ease-out both;
+		}
+		[data-frame="29"] .sapphire,
+		[data-pose="rest"] button:is(:hover,:focus-visible) .sapphire,
+		[data-frame="22"] .clay {
+			display: block;
+			left: 75%; top: 18%;
+			width: 6%; aspect-ratio: 1;
+			translate: -50% -50%;
+			border-radius: 50%;
+			background: #f3feff;
+			box-shadow: 0 0 5px 2px #92e7ff, 0 0 15px 6px #4c85ff80;
+			animation: light-on-gem 1.25s ease-in-out both;
+		}
+		[data-frame="29"] .sapphire { left: 74%; top: 16%; }
+		[data-frame="22"] .clay {
+			left: 54%; top: 47%;
+			width: 3%;
+			box-shadow: 0 0 4px 2px #fff6c3, 0 0 10px 4px #ffb92a;
+			animation-duration: .94s;
+		}
+		[data-frame="11"] .earth, [data-frame="24"] .earth, [data-frame="27"] .earth {
+			display: block;
+			inset: 0;
+		}
+		.earth i {
+			position: absolute;
+			bottom: 4%;
+			left: calc(42% + var(--index) * 3%);
+			width: 4.5%;
+			aspect-ratio: 1.2;
+			clip-path: polygon(0 38%, 64% 0, 100% 27%, 76% 100%, 18% 82%);
+			background: linear-gradient(150deg, #ffe3ab 33%, #b27747 34% 56%, #795236 58%);
+			animation: kick-dust .185s ease-out .16s both;
+		}
+		[data-frame="24"] .earth i {
+			left: calc(1% + var(--index) * 4%);
+			animation: levitate-stone .4s ease-in-out calc(var(--index) * .025s) both;
+		}
+		[data-pose="spell"][data-frame="24"] .earth i { animation-duration: .54s; }
+		[data-frame="27"] .earth i {
+			left: calc(19% + var(--index) * 10%);
+			bottom: 78%;
+			animation: loose-gravel .61s ease-in calc(var(--index) * .036s) both;
+		}
 	}
+	@keyframes focus-eye {
+		from { scale: 1.8; opacity: 0; }
+		42% { scale: .76; opacity: .97; }
+		to { scale: .55; opacity: 0; }
+	}
+	@keyframes light-on-gem {
+		0%, 100% { opacity: 0; }
+		31% { opacity: .98; }
+		56% { opacity: .26; }
+		74% { opacity: .62; }
+	}
+	@keyframes kick-dust {
+		from { opacity: 0; }
+		35% { opacity: .94; translate: calc((var(--index) - 3) * 150%) calc(var(--lift) * -72%); }
+		to { opacity: 0; translate: calc((var(--index) - 3) * 310%) 50%; rotate: 160deg; }
+	}
+	@keyframes levitate-stone {
+		from { opacity: 0; }
+		48% { opacity: 1; }
+		to { opacity: 0; translate: calc((3 - var(--index)) * 70%) -1560%; rotate: 230deg; }
+	}
+	@keyframes loose-gravel {
+		from { opacity: 0; }
+		28%, 76% { opacity: 1; }
+		to { opacity: 0; translate: calc((var(--index) - 3) * 190%) 1860%; rotate: 280deg; }
+	}
+	@keyframes gather {
+		from { opacity: 0; transform: translate(calc(var(--side) * 250%), -300%); }
+		48% { opacity: .9; }
+		to { opacity: 0; transform: translate(calc(var(--side) * -220%), -70%); }
+	}
+	@keyframes float-up {
+		from { opacity: 0; transform: translate(0, 0); }
+		24%, 56% { opacity: 1; }
+		65% { transform: translate(calc(var(--side) * 150%), -420%); }
+		to { opacity: 0; transform: translate(calc(var(--side) * 50%), -770%); }
+	}
+	@keyframes present { 50% { transform: translateY(-1.5%); } }
 	@keyframes glimmer { from { opacity: 0; transform: rotate(-50deg) scale(.35); } }
 	@keyframes doze { 50% { transform: translateY(-1.3%); } }
 	@keyframes settle { 40% { transform: translateY(-2%); } }

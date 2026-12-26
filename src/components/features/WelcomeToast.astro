@@ -227,6 +227,7 @@ const locationTemplate =
 		private contentObserver?: IntersectionObserver;
 		private releaseHeroSpace?: () => void;
 		private closeButton: HTMLButtonElement | null = null;
+		private companionEvents?: AbortController;
 
 		connectedCallback() {
 			if (sessionStorage.getItem(welcomeSessionKey)) return;
@@ -236,6 +237,20 @@ const locationTemplate =
 			this.closeButton?.addEventListener("click", () => this.close(), {
 				once: true,
 			});
+
+			// A mobile conversation and the welcome message share the same corner.
+			const companions = this.parentElement?.querySelectorAll("hero-companion:has(.speech)");
+			if (companions?.length) {
+				this.companionEvents = new AbortController();
+				const { signal } = this.companionEvents;
+				const dismiss = () => {
+					if (window.matchMedia("(max-width: 767px)").matches) this.close();
+				};
+				for (const actor of companions) {
+					actor.addEventListener("pointerdown", dismiss, { signal });
+					actor.addEventListener("keydown", dismiss, { signal });
+				}
+			}
 
 			// On narrow screens, clear the overlay as soon as the reading area enters view.
 			if (window.matchMedia("(max-width: 640px)").matches &&
@@ -333,6 +348,7 @@ const locationTemplate =
 		}
 
 		private close() {
+			this.companionEvents?.abort();
 			this.releaseHeroSpace?.();
 			this.contentObserver?.disconnect();
 			if (this.showTimer) window.clearTimeout(this.showTimer);

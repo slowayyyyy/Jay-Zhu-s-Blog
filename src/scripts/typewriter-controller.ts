@@ -49,6 +49,7 @@ export class TypewriterEffect {
 		document.addEventListener("visibilitychange", this.refresh);
 		this.reduced.addEventListener("change", this.motionChanged);
 		element.addEventListener("hero:skip", this.skip);
+		element.addEventListener("hero:peek", this.peek);
 		window.addEventListener("hero:pause", this.pause);
 		this.observer = new IntersectionObserver(([entry]) => {
 			this.visible = entry.isIntersecting;
@@ -159,6 +160,30 @@ export class TypewriterEffect {
 		if (!this.syncCarousel || this.element.dispatchEvent(event)) resume();
 	}
 
+	// A companion can glimpse one line ahead without advancing either clock.
+	private peek = (event: Event) => {
+		if (!this.syncCarousel || this.texts.length < 2 || this.waiting || !this.canRun()) return;
+		const request = (event as CustomEvent<{ preview?: string }>).detail;
+		const next = this.segments[(this.currentTextIndex + 1) % this.texts.length];
+		if (!request || !next) return;
+		// Prefer a whole first clause. For longer lines stop at a word boundary,
+		// measuring the budget in graphemes so joined emoji stay intact.
+		const stop = next.findIndex((glyph) => /[，。！？、；,.!?;\n]/u.test(glyph));
+		if (stop > 0 && stop <= 16) {
+			request.preview = next.slice(0, stop).join("").trim();
+			return;
+		}
+		const limit = next.slice(0, 8).join("").length;
+		const words = new Intl.Segmenter("zh", { granularity: "word" });
+		const line = next.join("");
+		let end = 0;
+		for (const { index, segment } of words.segment(line)) {
+			if (index + segment.length > limit || (end && /[“「《（]/u.test(segment))) break;
+			end = index + segment.length;
+		}
+		request.preview = line.slice(0, end).trim();
+	};
+
 	private skip = (event: Event) => {
 		const direction = (event as CustomEvent<{ direction: number }>).detail?.direction;
 		if (this.syncCarousel && (direction === 1 || direction === -1)) this.advance(direction, true);
@@ -194,6 +219,7 @@ export class TypewriterEffect {
 		document.removeEventListener("visibilitychange", this.refresh);
 		this.reduced.removeEventListener("change", this.motionChanged);
 		this.element.removeEventListener("hero:skip", this.skip);
+		this.element.removeEventListener("hero:peek", this.peek);
 		window.removeEventListener("hero:pause", this.pause);
 		delete this.element.dataset.typewriterReady;
 	}

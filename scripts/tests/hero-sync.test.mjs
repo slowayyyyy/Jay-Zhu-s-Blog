@@ -137,6 +137,42 @@ function harness(texts = ["短句", "下一段文字"], options = {}) {
 	return { writer, element, desktop, mobile, window, document, media, overlay, intersections, boundaries, index, tick, emit, pauseButton, nextButton, now: () => now };
 }
 
+test("foresight previews real graphemes without advancing the wallpaper or the typewriter", () => {
+	const h = harness(["短句", "👨‍👩‍👧‍👦与一座小桥，后面的灯"]);
+	const peek = () => {
+		const detail = {};
+		h.emit(h.element, "hero:peek", detail);
+		return detail.preview;
+	};
+	h.tick(100);
+	assert.equal(peek(), "👨‍👩‍👧‍👦与一座小桥");
+	assert.equal(peek(), "👨‍👩‍👧‍👦与一座小桥");
+	assert.equal(h.element.textContent, "短句");
+	h.tick(2149);
+	assert.equal(h.index(), 0);
+	h.tick(1);
+	assert.equal(h.index(), 1);
+	assert.equal(h.element.textContent, "👨‍👩‍👧‍👦");
+	assert.equal(peek(), "短句");
+	h.emit(h.window, "hero:pause", { paused: true });
+	assert.equal(peek(), undefined);
+	h.emit(h.window, "hero:pause", { paused: false });
+	h.emit(h.element, "hero:skip", { direction: -1 });
+	assert.equal(peek(), "👨‍👩‍👧‍👦与一座小桥");
+	h.writer.destroy();
+	assert.equal(peek(), undefined);
+});
+
+test("foresight respects a Chinese clause and never slices a word in half", () => {
+	const h = harness(["当下", "将不幸当做保持“特别”的武器来用，那人就会永远需要不幸。", "人生中最大的谎言就是不活在“此时此刻”。", "A whole sentence without punctuation"]);
+	for (const expected of ["将不幸当做保持“特别”的武器来用", "人生中最大的谎言", "A whole"]) {
+		const detail = {};
+		h.emit(h.element, "hero:peek", detail);
+		assert.equal(detail.preview, expected);
+		h.emit(h.element, "hero:skip", { direction: 1 });
+	}
+});
+
 test("new hero controls pause both clocks, keep the state after text replacement and allow manual next", () => {
 	const h = harness();
 	h.tick(100);

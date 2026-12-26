@@ -35,7 +35,12 @@ test("the carousel clears a changing greeting and returns after dismissal", () =
 			removeProperty: style.delete.bind(style),
 		},
 	};
-	let Toast, observer, dismiss, show;
+	let Toast;
+	let observer;
+	let dismiss;
+	let show;
+	let phone = false;
+	const pet = new EventTarget();
 	const button = {
 		disabled: true,
 		addEventListener: (_, fn) => {
@@ -43,6 +48,7 @@ test("the carousel clears a changing greeting and returns after dismissal", () =
 		},
 	};
 	vm.runInNewContext(script, {
+		AbortController,
 		customElements: {
 			get() {},
 			define: (_, ctor) => {
@@ -51,6 +57,7 @@ test("the carousel clears a changing greeting and returns after dismissal", () =
 		},
 		HTMLElement: class {
 			dataset = { showLocation: "false" };
+			parentElement = { querySelectorAll: () => [pet] };
 			querySelector(selector) {
 				return selector === ".welcome-toast-close" ? button : null;
 			}
@@ -68,7 +75,7 @@ test("the carousel clears a changing greeting and returns after dismissal", () =
 		getComputedStyle: () => ({ bottom: "20px" }),
 		sessionStorage: { getItem() {}, setItem() {} },
 		window: {
-			matchMedia: () => ({ matches: false }),
+			matchMedia: () => ({ matches: phone }),
 			setTimeout(fn) {
 				show ??= fn;
 				return 1;
@@ -89,8 +96,19 @@ test("the carousel clears a changing greeting and returns after dismissal", () =
 			height ? `${height + 32}px` : undefined,
 		);
 	}
-	dismiss();
+	pet.dispatchEvent(new Event("pointerdown"));
+	assert.equal(button.disabled, false);
+	phone = true;
+	pet.dispatchEvent(new Event("pointerdown"));
+	assert.equal(toast.dataset.state, "closed");
 	assert.equal(button.disabled, true);
 	assert.equal(observer, null);
 	assert.equal(style.size, 0);
+	show = undefined;
+	phone = false;
+	const next = new Toast();
+	next.connectedCallback();
+	show();
+	dismiss();
+	assert.equal(next.dataset.state, "closed");
 });

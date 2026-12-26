@@ -5,6 +5,18 @@ import {
 	toPercent,
 } from "@/lib/companion-position.mjs";
 
+import {
+	type Cel,
+	type Cue,
+	type Egg,
+	type Frame,
+	gripSwing,
+	type Reel,
+	rudySequences,
+	runCompanionClip,
+	shiftWeight,
+} from "./companion-motion";
+
 type Point = { x: number; y: number };
 type Drag = {
 	id: number;
@@ -12,13 +24,10 @@ type Drag = {
 	origin: Point;
 	moved: boolean;
 	reading: boolean;
+	story?: "playing" | "waiting";
 };
-type Egg = "brim" | "rain" | "book" | "quote" | "wind" | "night";
-type Cue = "hat" | "spell" | "wake" | Egg;
-type Frame = [index: number, holdMs: number, cue?: Cue];
-
 // Hold the key poses. Only the small in-between drawings run at full speed.
-const sequences = {
+const roxySequences = {
 	blink: [[1, 105]],
 	lift: [
 		[4, 80],
@@ -119,38 +128,89 @@ const sequences = {
 		[3, 860],
 	],
 	smile: [[3, 650]],
+	// 16–23 are the eight extra poses for each character. The reveal waits for release.
+	craft: [
+		[16, 460, "craft"],
+		[17, 440],
+		[18, 550],
+		[19, 620],
+		[20, 570],
+		[21, 530],
+		[22, 2250, "reveal"],
+	],
+	farewell: [
+		[23, 2100, "farewell"],
+		[3, 590],
+	],
+	share: [
+		[23, 2250],
+		[3, 650],
+	],
+	reply: [
+		[2, 460, "reply"],
+		[4, 320],
+		[3, 1600],
+	],
 } satisfies Record<string, Frame[]>;
 
-function restore(key: string, fallback: Point): Point {
+type Action = keyof typeof roxySequences | keyof typeof rudySequences;
+
+function restore(key: string): Point | undefined {
 	try {
 		const saved = JSON.parse(localStorage.getItem(key) || "null");
 		if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) return saved;
 	} catch {
 		// Storage may be disabled or contain an older setting.
 	}
-	return fallback;
 }
 
 class HeroCompanion extends HTMLElement {
 	private bindings?: AbortController;
+	private receive?: () => boolean;
+	private quiet?: () => void;
 
 	connectedCallback() {
 		const stage = this.parentElement;
 		const button = this.querySelector("button");
 		const bubble = this.querySelector<HTMLElement>(".speech");
 		const atlas = this.querySelector("img");
-		if (!stage || !button || !bubble || !atlas) return;
+		if (!stage || !button || !atlas) return;
+		const rudy = this.dataset.actor === "rudy";
 		const interactive = this.dataset.interactive === "true";
+		const actions: Partial<Record<Action, Frame[]>> = rudy
+			? rudySequences
+			: roxySequences;
+		const idleActions: Action[] = rudy
+			? ["blink", "inspect", "breeze", "count", "blink"]
+			: ["blink"];
+		let idleIndex = 0;
+		const dragAfter = Number(this.dataset.dragAfter || 0) * 1000;
+		const story =
+			dragAfter > 0 ? this.querySelector<HTMLImageElement>("img.story") : null;
 		const eggs: Partial<Record<Egg, string>> = JSON.parse(
 			this.dataset.eggs || "{}",
 		);
-		const has = (egg: Egg) => Boolean(eggs[egg]?.trim());
+		const enabledActions = new Set(this.dataset.actions?.split(" "));
+		const has = (egg: Egg) => enabledActions.has(egg);
 		const nextLine = new Map<Cue, number>();
-		const initial = { x: Number(this.dataset.x), y: Number(this.dataset.y) };
-		const key = `home.companion.xy.${initial.x}.${initial.y}`;
+		let lastPreview = "";
+		const mobile = matchMedia("(max-width: 767px)");
+		const initial = (el: HTMLElement): Point => ({
+			x: Number(
+				mobile.matches ? (el.dataset.mobileX ?? el.dataset.x) : el.dataset.x,
+			),
+			y: Number(el.dataset.y),
+		});
+		// Keep the original key so existing visitors don't lose Roxy's position.
+		const key = `home.companion.${rudy ? "rudy." : ""}xy.${this.dataset.x}.${this.dataset.y}`;
 		const sleep = Number(this.dataset.sleep) * 1000;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		let preferred = restore(key, initial);
+		const figure =
+			rudy && interactive ? this.querySelector<HTMLElement>(".figure") : null;
+		const suspension = figure && this.querySelector<HTMLElement>(".suspension");
+		const swing = suspension ? gripSwing(suspension) : undefined;
+		let weight: Animation | undefined;
+		let preferred = restore(key);
 		let room = { x: 0, y: 0 };
 		let placed: Point = { x: 0, y: 0 };
 		let drag: Drag | undefined;
@@ -159,32 +219,84 @@ class HeroCompanion extends HTMLElement {
 			| { which: "hat" | "spell"; start: number; count: number }
 			| undefined;
 		let timer: number | undefined;
+		let stopClip: (() => void) | undefined;
 		let speechTimer: number | undefined;
 		let holdTimer: number | undefined;
+		let bookWarmup: number | undefined;
+		let dragTimer: number | undefined;
 		let visible = false;
 		let sleepAt = 0;
 		this.bindings = new AbortController();
 		const { signal } = this.bindings;
 
+		const peer = () =>
+			stage.querySelector<HeroCompanion>(
+				rudy
+					? 'hero-companion[data-actor="roxy"]'
+					: 'hero-companion[data-actor="rudy"]',
+			);
+		// Seat the two by their configured defaults, never by the other's live position.
+		const defaultSeat = () => {
+			const teacher = this.dataset.beside ? peer() : null;
+			if (!teacher?.offsetWidth) return fromPercent(initial(this), room);
+			const seat = fromPercent(initial(teacher), {
+				x: Math.max(0, stage.clientWidth - teacher.offsetWidth),
+				y: Math.max(0, stage.clientHeight - teacher.offsetHeight),
+			});
+			const right = seat.x + teacher.offsetWidth;
+			return {
+				x: right <= room.x ? right : seat.x - this.offsetWidth,
+				y: seat.y + teacher.offsetHeight - this.offsetHeight,
+			};
+		};
+		const clearance = rudy ? "--rudy-clearance" : "--roxy-clearance";
+		let speechSize: { width: number; height: number } | undefined;
 		const alignSpeech = () => {
-			if (!bubble.textContent) return;
-			const w = bubble.offsetWidth;
-			const h = bubble.offsetHeight;
+			if (!bubble?.textContent) return;
+			speechSize ??= { width: bubble.offsetWidth, height: bubble.offsetHeight };
+			const { width: w, height: h } = speechSize;
 			const x = placed.x + (this.offsetWidth - w) / 2;
 			const left =
 				Math.max(8, Math.min(x, stage.clientWidth - w - 8)) - placed.x;
-			const below = placed.y < h + 14;
+			const below = placed.y < h + 80 && room.y - placed.y > h + 14;
 			bubble.style.left = `${left}px`;
 			bubble.style.top = `${below ? this.offsetHeight + 11 : -h - 11}px`;
 			bubble.style.setProperty("--tip", `${this.offsetWidth / 2 - left}px`);
 			bubble.toggleAttribute("data-below", below);
+			// Make room for the conversation before the bubble fades in.
+			const liftDock =
+				!drag?.moved && mobile.matches && room.y - placed.y <= 48;
+			bubble.toggleAttribute("data-lift-dock", liftDock);
+			if (liftDock) {
+				stage.style?.setProperty(
+					clearance,
+					`${stage.clientHeight - placed.y + h + 22}px`,
+				);
+			} else stage.style?.removeProperty(clearance);
 		};
 		const hush = () => {
+			if (!bubble) return;
 			clearTimeout(speechTimer);
+			stage.style?.removeProperty(clearance);
 			bubble.textContent = "";
 		};
+		this.quiet = hush;
 		// Let the reader finish the sentence even after the drawing returns to rest.
-		const say = (cue: Cue) => {
+		const say = (requested: Cue) => {
+			if (!bubble) return;
+			let cue = requested;
+			let preview = "";
+			if (rudy && cue === "hat" && has("foresight")) {
+				const detail: { preview?: string } = {};
+				const writer = stage.querySelector(
+					".home-hero-quote-playing .typewriter",
+				);
+				writer?.dispatchEvent(new CustomEvent("hero:peek", { detail }));
+				if (detail.preview && detail.preview !== lastPreview) {
+					lastPreview = preview = detail.preview;
+					cue = "foresight";
+				}
+			}
 			const text =
 				cue === "hat" || cue === "spell" || cue === "wake"
 					? this.dataset[cue]
@@ -194,10 +306,14 @@ class HeroCompanion extends HTMLElement {
 				.map((line) => line.trim())
 				.filter(Boolean);
 			if (!lines?.length) return;
+			peer()?.quiet?.();
 			const index = nextLine.get(cue) ?? 0;
-			const line = lines[index];
+			const line = preview
+				? lines[index].replaceAll("{下句}", () => preview)
+				: lines[index];
 			nextLine.set(cue, (index + 1) % lines.length);
 			bubble.textContent = line;
+			speechSize = undefined;
 			alignSpeech();
 			clearTimeout(speechTimer);
 			speechTimer = window.setTimeout(
@@ -208,6 +324,7 @@ class HeroCompanion extends HTMLElement {
 		const place = (point: Point) => {
 			placed = limitPosition(point, room);
 			this.style.transform = `translate3d(${placed.x}px,${placed.y}px,0)`;
+			alignSpeech();
 		};
 		const resize = () => {
 			if (!this.offsetWidth || !stage.clientWidth || !stage.clientHeight)
@@ -216,11 +333,19 @@ class HeroCompanion extends HTMLElement {
 				x: Math.max(0, stage.clientWidth - this.offsetWidth),
 				y: Math.max(0, stage.clientHeight - this.offsetHeight),
 			};
-			place(drag ? placed : fromPercent(preferred, room));
-			alignSpeech();
+			speechSize = undefined;
+			place(
+				drag
+					? placed
+					: preferred
+						? fromPercent(preferred, room)
+						: defaultSeat(),
+			);
 		};
 		const store = (reset = false) => {
-			preferred = reset ? initial : toPercent(placed, room, preferred);
+			preferred = reset
+				? undefined
+				: toPercent(placed, room, preferred ?? initial(this));
 			try {
 				if (reset) localStorage.removeItem(key);
 				else localStorage.setItem(key, JSON.stringify(preferred));
@@ -229,62 +354,225 @@ class HeroCompanion extends HTMLElement {
 			}
 		};
 
-		const draw = (frame: number) => {
+		// Both characters share one extra sheet, requested only on the first drag.
+		const prepareStory = () => {
+			if (story?.dataset.src && !story.hasAttribute("src"))
+				story.src = story.dataset.src;
+		};
+		// These optional sheets must never block the first portrait. Decode ahead
+		// of a gesture where possible, falling back to its original key poses.
+		const reels = new Map<Reel, HTMLImageElement>();
+		for (const image of this.querySelectorAll<HTMLImageElement>(
+			"img[data-reel]",
+		)) {
+			reels.set(image.dataset.reel as Reel, image);
+		}
+		const requested = new Set<HTMLImageElement>();
+		const prepare = (name: Reel) => {
+			const image = reels.get(name);
+			if (!image?.dataset.src || reduced.matches || requested.has(image))
+				return;
+			requested.add(image);
+			image.src = image.dataset.src;
+			image.decode().catch(() => {
+				if (!signal.aborted && !image.naturalWidth) requested.delete(image);
+			});
+		};
+		let warmup: number | undefined;
+		const connection = (
+			window.navigator as Navigator & { connection?: { saveData?: boolean } }
+		)?.connection;
+		const warm = () => {
+			clearTimeout(warmup);
+			if (!reels.size || !visible || document.hidden || reduced.matches) return;
+			if (connection?.saveData) return;
+			warmup = window.setTimeout(() => {
+				prepare("everyday");
+				prepare("magic");
+			}, 950);
+		};
+		if (reels.size) {
+			const anticipate = () => {
+				if (connection?.saveData) return;
+				prepare("magic");
+				prepare("flight");
+			};
+			button.addEventListener("pointerenter", anticipate, { signal });
+			button.addEventListener("focus", anticipate, { signal });
+		}
+		let currentReel: HTMLImageElement | undefined;
+		let currentCel: Cel | undefined;
+		const draw = (frame: number, cel?: Cel) => {
+			currentCel = cel;
+			const image = cel && cel.cell >= 0 ? reels.get(cel.reel) : undefined;
+			const insert = image?.complete && image.naturalWidth ? image : undefined;
+			if (insert !== currentReel) {
+				currentReel?.removeAttribute("data-show");
+				currentReel = insert;
+				if (insert) {
+					this.dataset.insert = insert.dataset.reel;
+					insert.dataset.show = "true";
+				} else delete this.dataset.insert;
+			}
+			if (insert && cel) {
+				insert.style.transform = `translate3d(${-25 * (cel.cell % 4)}%,${-12.5 * Math.floor(cel.cell / 4)}%,0)`;
+			}
+			// The key pose stays underneath so a slow sheet never flashes blank.
+			const keepsake = frame >= 16 && frame < 24;
+			const showStory = keepsake && !!story?.naturalWidth;
+			if (
+				this.dataset.frame === String(frame) &&
+				!!this.dataset.story === showStory
+			)
+				return;
 			this.dataset.frame = String(frame);
+			if (showStory && story) {
+				this.dataset.story = "true";
+				const cell = frame - 16 + (rudy ? 0 : 8);
+				story.style.transform = `translate3d(${-25 * (cell % 4)}%,${-25 * Math.floor(cell / 4)}%,0)`;
+				return;
+			}
+			delete this.dataset.story;
+			// A slow or failed image request must never show a blank square.
+			// Rudy's ten-row sheet skips the eight cells stored on the shared sheet.
+			const base = keepsake
+				? (rudy
+						? [12, 12, 24, 22, 22, 1, 3, 12]
+						: [6, 8, 9, 10, 10, 11, 11, 3])[frame - 16]
+				: frame >= 24
+					? frame - 8
+					: frame;
 			if (atlas.parentElement?.classList.contains("legacy")) {
-				const old = [0, 0, 0, 1, 0, 2, 2, 2, 3, 3, 3, 4, 5, 5, 5, 0][frame];
+				const old = [0, 0, 0, 1, 0, 2, 2, 2, 3, 3, 3, 4, 5, 5, 5, 0][base];
 				atlas.style.transform = `translate3d(${(-100 * (old % 3)) / 3}%,${old >= 3 ? -50 : 0}%,0)`;
 			} else {
-				atlas.style.transform = `translate3d(${-25 * (frame % 4)}%,${-25 * Math.floor(frame / 4)}%,0)`;
+				const row = Math.floor(base / 4);
+				atlas.style.transform = `translate3d(${-25 * (base % 4)}%,${(rudy ? -10 : -25) * row}%,0)`;
 			}
 		};
-		const rest = (restart = true) => {
+		story?.addEventListener(
+			"load",
+			() => {
+				const frame = Number(this.dataset.frame);
+				if (frame >= 16 && frame < 24) draw(frame, currentCel);
+			},
+			{ signal },
+		);
+		const stop = (keepSwing = false) => {
 			clearTimeout(timer);
+			stopClip?.();
+			stopClip = undefined;
+			weight?.cancel();
+			weight = undefined;
+			if (!keepSwing) swing?.stop();
+		};
+		const rest = (restart = true) => {
+			stop();
 			if (!interactive) return;
 			this.dataset.pose = "rest";
+			delete this.dataset.faceRight;
 			draw(0);
 			if (!visible || document.hidden || drag) return;
 			if (restart)
 				sleepAt = sleep ? performance.now() + sleep : Number.POSITIVE_INFINITY;
-			const blinkIn = reduced.matches
+			const idleIn = reduced.matches
 				? Number.POSITIVE_INFINITY
 				: 3100 + Math.random() * 3700;
 			const sleepIn = sleepAt - performance.now();
-			if (Number.isFinite(Math.min(sleepIn, blinkIn))) {
+			if (Number.isFinite(Math.min(sleepIn, idleIn))) {
 				timer = window.setTimeout(
-					() => play(sleepIn <= blinkIn ? "sleep" : "blink"),
-					Math.min(sleepIn, blinkIn),
+					() =>
+						play(
+							sleepIn <= idleIn
+								? "sleep"
+								: idleActions[idleIndex++ % idleActions.length],
+						),
+					Math.min(sleepIn, idleIn),
 				);
 			}
 		};
-		const play = (action: keyof typeof sequences) => {
-			if (!interactive) return;
-			clearTimeout(timer);
-			if (action !== "blink") hush();
+		const play = (action: Action, complete?: () => void) => {
+			const frames = actions[action];
+			if (!interactive || !frames) return;
+			// Keep the last sideways impulse through touchdown. Its pivot stays
+			// at the grip while the separate landing motion pivots at the feet.
+			stop(this.dataset.pose === "lift" && !drag && !reduced.matches);
+			const idle = idleActions.includes(action);
+			if (!idle) hush();
 			this.dataset.pose = action;
-			const frames: Frame[] = sequences[action];
-			const step = (i: number) => {
-				if (i === frames.length) return rest(action !== "blink");
-				const [frame, duration, cue] = frames[i];
-				draw(frame);
-				if (cue) say(cue);
-				if (duration) timer = window.setTimeout(() => step(i + 1), duration);
-			};
+			// Bow, offer the figurine and sketch the whale toward the actual teacher.
+			if (
+				rudy &&
+				(action === "share" || action === "reply" || action === "greet") &&
+				nearby()?.right
+			)
+				this.dataset.faceRight = "true";
+			else delete this.dataset.faceRight;
+			const end = complete ?? (() => rest(!idle));
 			if (reduced.matches) {
 				const [frame, , cue] =
-					frames.find((f) => f[2]) ?? frames[frames.length - 1];
+					action === "craft"
+						? frames[frames.length - 1]
+						: (frames.find((f) => f[2]) ?? frames[frames.length - 1]);
 				draw(frame);
 				if (cue) say(cue);
-				if (frames[frames.length - 1][1]) timer = window.setTimeout(rest, 1600);
-			} else step(0);
+				if (frames[frames.length - 1][1])
+					timer = window.setTimeout(end, complete ? 2400 : 1600);
+			} else {
+				if (figure)
+					weight = shiftWeight(figure, action, !!this.dataset.faceRight);
+				for (const [, , , inserts] of frames) {
+					for (const cel of inserts ?? []) prepare(cel.reel);
+				}
+				stopClip = runCompanionClip(frames, draw, say, end);
+			}
 		};
-		const respond = (which: "hat" | "spell") => {
+		this.receive = () => {
+			if (
+				!interactive ||
+				!has("reply") ||
+				drag ||
+				this.dataset.pose === "craft"
+			)
+				return false;
+			play("reply");
+			return true;
+		};
+		const nearby = () => {
+			const other = peer();
+			if (!other?.offsetWidth) return;
+			const a = button.getBoundingClientRect();
+			const b = other.getBoundingClientRect();
+			const distance = Math.hypot(
+				a.left + a.width / 2 - b.left - b.width / 2,
+				a.top + a.height / 2 - b.top - b.height / 2,
+			);
+			if (distance < (a.width + b.width) * 0.82)
+				return { other, right: b.left + b.width / 2 > a.left + a.width / 2 };
+		};
+		const putAway = () => {
+			play(nearby()?.other.receive?.() ? "share" : "farewell");
+		};
+		const craft = () => {
+			tap = series = undefined;
+			prepareStory();
+			if (drag) drag.story = "playing";
+			play("craft", () => {
+				if (drag?.story) drag.story = "waiting";
+				else putAway();
+			});
+		};
+		const respond = (which: "hat" | "spell" | "staff") => {
 			if (this.dataset.pose === "sleep") {
 				series = undefined;
 				const hour = new Date().getHours();
 				return play(
 					(hour >= 23 || hour < 5) && has("night") ? "night" : "wake",
 				);
+			}
+			if (which === "staff") {
+				series = undefined;
+				return play("staff");
 			}
 			const special = which === "hat" ? "brim" : "rain";
 			const now = performance.now();
@@ -306,6 +594,10 @@ class HeroCompanion extends HTMLElement {
 			if (drag) drag.reading = true;
 			play("book");
 		};
+		const cancelHold = () => {
+			clearTimeout(bookWarmup);
+			clearTimeout(holdTimer);
+		};
 		const land = () => {
 			// React to the actual caption at this breakpoint. Never move the visitor's drop.
 			if (has("quote")) {
@@ -323,11 +615,9 @@ class HeroCompanion extends HTMLElement {
 				)
 					return play("quote");
 			}
-			play(
-				has("wind") && room.y > 0 && placed.y <= room.y * 0.12
-					? "wind"
-					: "land",
-			);
+			if (has("wind") && room.y > 0 && placed.y <= room.y * 0.12)
+				return play("wind");
+			play(rudy && has("greet") && nearby() ? "greet" : "land");
 		};
 		const reset = () => {
 			tap = series = undefined;
@@ -345,23 +635,35 @@ class HeroCompanion extends HTMLElement {
 			if (!point) return;
 			if (!drag.moved) {
 				drag.moved = true;
-				clearTimeout(holdTimer);
+				cancelHold();
 				tap = series = undefined;
 				play("lift");
+				if (interactive && story) {
+					prepareStory();
+					prepare("journal");
+					dragTimer = window.setTimeout(craft, dragAfter);
+				}
 			}
+			if (swing && !drag.story && !reduced.matches)
+				swing.push(point.x - placed.x);
 			place(point);
 		};
 		const finish = (up?: PointerEvent) => {
 			if (!drag) return;
-			clearTimeout(holdTimer);
+			cancelHold();
 			if (up) move(up);
-			const { moved, id, reading } = drag;
+			clearTimeout(dragTimer);
+			const { moved, id, reading, story: phase } = drag;
 			drag = undefined;
+			delete this.dataset.dragging;
 			if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
 			if (moved) {
 				store();
-				if (up) land();
-				else play("land");
+				// Commit the actual drop immediately. A triggered vignette can finish there.
+				if (!up) play("land");
+				else if (phase === "waiting") putAway();
+				else if (!phase) land();
+				else alignSpeech();
 			} else if (reading) {
 				if (this.dataset.pose === "rest") rest();
 			} else if (up) {
@@ -376,8 +678,12 @@ class HeroCompanion extends HTMLElement {
 				}
 				tap = now;
 				const box = button.getBoundingClientRect();
-				if (interactive)
-					respond(now.y < box.top + box.height * 0.36 ? "hat" : "spell");
+				if (!interactive) return;
+				const x = (now.x - box.left) / box.width;
+				const y = (now.y - box.top) / box.height;
+				// The sapphire sits to the right of his face. Include the edge for thumbs.
+				if (rudy && has("staff") && x >= 0.64 && y <= 0.29) respond("staff");
+				else respond(y < (rudy ? 0.41 : 0.36) ? "hat" : "spell");
 			} else rest();
 		};
 		button.addEventListener(
@@ -387,6 +693,11 @@ class HeroCompanion extends HTMLElement {
 				// An interrupted OS drag can lose its final up event entirely.
 				if (drag) finish();
 				e.preventDefault();
+				if (this.dataset.pose === "craft") {
+					hush();
+					rest();
+				}
+				this.dataset.dragging = "true";
 				resize();
 				drag = {
 					id: e.pointerId,
@@ -395,8 +706,13 @@ class HeroCompanion extends HTMLElement {
 					origin: placed,
 					start: sample(e),
 				};
-				if (has("book") && this.dataset.pose !== "sleep")
+				if (has("book") && this.dataset.pose !== "sleep") {
+					// Allow half a second to decode the first unfold, without fetching
+					// the journal on a quick tap or changing the long-press deadline.
+					if (reels.size && !connection?.saveData && !reduced.matches)
+						bookWarmup = window.setTimeout(() => prepare("journal"), 200);
 					holdTimer = window.setTimeout(read, 700);
+				}
 				try {
 					button.setPointerCapture(e.pointerId);
 				} catch {
@@ -467,8 +783,22 @@ class HeroCompanion extends HTMLElement {
 					rest();
 				} else if (e.key.toLowerCase() === "b" && has("book") && !e.repeat)
 					read();
+				else if (
+					e.key.toLowerCase() === "g" &&
+					interactive &&
+					story &&
+					!e.repeat
+				)
+					craft();
 				else if (e.key.toLowerCase() === "h" && interactive && !e.repeat)
 					respond("hat");
+				else if (
+					e.key.toLowerCase() === "s" &&
+					rudy &&
+					has("staff") &&
+					!e.repeat
+				)
+					respond("staff");
 				else if (Object.hasOwn(movement, e.key)) {
 					series = undefined;
 					const delta = movement[e.key];
@@ -487,13 +817,18 @@ class HeroCompanion extends HTMLElement {
 		observer.observe(stage);
 		const visibility = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
-			if (!visible) hush();
+			warm();
+			if (!visible) {
+				finish();
+				hush();
+			}
 			if (!drag) rest();
 		});
 		visibility.observe(this);
 		document.addEventListener(
 			"visibilitychange",
 			() => {
+				warm();
 				if (document.hidden) {
 					finish();
 					hush();
@@ -502,13 +837,29 @@ class HeroCompanion extends HTMLElement {
 			},
 			{ signal },
 		);
-		reduced.addEventListener("change", () => rest(), { signal });
+		reduced.addEventListener(
+			"change",
+			() => {
+				warm();
+				if (drag?.story) craft();
+				else if (drag?.moved) play("lift");
+				else if (!drag) rest();
+			},
+			{ signal },
+		);
 		signal.addEventListener("abort", () => {
 			if (drag?.moved) store();
+			this.receive = undefined;
+			this.quiet = undefined;
+			delete this.dataset.dragging;
 			observer.disconnect();
 			visibility.disconnect();
-			clearTimeout(timer);
-			clearTimeout(holdTimer);
+			stop();
+			clearTimeout(warmup);
+			currentReel?.removeAttribute("data-show");
+			delete this.dataset.insert;
+			cancelHold();
+			clearTimeout(dragTimer);
 			hush();
 		});
 		resize();

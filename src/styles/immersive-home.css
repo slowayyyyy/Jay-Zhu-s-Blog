@@ -479,6 +479,16 @@ body:not(.is-home) .scroll-down-label { display: none; }
 		.home-hero-dock { --dock-bottom: calc(70px + env(safe-area-inset-bottom)); }
 		/* Allow for the companion's default 10% starting position and 64px mobile size. */
 		welcome-toast.welcome-toast { width: min(19.5rem, calc(90% - 64px - var(--toast-right))); }
+		&:has(hero-companion[data-actor="roxy"][data-mobile="true"]):has(hero-companion[data-beside][data-mobile="true"]) {
+			welcome-toast.welcome-toast {
+				width: min(19.5rem, calc(97% - 128px - var(--toast-right)));
+				text-wrap: balance;
+			}
+			@media (max-width: 405px) {
+				welcome-toast.welcome-toast { grid-template-columns: minmax(0, 1fr); }
+				.welcome-toast-icon { display: none; }
+			}
+		}
 	}
 }
 
@@ -490,7 +500,13 @@ body:not(.is-home) .scroll-down-label { display: none; }
 	.home-hero-editorial { --quote-clearance: calc(var(--welcome-clearance) + 4.75rem); }
 }
 @media (max-width: 767px) {
-	.home-hero-editorial { --quote-clearance: calc(var(--welcome-clearance) + 3.5rem); }
+	.home-hero-content {
+		--hero-clearance: max(var(--welcome-clearance, 0px), var(--roxy-clearance, 0px), var(--rudy-clearance, 0px));
+	}
+	.home-hero-dock { bottom: max(var(--dock-bottom), var(--hero-clearance)); }
+	.home-hero-editorial {
+		--quote-clearance: max(var(--quote-bottom), calc(var(--hero-clearance) + 3.5rem));
+	}
 }
 @media (max-width: 58rem) {
 	body.is-home.immersive-home:has(> welcome-toast[data-state="visible"]) #wallpaper-wrapper .scroll-down-indicator {
