@@ -458,6 +458,7 @@ const { photos, track } = memory;
 	}
 	@media (max-width: 760px) {
 		.album-stage {
+			grid-template-columns: minmax(0, 1fr);
 			padding: 1rem 5%;
 			gap: 0.85rem;
 		}
@@ -505,7 +506,13 @@ const { photos, track } = memory;
 		footer small {
 			display: none;
 		}
+		.strip {
+			max-width: 100%;
+			gap: 0.5rem;
+		}
 		.strip button {
+			flex-shrink: 1;
+			min-width: 2.8rem;
 			width: 3.55rem;
 			height: 3.2rem;
 		}

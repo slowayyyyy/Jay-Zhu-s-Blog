@@ -9,8 +9,8 @@ interface Props {
 	memory: Memory;
 }
 const { memory } = Astro.props;
-const photos = memory.photos.slice(0, Math.max(1, Math.min(3, home.previewCount || 3)));
-const tones = ["moss", "mist", "amber"];
+const tones = ["moss", "mist", "amber", "mist"];
+const photos = memory.photos.slice(0, Math.max(1, Math.min(tones.length, home.previewCount || 3)));
 const tone = (i: number) => !home.tone || home.tone === "auto" ? tones[i] : home.tone;
 const number = (i: number) => String(i).padStart(2, "0");
 const caption = (i: number) => photos[i].caption || memory.intro || "";

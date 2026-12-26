@@ -1150,7 +1150,7 @@ collections:
               - { label: 展示内容, name: source, widget: scene-source, required: false, hint: 选公开文章或已收录的音乐回忆。新内容发布并构建后刷新后台即可选择。 }
               - { label: 小标题, name: label, widget: string, required: false }
               - { label: 打开回忆的按钮文字, name: action, widget: string, required: false }
-              - { label: 回忆选页预览照片数, name: previewCount, widget: number, value_type: int, min: 1, max: 3, default: 3, required: false, hint: 从所选相册或说说按顺序取图。展开后可看全部照片。 }
+              - { label: 回忆选页预览照片数, name: previewCount, widget: number, value_type: int, min: 1, max: 4, default: 3, required: false, hint: 从所选相册或说说按顺序取图。展开后可看全部照片。 }
               - { label: 选页显示配乐播放器, name: showTrack, widget: boolean, default: true, required: false, hint: 歌曲、照片顺序与图注在原相册或说说中编辑。 }
               - { label: 选页纸色, name: tone, widget: select, options: [{ label: 随照片切换, value: auto }, { label: 青苔, value: moss }, { label: 水雾, value: mist }, { label: 琥珀, value: amber }, { label: 樱粉, value: blush }], default: auto, required: false }
           - label: 关于我 · 初次见面

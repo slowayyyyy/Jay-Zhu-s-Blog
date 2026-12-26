@@ -31,8 +31,8 @@
 		{
 			"id": "autumn-pages",
 			"title": "秋天，隔了两页",
-			"date": "2026.09 — 11",
-			"intro": "九月，桥那头还是一片绿。\n在相册里翻了两页，已是十一月底。",
+			"date": "2026.09 — 12",
+			"intro": "九月，桥那头还是一片绿。\n在相册里翻了两页，已是十一月底。\n再翻一页，便是冬天。",
 			"track": "david-tao-liusha",
 			"hidden": false,
 			"photos": [
@@ -50,6 +50,11 @@
 					"src": "/uploads/autumn-4654.jpg",
 					"caption": "再抬头，满树都是黄昏。",
 					"date": "11.28　16:21"
+				},
+				{
+					"src": "/uploads/winter-4749.jpg",
+					"caption": "雪落进路灯的光里，才看得分明。",
+					"date": "12.19　21:46"
 				}
 			],
 			"mode": "single"
