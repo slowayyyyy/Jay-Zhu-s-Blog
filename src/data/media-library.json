@@ -3,6 +3,46 @@
 	"description": "这里统一索引当前博客使用和保留的洛琪希、艾莉丝与希露菲视觉素材。新增素材后，可在壁纸、时间问候、文章封面或其他对应模块中选择；替换前请先查看“当前用途”，避免跨模块重复使用。",
 	"assets": [
 		{
+			"id": "roxy-moments",
+			"name": "洛琪希 · 十六帧互动",
+			"kind": "图片",
+			"src": "/uploads/roxy-moments.webp",
+			"usage": "首页横幅与壁纸 · 首页小人物",
+			"note": "四行四列。眨眼、扶帽、翻书、施法、小憩和醒来。"
+		},
+		{
+			"id": "roxy-stride",
+			"name": "洛琪希 · 十二帧跑步",
+			"kind": "图片",
+			"src": "/uploads/roxy-stride.webp",
+			"usage": "站点信息、主题与页脚 · 页面转场",
+			"note": "四列三行的跑步序列，供乐境转场使用。"
+		},
+		{
+			"id": "roxy-reactions",
+			"name": "洛琪希 · 六种神态（首页互动）",
+			"kind": "图片",
+			"src": "/uploads/roxy-reactions.webp",
+			"usage": "首页横幅与壁纸 · 首页小人物",
+			"note": "六格透明插画。首页会按互动状态显示其中一格。"
+		},
+		{
+			"id": "hero-roxy",
+			"name": "洛琪希 · 坐在首页下沿",
+			"kind": "图片",
+			"src": "/uploads/hero-roxy.webp",
+			"usage": "首页小人物 · 备用单图",
+			"note": "透明底单人插画，可自由拖动，无表情变化。"
+		},
+		{
+			"id": "footer-chibi-family",
+			"name": "无职转生 · 六人探头",
+			"kind": "图片",
+			"src": "/uploads/footer-chibi-family.webp",
+			"usage": "站点信息、主题与页脚 · 页脚装饰图",
+			"note": "透明底横向插画，按屏幕宽度等比缩放。"
+		},
+		{
 			"id": "asterism-jz",
 			"name": "Asterism · JZ 星轨徽记",
 			"kind": "图片",

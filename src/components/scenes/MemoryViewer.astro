@@ -10,7 +10,7 @@ const { memory, inline = false } = Astro.props;
 const { photos, track } = memory;
 ---
 <memory-viewer class:list={["album-stage",inline && "inline-stage"]} tabindex="0" role="region" aria-label={memory.title}>
-	<img class="haze" src={photos[0].preview} alt="" loading="lazy"/>
+	<div class="album-background"><img class="haze" src={photos[0].preview} alt="" loading="lazy"/></div>
 	<header>
 		<span><Icon is:inline name="material-symbols:photo-library"/> {memory.location || memory.date} {(memory.date || photos.some(p=>p.date)) && <i></i>} <span data-date>{photos[0].date || (memory.location && memory.date)}</span></span>
 		{inline ? <button data-expand aria-label="全屏看照片"><Icon is:inline name="material-symbols:open-in-full-rounded"/></button> :
@@ -51,18 +51,53 @@ const { photos, track } = memory;
 			const dialog = this.closest("dialog");
 			const host = this.closest<HTMLElement>("[data-memory]");
 			if (dialog && host) {
+				let closing = false;
+				let source: HTMLImageElement | null = null;
+				let openedAt = 0;
+				let flight: Animation | undefined;
+				const complete = dialog.dataset.timing === "complete";
+				const closeMs = complete ? 320 : 235;
+				const motion = () => dialog.dataset.motion === "true" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+				// Animate the actual print between its two positions. Use a single scale
+				// so a portrait is never squeezed to fit a wide thumbnail.
+				const movePrint = (reverse = false) => {
+					if (!source || !source.isConnected || this.index !== openedAt) return;
+					const from = source.getBoundingClientRect();
+					const print = this.querySelector<HTMLElement>("figure:not([hidden])")!;
+					const img = print.querySelector("img")!;
+					if (!from.width || from.bottom <= 0 || from.top >= innerHeight || !img.naturalWidth) return;
+					const to = print.getBoundingClientRect();
+					if (!to.width || !to.height) return;
+					const scale = Math.min(from.width / to.width, from.height / to.height);
+					const dx = from.left + from.width / 2 - to.left - to.width / 2;
+					const dy = from.top + from.height / 2 - to.top - to.height / 2;
+					const start = { transform: `translate3d(${dx}px,${dy}px,0) scale(${scale})` };
+					const end = { transform: getComputedStyle(print).transform };
+					flight = print.animate(reverse ? [end, start] : [start, end], {
+						duration: reverse ? closeMs : complete ? 700 : 480,
+						easing: reverse ? "cubic-bezier(.4,0,.65,1)" : complete ? "cubic-bezier(.34,.04,.15,1)" : "cubic-bezier(.19,.79,.18,1)",
+					});
+				};
 				const dismiss = async () => {
-					if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-						await dialog.animate(
-							[
-								{ transform: "scale(1)", opacity: 1 },
-								{ transform: "scale(.78)", opacity: 0 },
-							],
-							{ duration: 215, easing: "ease-in" },
-						).finished;
+					if (!dialog.open || closing) return;
+					closing = true;
+					if (motion()) {
+						// Early dismissal fades from the current frame, without snapping forward.
+						if (flight?.playState !== "running") movePrint(true);
+						await dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+							duration: closeMs, easing: "ease-in",
+						}).finished.catch(() => {});
 					}
 					dialog.close();
+					closing = false;
 				};
+				dialog.addEventListener("close", () => {
+					if (dialog.open) return;
+					flight?.cancel();
+					flight = undefined;
+					source = null;
+					delete this.dataset.opening;
+				}, { signal });
 				dialog.addEventListener(
 					"cancel",
 					(event) => {
@@ -72,12 +107,28 @@ const { photos, track } = memory;
 					{ signal },
 				);
 				this.querySelector("[data-close]")?.addEventListener("click", dismiss, { signal });
-				const open = (target: HTMLElement) => {
-					const rect = target.getBoundingClientRect();
-					dialog.style.transformOrigin =
-						rect.left + rect.width / 2 + "px " + (rect.top + rect.height / 2) + "px";
+				const open = (target: HTMLElement, index = Number(target.dataset.startPhoto || 0)) => {
+					if (dialog.open) return;
+					openedAt = index;
+					source = target instanceof HTMLImageElement ? target :
+						host.querySelector<HTMLImageElement>('.frames [aria-pressed="true"] img, .sleeve .paper img');
+					const img = this.querySelectorAll<HTMLImageElement>("figure img")[index];
+					img.loading = "eager";
+					if (motion()) this.dataset.opening = String(index);
 					dialog.showModal();
-					this.show(0);
+					dialog.scrollTop = 0;
+					// Center the active thumbnail only once the strip has a visible width.
+					this.show(index);
+					if (!motion()) return;
+					if (img.naturalWidth) movePrint();
+					else {
+						// First opening can precede the lazy image's first layout by a frame.
+						const before = performance.now();
+						const origin = source;
+						img.decode().then(() => {
+							if (dialog.open && !closing && source === origin && performance.now() - before < 130) movePrint();
+						}).catch(() => {});
+					}
 				};
 				host
 					.querySelectorAll<HTMLElement>("[data-memory-open]")
@@ -93,8 +144,7 @@ const { photos, track } = memory;
 						(event) => {
 							event.preventDefault();
 							event.stopImmediatePropagation();
-							open(img);
-							this.show(index);
+							open(img, index);
 						},
 						{ capture: true, signal },
 					);
@@ -149,12 +199,14 @@ const { photos, track } = memory;
 			button.setAttribute("aria-pressed", String(on));
 		}
 		show(i: number) {
+			if (this.dataset.opening !== String(i)) delete this.dataset.opening;
 			const figures = this.querySelectorAll("figure");
 			this.index = (i + figures.length) % figures.length;
 			figures.forEach((figure, j) => (figure.hidden = j !== this.index));
 			this.querySelector("[data-date]")!.textContent = figures[this.index].dataset.taken || "";
-			this.querySelector<HTMLImageElement>(".haze")!.src =
-				figures[this.index].querySelector("img")!.src;
+			const background = this.querySelector<HTMLImageElement>(".haze")!;
+			const selected = figures[this.index].querySelector("img")!.src;
+			if (background.src !== selected) background.src = selected;
 			this.querySelectorAll<HTMLElement>("[data-photo]").forEach((button, j) => {
 				button.setAttribute("aria-current", String(j === this.index));
 				if (j === this.index)
@@ -177,7 +229,6 @@ const { photos, track } = memory;
 		grid-template-rows: auto 1fr auto;
 		gap: 1.4rem;
 		color: #fff;
-		background: #1a3655;
 		padding: 1.5rem 4% 2rem;
 		overflow: hidden;
 		width: 100%;
@@ -191,8 +242,28 @@ const { photos, track } = memory;
 		min-height: calc(100svh - 10.8rem);
 		border-radius: 1.45rem;
 	}
+	.album-background {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		isolation: isolate;
+		z-index: -1;
+		background: #1a3655;
+	}
+	.album-stage[data-opening] figure { animation: none; }
+	@media (prefers-reduced-motion: no-preference) {
+		.album-stage[data-opening] .album-background { animation: develop 280ms ease-out both; }
+		.album-stage[data-opening] :is(header,section,footer) { animation: develop 310ms 90ms ease-out both; }
+		:global(dialog[data-timing="complete"]) .album-stage[data-opening] .album-background { animation-duration: 430ms; }
+		:global(dialog[data-timing="complete"]) .album-stage[data-opening] :is(header,section,footer) {
+			animation-duration: 390ms;
+			animation-delay: 230ms;
+		}
+		:global(dialog[data-timing="complete"]) .album-stage[data-opening] footer { animation-delay: 330ms; }
+	}
+	@keyframes develop { from { opacity: 0; } to { opacity: 1; } }
 	.haze,
-	.album-stage:before {
+	.album-background:before {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -203,7 +274,7 @@ const { photos, track } = memory;
 		filter: blur(48px);
 		transform: scale(1.27);
 	}
-	.album-stage:before {
+	.album-background:before {
 		content: "";
 		z-index: -1;
 		filter: none;

@@ -2,6 +2,9 @@
 	"home": {
 		"source": "memory:album-autumn-pages",
 		"label": "回忆选页",
+		"previewCount": 3,
+		"showTrack": true,
+		"tone": "auto",
 		"action": "展开回忆"
 	},
 	"about": {

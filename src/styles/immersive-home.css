@@ -472,6 +472,18 @@ body:not(.is-home) .scroll-down-label { display: none; }
 	body.is-home.immersive-home #wallpaper-wrapper .scroll-down-label { display: none; }
 }
 
+/* Leave room along the bottom edge for the draggable illustration. */
+body.is-home.immersive-home.enable-banner:has(hero-companion) welcome-toast.welcome-toast {
+	bottom: max(10rem, calc(9rem + env(safe-area-inset-bottom)));
+}
+@media (max-width: 767px) {
+	body.is-home.immersive-home.enable-banner:has(hero-companion[data-mobile="true"]) {
+		.home-hero-editorial { bottom: calc(126px + env(safe-area-inset-bottom)); }
+		.home-hero-dock { bottom: calc(70px + env(safe-area-inset-bottom)); }
+		welcome-toast.welcome-toast { bottom: calc(212px + env(safe-area-inset-bottom)); }
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	#wallpaper-wrapper .home-hero-title .home-title-petal-light { animation: none; transition: none; opacity: 0; }
 	body.is-home.home-navigation-demand #navbar-wrapper { transition: none; }

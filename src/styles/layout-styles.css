@@ -14,7 +14,7 @@ html[data-banner-title-enabled="false"] #wallpaper-wrapper.wallpaper-overlay .ba
 }
 
 /* 页面切换期间隐藏首页横幅文案，避免与文章元信息层重叠闪现 */
-html.is-page-transitioning .banner-home-text-overlay {
+html.is-page-transitioning body:not(.is-home) .banner-home-text-overlay {
     display: none !important;
 }
 

@@ -14,6 +14,8 @@ import ScrollDownIndicator from "@/components/controls/ScrollDownIndicator.astro
 import BackgroundPlayer from "@/components/features/BackgroundPlayer.astro";
 import CodeInteractionManager from "@/components/features/CodeInteractionManager.astro";
 import HomeHeroContent from "@/components/features/HomeHeroContent.astro";
+import PageMotion from "@/components/features/PageMotion.astro";
+import HeroCompanion from "@/components/features/HeroCompanion.astro";
 import TypewriterText from "@/components/features/TypewriterText.astro";
 import CategoryBar from "@/components/layout/CategoryBar.astro";
 import {
@@ -963,7 +965,7 @@ const hasMultipleImages =
             function bindSwupBannerHooks() {
                 if (!window.swup || !window.swup.hooks || container.dataset.swupBannerBound === 'true') return;
                 container.dataset.swupBannerBound = 'true';
-                window.swup.hooks.on('visit:start', function(visit) {
+                window.swup.hooks.before('content:replace', function(visit) {
                     if (visit && visit.to && visit.to.url) syncRouteBanner(visit.to.url);
                 });
                 window.swup.hooks.on('page:view', function() {
@@ -1144,6 +1146,7 @@ const hasMultipleImages =
 
     <!-- Fullscreen 模式下显示向下滚动指示器 -->
     {(isFullscreenMode || isWallpaperSwitchable) && <ScrollDownIndicator />}
+    <HeroCompanion />
     </div>
 
     <!-- Water waves effect - 如果允许切换或任一设备启用则渲染 -->
@@ -1222,7 +1225,7 @@ const hasMultipleImages =
     <div class="relative w-full xl:w-[92vw] max-w-(--page-width) mx-auto pointer-events-auto">
         <div id="scene-panel" class="transition-swup-fade"><slot name="scene" /></div>
         <div id="main-grid"
-          class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!sidebarConfig.mobileShowSidebar ? 'mobile-no-sidebar' : ''}`}
+          class={`w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!sidebarConfig.mobileShowSidebar ? 'mobile-no-sidebar' : ''}`}
           data-sidebar-enable={sidebarLayoutConfig.enable ? "true" : "false"}
           data-grid-hide-sidebar-on-post={hideSidebarOnPostPage ? "true" : "false"}
           data-sidebar-position={sidebarLayoutConfig.position}
@@ -1275,7 +1278,7 @@ const hasMultipleImages =
                 <div id="grid-class-carrier" data-grid-class={gridCols} class="hidden"></div>
                 {/* 为每个页面提供一个隐藏的h1标题，用于SEO和可访问性 */}
                 <h1 class="sr-only">{title}</h1>
-                <div id="content-wrapper" class="onload-animation transition-leaving">
+                <div id="content-wrapper" class="onload-animation">
                     {showBannerPostAiSummary && (
                         <div class="mobile-post-ai-summary-shell">
                             <div class="banner-post-ai-summary mobile-post-ai-summary" role="note" aria-label="文章摘要">
@@ -1354,6 +1357,7 @@ const hasMultipleImages =
     </div>
 </div>
 
+<PageMotion />
 <FloatingControls headings={headings} />
 <CodeInteractionManager />
 

@@ -54,6 +54,7 @@
   },
   "transition": {
     "enabled": true,
+    "entryDuration": 1050,
     "duration": 600,
     "rememberScroll": true
   },

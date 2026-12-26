@@ -18,7 +18,7 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 
 function clearTransfer() {
   if (!transfer) return;
-  transfer.target?.style.removeProperty('visibility');
+  transfer.reveal?.cancel();
   transfer.animation?.cancel();
   clearTimeout(transfer.timeout);
   transfer.node.remove();
@@ -37,19 +37,24 @@ function captureRecord(link) {
   if (!source) return;
   const rect = source.getBoundingClientRect();
   if (rect.bottom <= 0 || rect.top >= innerHeight || !rect.width) return;
+  // A mostly cropped record would hang at the edge throughout the ripple.
+  if (!returning && Math.min(innerHeight,rect.bottom) - Math.max(0,rect.top) < rect.height * .7) return;
   const node = document.createElement('div');
   node.className = 'music-record-transfer';
-  node.dataset.playerVariant = source.closest('[data-player-variant]').dataset.playerVariant;
-  node.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;pointer-events:none;z-index:120;`;
+  // The clone must not inherit either player's grid or padding during the CSS swap.
+  node.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
   node.setAttribute('aria-hidden','true');
   const clone = source.cloneNode(true);
   clone.style.cssText = 'width:100%;height:100%;margin:0';
-  // FLIP only the record; the decorative tonearm belongs to the room.
-  node.dataset.tonearm = 'false';
-  clone.querySelector('.music-tonearm')?.remove();
+  clone.querySelectorAll('.music-tonearm,.foyer-disc,.music-jacket').forEach(el => el.remove());
   node.append(clone);
   document.body.append(node);
-  transfer = { node, rect, options, returning, hash:link.hash, target:null, animation:null, timeout:setTimeout(clearTransfer,5000) };
+  const spin = source.querySelector('.music-cover')?.getAnimations().find(a => a.animationName);
+  const cover = clone.querySelector('.music-cover');
+  const copy = cover?.getAnimations().find(a => a.animationName);
+  if (copy && spin) copy.currentTime = spin.currentTime;
+  else if (copy) copy.pause();
+  transfer = { node, rect, returning, animation:null, reveal:null, timeout:setTimeout(clearTransfer,7000) };
 }
 
 function completeTransfer() {
@@ -68,16 +73,28 @@ function completeTransfer() {
   const target = record();
   if (!target) { clearTransfer(); return; }
   const rect = target.getBoundingClientRect();
-  if (rect.bottom <= 0 || rect.top >= innerHeight || reducedMotion()) { clearTransfer(); return; }
+  if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight || reducedMotion()) { clearTransfer(); return; }
   const active = transfer;
-  active.target = target;
-  target.style.visibility = 'hidden';
+  const returnMs = Math.min(750,Math.max(450,Number(options.duration)||600));
+  const duration = active.returning ? returnMs : Math.min(1800,Math.max(450,Number(options.entryDuration)||returnMs));
+  const easing = active.returning ? 'cubic-bezier(.22,.68,.18,1)' : 'cubic-bezier(.38,.04,.21,1)';
+  // Let the tonearm and shadow appear as the disc settles, without a hard cut.
+  active.reveal = target.animate([
+    { opacity:0 }, { opacity:0,offset:.76 }, { opacity:1 },
+  ], {duration,fill:'both'});
+  active.node.style.transformOrigin='top left';
   active.animation = active.node.animate([
     { transform:'translate(0,0) scale(1)',opacity:1 },
     { transform:`translate(${rect.left-active.rect.left}px,${rect.top-active.rect.top}px) scale(${rect.width/active.rect.width})`,opacity:1 },
-  ], {duration:Math.min(750,Math.max(450,Number(options.duration)||600)),easing:'cubic-bezier(.22,.68,.18,1)',fill:'forwards'});
-  active.node.style.transformOrigin='top left';
-  active.animation.finished.then(() => { if (transfer === active) clearTransfer(); }).catch(() => {});
+  ], {duration,easing,fill:'forwards'});
+  const finish = () => {
+    if (transfer !== active) return;
+    const targetSpin = target.querySelector('.music-cover')?.getAnimations().find(a => a.animationName);
+    const cloneSpin = active.node.querySelector('.music-cover')?.getAnimations().find(a => a.animationName);
+    if (targetSpin && cloneSpin) targetSpin.currentTime = cloneSpin.currentTime;
+    clearTransfer();
+  };
+  active.animation.finished.then(finish, finish);
 }
 
 function cancelTransfer() {
@@ -379,6 +396,7 @@ document.addEventListener('change',event => {
   page()?.querySelector('.library-songs')?.scrollTo({left:0,top:0,behavior:'instant'});
 });
 document.addEventListener('keydown',event => {
+  if (event.key === 'Escape') clearTransfer();
   const root = page();
   if (!root) return;
   if (event.key === 'Escape' && root.dataset.focus === 'true') {
@@ -397,10 +415,16 @@ function bindSwup() {
   if (!window.swup || boundSwup === window.swup) return;
   boundSwup = window.swup;
   window.swup.hooks.on('page:view',initPage);
-  window.swup.hooks.on('visit:end',completeTransfer);
+  // Move the record while the new scene is appearing, before its own vinyl is visible.
+  window.swup.hooks.on('page:view',completeTransfer);
   window.swup.hooks.on('visit:abort',cancelTransfer);
   window.swup.hooks.on('fetch:error',cancelTransfer);
+  window.swup.hooks.on('fetch:timeout',cancelTransfer);
 }
+window.addEventListener('pagehide', cancelTransfer);
+window.addEventListener('resize', clearTransfer);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTransfer(); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',clearTransfer);
 document.addEventListener('swup:enable',bindSwup);
 document.addEventListener('astro:page-load',()=>{bindSwup();initPage();});
 bindSwup();

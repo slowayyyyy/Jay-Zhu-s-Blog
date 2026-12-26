@@ -1,0 +1,225 @@
+---
+import banner from "@/data/home-banner.json";
+
+const settings = banner.companion;
+const legacy = settings?.image === "/uploads/roxy-reactions.webp";
+const atlas = legacy || settings?.image === "/uploads/roxy-moments.webp";
+const interactive = atlas && settings?.interactive !== false;
+const eggs = interactive && settings.eggs?.enabled ? settings.eggs : undefined;
+const hint = interactive
+	? `洛琪希。点帽檐或按 H，点衣服或按回车施法。${eggs?.book ? "长按或按 B 翻书。" : ""}拖动或按方向键移动，双击或按 Home 复位。`
+	: "首页小人物。拖动或按方向键移动，双击或按 Home 复位。";
+---
+
+{settings?.enabled && settings.image && (
+	<hero-companion
+		data-mobile={String(settings.mobile !== false)}
+		data-x={settings.position ?? 10}
+		data-y={settings.positionY ?? 100}
+		data-interactive={String(interactive)}
+		data-sleep={settings.sleepAfter ?? 45}
+		data-hat={settings.hatLine}
+		data-spell={settings.spellLine}
+		data-wake={settings.wakeLine}
+		data-eggs={eggs && JSON.stringify(eggs)}
+		style={{
+			"--height": Math.min(150, Math.max(64, settings.size || 116)) + "px",
+			"--mobile-height": Math.min(64, Math.max(40, settings.mobileSize || 64)) + "px",
+		}}
+	>
+		<button type="button" aria-label={hint} aria-keyshortcuts={`ArrowLeft ArrowRight ArrowUp ArrowDown Home${interactive ? " H Enter" : ""}${eggs?.book ? " B" : ""}`}>
+			<span class:list={["portrait", { atlas, legacy }]}>
+				<img src={settings.image} alt="" draggable="false" decoding="async" />
+			</span>
+			{interactive && <>
+				<span class="glint" aria-hidden="true">✦</span>
+				<span class="water" aria-hidden="true">
+					{Array.from({length: 10}, (_, i) => <i style={{ "--index": i }} />)}
+				</span>
+				{eggs?.rain && <span class="shower" aria-hidden="true">
+					{Array.from({ length: 13 }, (_, i) => <i style={{ "--lane": i, "--beat": (i * 5) % 13 }} />)}
+				</span>}
+			</>}
+		</button>
+		<span class="speech" role="status" aria-live="polite" aria-atomic="true"></span>
+	</hero-companion>
+)}
+<script>
+	import "@/scripts/hero-companion";
+</script>
+<style>
+	hero-companion { display: none; }
+	hero-companion:not(:defined) { visibility: hidden; }
+	:global(body.is-home.immersive-home.enable-banner) hero-companion {
+		position: absolute;
+		z-index: 27;
+		display: block;
+		left: 0;
+		top: 0;
+		height: var(--height);
+		aspect-ratio: 1;
+		pointer-events: auto;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+		transition: none;
+	}
+	button {
+		display: block;
+		width: 100%;
+		height: 100%;
+		cursor: grab;
+		border-radius: 12%;
+		transition: none;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: none;
+		outline-offset: 2px;
+	}
+	button:active { cursor: grabbing; }
+	button:focus-visible { outline: 2px solid white; }
+	.portrait, .glint, .speech, .water, .shower { position: absolute; pointer-events: none; }
+	.portrait {
+		inset: 0;
+		overflow: hidden;
+		filter: drop-shadow(0 2px 4px #0a183b45);
+	}
+	.portrait img {
+		-webkit-user-drag: none;
+		pointer-events: none;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: bottom;
+	}
+	.atlas img {
+		position: absolute;
+		width: 400%;
+		height: 400%;
+		object-fit: fill;
+		max-width: none;
+		max-height: none;
+		transition: none;
+		inset: 0 auto auto 0;
+	}
+	.legacy img { width: 300%; height: 200%; }
+	.glint {
+		left: 14%;
+		top: 5%;
+		font: 18px/1 Georgia, serif;
+		color: #ffefb8;
+		text-shadow: 0 0 7px #f3bd59;
+		opacity: 0;
+	}
+	[data-frame="3"] .glint, [data-frame="7"] .glint,
+	[data-pose="rest"] button:is(:hover,:focus-visible) .glint { opacity: 1; }
+	.speech {
+		--paper: #fffcf6;
+		left: 50%;
+		display: block;
+		width: max-content;
+		max-width: min(16rem, 76vw);
+		padding: .56rem .9rem;
+		font-size: .94rem;
+		line-height: 1.6;
+		text-align: start;
+		text-wrap: balance;
+		line-break: strict;
+		overflow-wrap: anywhere;
+		color: #253852;
+		background: var(--paper);
+		border-radius: 14px;
+		box-shadow: 0 6px 18px #051e4530;
+	}
+	.speech::after {
+		content: "";
+		position: absolute;
+		left: clamp(16px, var(--tip, 50%), 100% - 16px);
+		bottom: -5px;
+		width: 11px;
+		height: 11px;
+		transform: translateX(-50%) rotate(45deg);
+		border-radius: 0 0 3px;
+		background: inherit;
+	}
+	.speech[data-below]::after { top: -5px; border-radius: 3px 0 0; }
+	.speech:empty { display: none; }
+	:global(.dark) .speech { color: #fffbeb; --paper: #14233b; }
+	.water, .shower { display: none; }
+	[data-frame="11"] .water {
+		left: 50%;
+		top: 54%;
+		display: block;
+		width: 15%;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border-radius: 50%;
+		box-shadow: 0 0 14px 5px #97eaffb8;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.glint { transition: opacity .18s; }
+		[data-frame="3"] .glint, [data-frame="7"] .glint { animation: glimmer .54s ease-out; }
+		[data-frame="14"] .portrait { animation: doze 3.6s ease-in-out infinite; }
+		[data-pose="land"] .portrait { animation: settle .26s ease-out; }
+		.speech:not(:empty) { animation: speak .17s ease-out; }
+		[data-pose="rain"] .shower {
+			display: block;
+			inset: -4% -30% 0;
+		}
+		.shower i {
+			position: absolute;
+			left: calc(4% + var(--lane) * 7.65%);
+			top: 0;
+			width: 2px;
+			height: 12%;
+			border-radius: 50%;
+			background: linear-gradient(transparent, #86ddff 65%, #fff);
+			box-shadow: 1px 1px 3px #307aa480;
+			opacity: 0;
+			animation: drop 520ms cubic-bezier(.41,.12,.75,.62) calc(860ms + var(--beat) * 35ms) 3;
+		}
+		.shower i:nth-child(n+4):nth-child(-n+10) { --fall: 170%; }
+		.water::before, .water::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: 50%;
+			border: 1px solid #c2f4ff;
+			animation: ripple 1.2s ease-out both;
+		}
+		.water::after { animation-delay: .23s; }
+		.water i {
+			position: absolute;
+			inset: 45%;
+			border-radius: 50%;
+			background: #e2fbff;
+			box-shadow: 0 0 5px 2px #7bd8ff;
+			rotate: calc(var(--index) * 36deg);
+			animation: sparkle 1.15s ease-out both;
+			animation-delay: calc(var(--index) * .035s);
+		}
+	}
+	@keyframes glimmer { from { opacity: 0; transform: rotate(-50deg) scale(.35); } }
+	@keyframes doze { 50% { transform: translateY(-1.3%); } }
+	@keyframes settle { 40% { transform: translateY(-2%); } }
+	@keyframes speak { from { opacity: 0; } }
+	@keyframes drop {
+		from { opacity: 0; transform: translate(5px, -100%); }
+		25%, 72% { opacity: 1; }
+		to { opacity: 0; transform: translate(-6px, var(--fall, 680%)); }
+	}
+	@keyframes ripple {
+		from { scale: .9 .55; opacity: .8; }
+		to { scale: 6 2.9; opacity: 0; }
+	}
+	@keyframes sparkle {
+		from { transform: translateY(-4px); opacity: 0; }
+		20% { opacity: 1; }
+		to { transform: translateY(calc(-39px - var(--index) * 4px)); opacity: 0; }
+	}
+	@media (max-width: 767px) {
+		:global(body.is-home.immersive-home.enable-banner) hero-companion {
+			height: var(--mobile-height);
+		}
+		hero-companion[data-mobile="false"] { display: none !important; }
+	}
+</style>

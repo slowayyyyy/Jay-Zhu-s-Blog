@@ -6,53 +6,33 @@
    1. Swup Page Transitions
    -------------------------------------------------------------------------- */
 
-/* Main Content Transition */
-.transition-main {
-    transition: 
-        opacity 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-        transform 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+/* Start the new document at its destination in one paint. Keep smooth
+   scrolling for ordinary same-page links. */
+html.is-changing { scroll-behavior: auto !important; }
+html.is-changing #banner-images-container .slide-item {
+    transition: opacity 170ms ease-out !important;
+}
+html.is-changing :is(#wallpaper-wrapper, #top-row, #main-content-shell),
+html.is-changing .immersive-room :is(.room-turntable, .room-library) {
+    transition: none !important;
 }
 
-/* Leaving Animation */
-.transition-leaving {
-    transition:
-        transform 120ms cubic-bezier(0.55, 0.055, 0.675, 0.19),
-        opacity 120ms cubic-bezier(0.55, 0.055, 0.675, 0.19);
+/* Crossfade each Swup container once. Transforming the whole container
+   also moves the listening room's fixed player and changes its viewport. */
+html.is-changing :is(.transition-main, .transition-swup-fade) {
+    transition: opacity 185ms cubic-bezier(.2,.7,.2,1);
 }
-
-/* State: Changing (Swup) */
-html.is-changing .transition-main {
-    transition: 
-        opacity 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-        transform 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+html.is-changing.is-leaving :is(.transition-main, .transition-swup-fade) {
+    transition: opacity 100ms ease-in;
 }
-
-html.is-leaving .transition-main {
-    transition: 
-        opacity 120ms cubic-bezier(0.55, 0.055, 0.675, 0.19),
-        transform 120ms cubic-bezier(0.55, 0.055, 0.675, 0.19);
-}
-
-/* State: Animating (Entering) */
-html.is-animating .transition-main {
-    opacity: 0;
-    transform: translateY(2rem);
-}
-
-/* State: Leaving */
-html.is-animating.is-leaving .transition-leaving {
-    transform: translateY(-2rem);
+html.is-animating :is(.transition-main, .transition-swup-fade) {
     opacity: 0;
 }
-
-/* Swup Fade Fallback */
-html.is-changing .transition-swup-fade {
-    transition: all 120ms ease-out;
-}
-
-html.is-animating .transition-swup-fade {
-    opacity: 0;
-    transform: translateY(1rem);
+@media (prefers-reduced-motion: reduce) {
+    html.is-changing :is(.transition-main, .transition-swup-fade) {
+        transition-duration: 1ms;
+    }
+    .onload-animation { animation: none !important; opacity: 1 !important; }
 }
 
 /* --------------------------------------------------------------------------

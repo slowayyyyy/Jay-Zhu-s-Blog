@@ -86,3 +86,40 @@ test('aborted or failed navigation clears its pending scroll intent', () => {
   for (const hook of ['visit:abort', 'fetch:error'])
     assert.ok(source.includes(`hooks.on('${hook}',cancelTransfer)`));
 });
+
+test('record entry settles independently of the return speed and releases both layers', async () => {
+  const {context,currentPage,capture,visit} = mount();
+  const transition = JSON.parse(readFileSync(new URL('../../src/data/music-room.json',import.meta.url),'utf8')).transition;
+  currentPage.dataset.musicTransition = JSON.stringify(transition);
+  for (const returning of [false,true]) {
+    const animation = Promise.withResolvers();
+    const fades = [];
+    const travel = [];
+    let removed = false;
+    let cancelled = 0;
+    const animate = log => (frames, options) => {
+      log.push({frames,options});
+      return {finished:animation.promise,cancel:()=>cancelled++};
+    };
+    const node = {
+      style:{},setAttribute(){},append(){},remove(){removed=true;},
+      querySelector:()=>null,animate:animate(travel),
+    };
+    Object.assign(context,{ setTimeout:()=>1,clearTimeout(){} });
+    Object.assign(context.document,{createElement:()=>node,body:{append(){}}});
+    currentPage.querySelector = () => ({
+      getBoundingClientRect:()=>({left:45,top:80,bottom:240,width:160,height:160}),
+      cloneNode:()=>({style:{},querySelectorAll:()=>[],querySelector:()=>null}),
+      querySelector:()=>null,animate:animate(fades),
+    });
+    capture(returning);
+    visit(returning?'/music/':'/music/room/',returning?'foyer':'room');
+    assert.equal(travel[0].options.duration, returning ? 600 : 1050);
+    assert.equal(fades[0].options.duration,travel[0].options.duration);
+    assert.equal(removed,false);
+    animation.resolve();
+    await animation.promise;
+    assert.equal(removed,true);
+    assert.equal(cancelled,2);
+  }
+});

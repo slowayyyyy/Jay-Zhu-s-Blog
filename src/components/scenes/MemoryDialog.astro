@@ -1,4 +1,5 @@
 ---
+import appearance from "@/data/site-appearance.json";
 import MemoryViewer from "./MemoryViewer.astro";
 import type { Memory } from "@/utils/memories";
 interface Props {
@@ -6,7 +7,7 @@ interface Props {
 }
 const { memory } = Astro.props;
 ---
-<dialog class="memory-dialog" aria-label={memory.title}>
+<dialog class="memory-dialog" data-motion={String(appearance.motion?.memory !== false)} data-timing={appearance.motion?.timing} aria-label={memory.title}>
 	<MemoryViewer memory={memory}/>
 </dialog>
 <style>
@@ -20,22 +21,9 @@ const { memory } = Astro.props;
 		margin: 0;
 		padding: 0;
 		border: none;
-		background: #163350;
+		background: transparent;
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
-	dialog::backdrop {
-		background: #122640e0;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		dialog[open] {
-			animation: unfold 0.48s cubic-bezier(0.16, 0.8, 0.25, 1);
-		}
-		@keyframes unfold {
-			from {
-				opacity: 0.2;
-				transform: scale(0.55);
-			}
-		}
-	}
+	dialog::backdrop { background: transparent; }
 </style>

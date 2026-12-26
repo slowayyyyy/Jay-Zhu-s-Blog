@@ -1,0 +1,331 @@
+---
+import appearance from "@/data/site-appearance.json";
+const options = appearance.motion;
+---
+<div id="route-motion" aria-hidden="true" data-settings={JSON.stringify(options)}>
+	<div class="veil"></div>
+	<div class="pulse">
+		<div class="trace"><div class="beam"></div></div>
+	</div>
+	<div class="run">
+		<div class="trail"></div>
+		<div class="stride">
+			<div class="runner">
+				<div class="steps">
+					{[options?.music,options?.dynamic].includes("run") && <img src="/uploads/roxy-stride.webp" decoding="async" alt="" draggable="false" />}
+				</div>
+				<div class="spray"><i></i><i></i><i></i></div>
+			</div>
+		</div>
+	</div>
+	<div class="tide"><i></i><i></i></div>
+	<div class="curtain"><i></i><i></i></div>
+</div>
+<script>
+	import "@/scripts/page-motion";
+</script>
+<style>
+	#route-motion {
+		--paper: #f6faff;
+		--ink: #167dab;
+		position: fixed;
+		inset: 0;
+		z-index: 118;
+		pointer-events: none;
+		overflow: clip;
+		isolation: isolate;
+		display: none;
+	}
+	:global(html.dark) #route-motion { --paper: #101c30; --ink: #9fe9ff; }
+	#route-motion[data-effect] { display: grid; place-items: center; }
+	#route-motion[data-complete]:not([data-effect="room"]) { z-index: 1100; }
+	#route-motion[data-complete] ~ :global(.floating-controls-container) { visibility: hidden; }
+	#route-motion[data-complete]:not([data-ready]) { pointer-events: auto; touch-action: none; }
+	.veil, .curtain, .run, .pulse, .tide { display: none; position: absolute; }
+	.veil {
+		inset: 0;
+		background: var(--paper);
+		animation: gather 125ms ease-out both;
+	}
+	[data-effect="run"] .veil, [data-effect="pulse"] .veil { display:block; }
+	[data-effect="pulse"] .pulse, [data-effect="run"] .run {
+		display: block;
+		width: min(72vw, 286px);
+		animation: arrive 135ms ease-out both;
+	}
+	.pulse::before, .run::before {
+		content: "";
+		position: absolute;
+		inset: -65% -25%;
+		background: radial-gradient(ellipse closest-side, var(--paper) 10%, transparent 100%);
+		z-index: -1;
+	}
+	.pulse {
+		aspect-ratio: 280/72;
+		color: var(--ink);
+	}
+	/* One stationary stencil for both the baseline and the moving light.
+	   A dropped frame can never displace the beam relative to the wave. */
+	.trace {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		mask: url("../../assets/images/route-pulse.svg") center / contain no-repeat;
+		background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 27%, transparent) 14% 86%, transparent);
+	}
+	.beam {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg,transparent 35%,#69c2db 74%,currentColor 90%,#ed8dab 99%,transparent);
+		animation: scan 1100ms linear infinite;
+	}
+	@keyframes scan {
+		from { transform: translate3d(-100%,0,0); }
+		to { transform: translate3d(65%,0,0); }
+	}
+	.run { --size: 88px; height: var(--size); }
+	.trail {
+		position: absolute;
+		inset: auto 0 4px;
+		height: 1px;
+		background: linear-gradient(90deg,transparent, var(--ink), transparent);
+		opacity: .48;
+	}
+	.stride {
+		position: absolute;
+		inset: 0;
+		animation: travel 1000ms cubic-bezier(.31,.22,.69,.78) infinite;
+	}
+	.runner {
+		position: absolute;
+		left: 50%;
+		width: var(--size);
+		height: var(--size);
+		transform: translateX(-50%);
+	}
+	.runner::before {
+		content: "";
+		position: absolute;
+		left: 20%;
+		right: 12%;
+		bottom: 1px;
+		height: 6px;
+		border-radius: 50%;
+		background: radial-gradient(ellipse, #3e709971, transparent 70%);
+		animation: footfall 250ms ease-in-out infinite;
+	}
+	.steps {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		animation: bound 250ms ease-in-out infinite;
+	}
+	@keyframes bound { 0%, 100% { transform: translateY(-2.5px); } 36%, 60% { transform: translateY(0); } }
+	.steps img {
+		width: 400%;
+		height: 300%;
+		max-width: none;
+		max-height: none;
+		animation: stride 500ms steps(1, end) infinite;
+	}
+	@keyframes stride {
+		0% { transform: translate3d(0,0,0); }
+		8.333% { transform: translate3d(-25%,0,0); }
+		16.667% { transform: translate3d(-50%,0,0); }
+		25% { transform: translate3d(-75%,0,0); }
+		33.333% { transform: translate3d(0,-33.3333%,0); }
+		41.667% { transform: translate3d(-25%,-33.3333%,0); }
+		50% { transform: translate3d(-50%,-33.3333%,0); }
+		58.333% { transform: translate3d(-75%,-33.3333%,0); }
+		66.667% { transform: translate3d(0,-66.6667%,0); }
+		75% { transform: translate3d(-25%,-66.6667%,0); }
+		83.333% { transform: translate3d(-50%,-66.6667%,0); }
+		91.667% { transform: translate3d(-75%,-66.6667%,0); }
+	}
+	@keyframes travel {
+		0% { opacity: 0; transform: translate3d(-36%,0,0); }
+		12%, 80% { opacity: 1; }
+		100% { opacity: 0; transform: translate3d(36%,0,0); }
+	}
+	@keyframes footfall { 0%, 100% { transform: scaleX(.65); opacity: .55; } 42% { transform: scaleX(1); opacity: 1; } }
+	/* The outer animation is the route clock. Child phases share its timeline,
+	   including a grounded lead-in and a short trail left after the last step. */
+	[data-complete] :is(.pulse,.run,.tide,.curtain) {
+		animation: passage var(--passage) linear both;
+	}
+	[data-complete] .veil {
+		animation: arrive 235ms cubic-bezier(.3,0,.17,1) both;
+	}
+	[data-complete]:is([data-effect="run"],[data-effect="pulse"]) .veil {
+		background: radial-gradient(ellipse at 50% 52%, var(--paper) 28%, color-mix(in srgb, var(--ink) 8%, var(--paper)));
+	}
+	@keyframes passage {
+		0% { opacity: 0; }
+		9%,100% { opacity: 1; }
+	}
+	[data-complete][data-effect="run"] .run {
+		--size: clamp(92px, 10vw, 120px);
+		--cycle: calc(var(--passage) * .84 / var(--cycles));
+		--lead: calc(var(--passage) * .08);
+		--step: calc(var(--cycle) / 2);
+		--beats: calc(var(--cycles) * 2);
+		width: min(75vw, calc(156px * var(--cycles)));
+	}
+	[data-complete] .trail {
+		animation: path-light var(--passage) both;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, var(--ink) 22% 70%, #deac63 88%, transparent);
+	}
+	[data-complete] .stride {
+		animation: cross var(--passage) linear both;
+	}
+	[data-complete] .steps img {
+		/* Start with the foot on the ground before the first airborne pose. */
+		transform: translate3d(-50%,0,0);
+		animation: stride var(--cycle) steps(1,end) var(--lead) var(--cycles) forwards;
+	}
+	[data-complete] .runner::before, [data-complete] .steps {
+		animation-duration: var(--step);
+		animation-delay: var(--lead);
+		animation-iteration-count: var(--beats);
+	}
+	[data-complete] .spray {
+		position: absolute;
+		left: 18%;
+		bottom: 4%;
+	}
+	[data-complete] .spray i {
+		position: absolute;
+		bottom: 0;
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--ink);
+		opacity: 0;
+		animation: kick var(--step) ease-out calc(var(--lead) + var(--step) * .55) var(--beats);
+	}
+	.spray i:nth-child(2) { --rise: -19px; --back: -23px; scale: .7; background: #d8a455; }
+	.spray i:nth-child(3) { --rise: -6px; --back: -46px; scale: .62; }
+	@keyframes kick {
+		0% { transform: translate(0,0); opacity: 0; }
+		18% { opacity: .7; }
+		80%,100% { transform: translate(var(--back,-35px),var(--rise,-12px)); opacity: 0; }
+	}
+	@keyframes cross {
+		0% { opacity: 0; transform: translate3d(-41%,0,0); }
+		8% { opacity: 1; transform: translate3d(-43%,0,0); animation-timing-function: cubic-bezier(.29,.17,.71,.82); }
+		82% { opacity: 1; }
+		92%,100% { opacity: 0; transform: translate3d(46%,0,0); }
+	}
+	@keyframes path-light {
+		0% { transform: scaleX(.3); opacity: 0; }
+		18%,78% { transform: scaleX(1); opacity: .38; }
+		100% { transform: translateX(10%) scaleX(.69); opacity: .18; }
+	}
+	[data-complete][data-effect="pulse"] .pulse { width: min(78vw, 362px); }
+	[data-complete] .beam { animation: heartbeat var(--passage) linear both; }
+	[data-complete] .pulse::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 38%;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		background: radial-gradient(closest-side, #ee85a346, transparent);
+		animation: bloom var(--passage) ease-out both;
+	}
+	/* The bright tip slows into the crest, accelerates down the spike, then coasts. */
+	@keyframes heartbeat {
+		0%,8% { transform: translate3d(-100%,0,0); animation-timing-function: cubic-bezier(.34,.02,.54,.93); }
+		44% { transform: translate3d(-54%,0,0); animation-timing-function: cubic-bezier(.3,.1,.38,1); }
+		56% { transform: translate3d(-40%,0,0); animation-timing-function: cubic-bezier(.4,.04,.7,.65); }
+		100% { transform: translate3d(65%,0,0); }
+	}
+	@keyframes bloom {
+		0%,43% { transform: scale(.16); opacity: 0; }
+		50% { transform: scale(.75); opacity: .94; }
+		76%,100% { transform: scale(1.6); opacity: 0; }
+	}
+	/* An unusually slow fetch leaves a breathing trace, never a second cut-off run. */
+	[data-linger]:not([data-ready]) :is(.trace,.trail) { animation: linger 1.6s ease-in-out infinite alternate; }
+	@keyframes linger { to { opacity: .32; } }
+	[data-effect="room"] .veil { display: block; background: #110f22; }
+	[data-effect="room"] .tide {
+		display: block;
+		width: 100vmax;
+		aspect-ratio: 1;
+		left: var(--x,50%);
+		top: var(--y,50%);
+		translate: -50% -50%;
+	}
+	.tide i {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, transparent 64%, #89bdfa20 94%, #dcdbff9e 99.5%, transparent);
+		animation: water 730ms cubic-bezier(.17,.63,.2,1) both;
+	}
+	.tide i + i { animation-delay: 95ms; }
+	[data-effect="room"][data-complete] .veil {
+		background: radial-gradient(ellipse at var(--x,50%) var(--y,50%), #233356, #16172f 48%, #0e0c1c 94%);
+		animation: room-submerge var(--passage) ease-in-out both;
+	}
+	[data-effect="room"][data-complete] .tide { width: var(--ripple-size, 150vmax); }
+	[data-complete] .tide i {
+		animation: room-ring calc(var(--passage) * .8) cubic-bezier(.28,.11,.45,.91) both;
+		background: radial-gradient(closest-side, transparent 64%, #709be91c 88%, #a9caf83d 97%, #e1eaff9c 99.55%, transparent);
+	}
+	[data-complete] .tide i + i {
+		animation-delay: calc(var(--passage) * .2);
+		background: radial-gradient(closest-side, transparent 66%, #9da8ee21 90%, #e9cffc85 99.4%, transparent);
+	}
+	/* Reflected light keeps moving under the last ring and into the room fade. */
+	[data-complete] .tide::before {
+		content: "";
+		position: absolute;
+		inset: 35%;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, #e6fbffb8, #77cbf046 5%, transparent 29%, #99cbff21 40%, #bdd7ff6b 41%, transparent 42%, transparent 61%, #d4b3ff3d 74%, #caeaff4d 75%, transparent 76%);
+		animation: room-reflection calc(var(--passage) * 1.42) calc(var(--passage) * .38) ease-out both;
+	}
+	@keyframes room-reflection {
+		from { transform: scale(.04); opacity: 0; }
+		32% { opacity: .82; }
+		76% { opacity: .5; }
+		to { transform: scale(1.06); opacity: 0; }
+	}
+	@keyframes room-submerge {
+		from { opacity: 0; }
+		86%, 100% { opacity: 1; }
+	}
+	@keyframes room-ring {
+		from { transform: scale(.018); opacity: 0; }
+		19% { opacity: .94; }
+		56% { opacity: .55; }
+		to { transform: scale(1); opacity: 0; }
+	}
+	@keyframes water {
+		from { transform: scale(.012); opacity: 0; }
+		14% { opacity: .88; }
+		to { transform: scale(1.65); opacity: 0; }
+	}
+	[data-effect="about"] .curtain {
+		display: flex;
+		inset: 0;
+		animation: arrive 105ms ease-out both;
+	}
+	[data-complete][data-effect="about"] .curtain { animation: passage var(--passage) linear both; }
+	[data-complete]:not([data-ready]) .curtain i { animation: close-curtain var(--passage) cubic-bezier(.35,0,.17,1) both; }
+	[data-complete] .curtain i + i { --distance: 100%; }
+	@keyframes close-curtain { from { transform: translate3d(var(--distance,-100%),0,0); } 89%,100% { transform: translate3d(0,0,0); } }
+	.curtain i { width: 50%; background: linear-gradient(90deg,#11253a,#2c526d 80%,#7296ad 99.65%,#ede3c7); }
+	.curtain i + i { background: linear-gradient(-90deg,#11253a,#2c526d 80%,#7296ad 99.65%,#ede3c7); }
+	[data-ready] .curtain i { animation: part 570ms cubic-bezier(.23,.82,.24,1) both; }
+	[data-ready] .curtain i + i { --distance: 100%; }
+	[data-ready][data-complete] .curtain i { animation-duration: 680ms; }
+	@keyframes part { from { opacity: .97; } to { transform: translate3d(var(--distance,-100%),0,0); opacity: 0; } }
+	@keyframes gather { from { opacity: 0; } to { opacity: .84; } }
+	@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+	@media (prefers-reduced-motion: reduce) { #route-motion[data-effect] { display: none; } }
+</style>

@@ -252,7 +252,7 @@ collections:
         name: site_core
         file: src/data/site-appearance.json
         format: json
-        description: 控制站点名称、SEO、主题配色、导航栏样式、樱花特效、访客欢迎弹窗、文章默认许可协议和底部页脚。
+        description: 控制站点名称、SEO、主题配色、导航栏样式、页面转场、樱花特效、访客欢迎弹窗、文章默认许可协议和底部页脚。
         fields:
           - label: 站点基础与 SEO
             name: site
@@ -325,6 +325,41 @@ collections:
                   - { label: 顶部全透明, value: full }
               - { label: 导航栏开启毛玻璃模糊, name: navbarEnableBlur, widget: boolean, default: true }
               - { label: 毛玻璃模糊强度（px）, name: navbarBlur, widget: number, value_type: int, min: 0, max: 24, default: 5 }
+          - label: 页面转场
+            name: motion
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - label: 进入说说
+                name: dynamic
+                widget: select
+                default: pulse
+                options: &route_motifs
+                  - { label: 心电波, value: pulse }
+                  - { label: 洛琪希跑步, value: run }
+                  - { label: 仅淡入淡出, value: fade }
+              - label: 进入乐境
+                name: music
+                widget: select
+                default: run
+                options: *route_motifs
+              - label: 转场节奏
+                name: timing
+                widget: select
+                default: complete
+                options:
+                  - { label: 完整播放后进入页面（推荐）, value: complete }
+                  - { label: 快速切页轻轻带过，加载较慢时循环, value: adaptive }
+                  - { label: 只在加载较慢时出现, value: slow }
+                hint: 完整模式下边加载边播放，跑完或心电波划过后再切页。启用系统减少动态效果、前进后退或切到后台时跳过等待。
+              - { label: 完整跑步时长（毫秒）, name: runDuration, widget: number, value_type: int, min: 1200, max: 3200, step: 50, default: 1900, required: false, hint: 含起步、奔跑和收尾。时长越长，跑过的步数越多。 }
+              - { label: 完整心电波时长（毫秒）, name: pulseDuration, widget: number, value_type: int, min: 900, max: 2600, step: 50, default: 1450, required: false, hint: 包含亮起、一次完整的心跳和余光消散。 }
+              - { label: 等待多久算慢（毫秒）, name: delay, widget: number, value_type: int, min: 200, max: 1500, step: 50, default: 500, hint: 仅用于快速切页和慢加载模式下的跑步与心电波。 }
+              - { label: 进入聆听室时泛起涟漪, name: room, widget: boolean, default: true, hint: 黑胶移动仍在聆听室的转场设置里单独管理。 }
+              - { label: 聆听室水波时长（毫秒）, name: roomDuration, widget: number, value_type: int, min: 850, max: 2600, step: 50, default: 1400, required: false, hint: 完整播放模式下，两圈水波先后展开，再渐渐显出聆听室。返回乐境不受影响。 }
+              - { label: 关于我开幕, name: about, widget: boolean, default: true }
+              - { label: 展开回忆时从照片过渡到相册, name: memory, widget: boolean, default: true }
           - label: 樱花特效与访客欢迎弹窗
             name: effects
             widget: object
@@ -352,7 +387,9 @@ collections:
             widget: object
             collapsed: true
             fields:
-              - { label: 显示页脚小动物装饰图, name: showAnimals, widget: boolean, default: true }
+              - { label: 显示页脚装饰图, name: showAnimals, widget: boolean, default: true }
+              - { label: 页脚装饰图, name: decoration, widget: image-crop, source_only: true, preview_aspect: "3 / 1", required: false, crop_hint: 建议用透明底横图。留空恢复小动物。 }
+              - { label: 装饰图最大宽度（像素）, name: decorationWidth, widget: number, value_type: int, min: 360, max: 852, default: 640, required: false, hint: 手机会自动等比缩小。 }
               - { label: 显示页脚技术栈徽章, name: showTechStack, widget: boolean, default: true }
               - { label: 版权署名（选填）, name: copyrightName, widget: string, required: false, hint: 留空时自动使用“个人资料”中的显示名称。 }
               - { label: 技术栈末尾许可短标, name: licenseBadge, widget: string, required: false, default: BY-NC-SA }
@@ -383,6 +420,37 @@ collections:
               - { label: 旧座右铭（保留）, name: note, widget: hidden, required: false }
               - { label: 旧主按钮（保留）, name: primaryCta, widget: hidden, required: false }
               - { label: 旧次按钮（保留）, name: secondaryCta, widget: hidden, required: false }
+          - label: 首页小人物
+            name: companion
+            widget: object
+            required: false
+            fields:
+              - { label: 显示小人物, name: enabled, widget: boolean, default: true }
+              - { label: 手机上也显示, name: mobile, widget: boolean, default: true }
+              - { label: 人物插画, name: image, widget: image-crop, source_only: true, required: false, crop_hint: 推荐素材库「洛琪希 · 十六帧互动」。兼容旧版六格图，其他插画按单图显示。可以自由拖动，留空隐藏。 }
+              - { label: 电脑高度（像素）, name: size, widget: number, value_type: int, min: 64, max: 150, default: 116 }
+              - { label: 手机高度（像素）, name: mobileSize, widget: number, value_type: int, min: 40, max: 64, default: 64 }
+              - { label: 默认水平位置（%）, name: position, widget: number, value_type: int, min: 0, max: 100, default: 10, hint: 0 在最左，100 在最右。 }
+              - { label: 默认垂直位置（%）, name: positionY, widget: number, value_type: int, min: 0, max: 100, default: 100, hint: 0 在上方，100 在下沿。访客拖动后仅在本机记忆，双击恢复默认位置。 }
+              - { label: 洛琪希互动, name: interactive, widget: boolean, default: true, hint: 点帽檐、点衣服施法、松手微笑、点击唤醒。关闭后仍可拖动。 }
+              - { label: 无互动后小憩（秒）, name: sleepAfter, widget: number, value_type: int, min: 0, max: 600, default: 45, required: false, hint: 填 0 关闭小憩。 }
+              - { label: 碰到帽子时的话, name: hatLine, widget: text, required: false, hint: &roxy_lines 每行一句，按顺序轮换。留空只做动作。 }
+              - { label: 施展水魔法时的话, name: spellLine, widget: text, required: false, hint: *roxy_lines }
+              - { label: 醒来时的话, name: wakeLine, widget: text, required: false, hint: *roxy_lines }
+              - label: 洛琪希的互动彩蛋
+                name: eggs
+                widget: object
+                collapsed: true
+                required: false
+                hint: 每行一句，按顺序轮换。删空某项就关闭该彩蛋，保留普通互动。
+                fields:
+                  - { label: 启用互动彩蛋, name: enabled, widget: boolean, default: true }
+                  - { label: 帽檐压低, name: brim, widget: text, required: false, hint: 8 秒内单点帽子三次。每次稍停一下，双击仍然复位。 }
+                  - { label: 意外的小雨, name: rain, widget: text, required: false, hint: 20 秒内连续点三次衣服，第三次会下雨。 }
+                  - { label: 课本旁注, name: book, widget: text, required: false, hint: 按住 0.7 秒，或聚焦人物后按 B。重复长按可读下一条。 }
+                  - { label: 一起读字幕, name: quote, widget: text, required: false, hint: 把她放在首页轮播字幕上，位置保持不动。 }
+                  - { label: 高处的风, name: wind, widget: text, required: false, hint: 把她拖到大图顶部的 12% 范围内。 }
+                  - { label: 深夜叫醒, name: night, widget: text, required: false, hint: 访客当地时间 23 点至次日 5 点，叫醒睡着的她。 }
           - label: 沉浸首屏、短句池与文章区标题
             name: home
             widget: object
@@ -958,7 +1026,17 @@ collections:
             collapsed: true
             fields:
               - { label: 启用唱片共享过渡, name: enabled, widget: boolean, default: true }
-              - label: 动画节奏
+              - label: 进入聆听室的黑胶移动时长（毫秒）
+                name: entryDuration
+                widget: number
+                value_type: int
+                default: 1050
+                min: 450
+                max: 1800
+                step: 50
+                required: false
+                hint: 门厅黑胶在视野里时，随聆听室背景一起落位。水波时长可在「首页与全局外观 → 页面转场」调整。
+              - label: 返回乐境的黑胶移动时长
                 name: duration
                 widget: select
                 options:
@@ -1051,6 +1129,9 @@ collections:
               - { label: 展示内容, name: source, widget: scene-source, required: false, hint: 选公开文章或已收录的音乐回忆。新内容发布并构建后刷新后台即可选择。 }
               - { label: 小标题, name: label, widget: string, required: false }
               - { label: 打开回忆的按钮文字, name: action, widget: string, required: false }
+              - { label: 回忆选页预览照片数, name: previewCount, widget: number, value_type: int, min: 1, max: 3, default: 3, required: false, hint: 从所选相册或说说按顺序取图。展开后可看全部照片。 }
+              - { label: 选页显示配乐播放器, name: showTrack, widget: boolean, default: true, required: false, hint: 歌曲、照片顺序与图注在原相册或说说中编辑。 }
+              - { label: 选页纸色, name: tone, widget: select, options: [{ label: 随照片切换, value: auto }, { label: 青苔, value: moss }, { label: 水雾, value: mist }, { label: 琥珀, value: amber }, { label: 樱粉, value: blush }], default: auto, required: false }
           - label: 关于我 · 初次见面
             name: about
             widget: object

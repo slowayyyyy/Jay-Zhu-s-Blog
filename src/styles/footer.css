@@ -45,6 +45,33 @@
 	filter: drop-shadow(0 0.55rem 0.8rem rgb(35 92 155 / 0.13));
 }
 
+.site-footer-animals.has-art {
+	position: relative;
+	isolation: isolate;
+	overflow: visible;
+	width: min(96%, var(--decoration-width));
+	min-height: 0;
+}
+
+.site-footer-animals.has-art img {
+	width: 100%;
+	max-height: none;
+	filter: drop-shadow(0 4px 5px rgb(30 59 97 / 0.14));
+}
+
+.site-footer-animals.family img {
+	aspect-ratio: 3;
+	margin: -3.5% 0 -4%;
+}
+
+.site-footer-animals.family::before {
+	content: "";
+	position: absolute;
+	inset: auto -2% 7%;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, #7396bb77 16% 84%, transparent);
+}
+
 .site-footer-stack {
 	display: flex;
 	flex-wrap: wrap;

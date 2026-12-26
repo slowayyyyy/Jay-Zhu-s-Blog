@@ -1,0 +1,295 @@
+---
+import { Icon } from "astro-icon/components";
+import { home } from "@/data/scenes.json";
+import type { Memory } from "@/utils/memories";
+import MemoryDialog from "./MemoryDialog.astro";
+import SceneTrack from "./SceneTrack.astro";
+
+interface Props {
+	memory: Memory;
+}
+const { memory } = Astro.props;
+const photos = memory.photos.slice(0, Math.max(1, Math.min(3, home.previewCount || 3)));
+const tones = ["moss", "mist", "amber"];
+const tone = (i: number) => !home.tone || home.tone === "auto" ? tones[i] : home.tone;
+const number = (i: number) => String(i).padStart(2, "0");
+const caption = (i: number) => photos[i].caption || memory.intro || "";
+---
+
+<memory-feature class="home-feature" data-memory data-tone={tone(0)}>
+	<section class="paper">
+		<div class="folio">
+			<span>{home.label}</span><i></i>
+			<span class="counter"><b>01</b> / {number(memory.photos.length)}</span>
+		</div>
+		<svg class="botanical" aria-hidden="true" viewBox="0 0 164 134" fill="none" stroke="currentColor" stroke-width=".85" stroke-linecap="round">
+			<g transform="translate(28 1) rotate(17 60 80)">
+				<path fill="currentColor" fill-opacity=".14" d="M62 85C51 65 23 70 4 44Q9 38 11 32L20 28Q25 17 31 21Q36 13 47 13L55 21L65 43L63 17Q69 7 82 12Q84 8 91 17L99 17Q109 20 108 28Q114 27 119 40Q104 60 85 63C73 66 68 75 62 85Z" />
+				{[9,18,27,36,45,53,69,78,87,96,105,113].map(x =>
+					<path d={`M62 84 Q${62+(x-62)*.28} ${50+Math.abs(62-x)*.18} ${x} ${16+Math.pow(x-62,2)*.009}`} />
+				)}
+				<path d="M62 83Q59 109 18 136" stroke-width="1.35" />
+			</g>
+		</svg>
+		<div class="copy">
+			<h2>{memory.title}</h2>
+			<p data-caption aria-live="polite">{caption(0)}</p>
+		</div>
+		{home.showTrack !== false && memory.track &&
+			<SceneTrack track={memory.track} memory={memory.songs.length > 1 ? memory : undefined} />}
+		<div class="foot">
+			<button type="button" data-memory-open aria-haspopup="dialog">
+				{home.action || "展开回忆"}<Icon is:inline name="material-symbols:arrow-forward-rounded"/>
+			</button>
+			<small>{[memory.location, memory.date].filter(Boolean).join(" · ")}</small>
+		</div>
+	</section>
+
+	<div class="frames" role="group" aria-label="回忆照片">
+		{photos.map((photo, i) => {
+			const [date, ...time] = photo.date?.trim().split(/\s+/) || [];
+			return (
+				<button
+					type="button"
+					data-tone={tone(i)}
+					data-text={caption(i)}
+					aria-pressed={i === 0 ? "true" : "false"}
+					aria-label={`第 ${i + 1} 张 ${photo.caption || memory.title}，再次点击展开回忆`}
+				>
+					<img src={photo.preview} loading="lazy" alt="" draggable="false" />
+					<span>{date || number(i + 1)}{time.length > 0 && <i>{time.join(" ")}</i>}</span>
+				</button>
+			);
+		})}
+	</div>
+	<MemoryDialog memory={memory} />
+</memory-feature>
+
+<script>
+	class MemoryFeature extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.events = new AbortController();
+			const { signal } = this.events;
+			const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>(".frames button"));
+			const open = this.querySelector<HTMLButtonElement>("[data-memory-open]")!;
+			const select = (index: number) => {
+				const item = buttons[index];
+				buttons.forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === index)));
+				this.dataset.tone = item.dataset.tone;
+				this.querySelector("[data-caption]")!.textContent = item.dataset.text || "";
+				this.querySelector(".counter b")!.textContent = String(index + 1).padStart(2, "0");
+				open.dataset.startPhoto = String(index);
+			};
+			buttons.forEach((button, i) => {
+				button.addEventListener("click", () => {
+					if (button.getAttribute("aria-pressed") === "true") open.click();
+					else select(i);
+				}, { signal });
+				button.addEventListener("keydown", (event) => {
+					if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+					event.preventDefault();
+					const next = (i + (event.key === "ArrowLeft" ? -1 : 1) + buttons.length) % buttons.length;
+					select(next);
+					buttons[next].focus({ preventScroll: true });
+				}, { signal });
+			});
+		}
+
+		disconnectedCallback() {
+			this.events?.abort();
+		}
+	}
+	if (!customElements.get("memory-feature")) customElements.define("memory-feature", MemoryFeature);
+</script>
+
+<style>
+	memory-feature {
+		--paper: #e5ebdf;
+		--ink: #273d30;
+		--accent: #678051;
+		display: flex;
+		position: relative;
+		overflow: hidden;
+		margin: 0 1rem 2rem;
+		border-radius: 1.35rem;
+		min-height: clamp(25rem, 38vw, 32rem);
+		color: var(--ink);
+		background-color: var(--paper);
+		transition: background-color .6s, color .6s;
+	}
+	memory-feature[data-tone="mist"] { --paper: #e3e8ea; --ink: #2b3944; --accent: #526e7e; }
+	memory-feature[data-tone="amber"] { --paper: #f3e5cf; --ink: #613918; --accent: #b27822; }
+	memory-feature[data-tone="blush"] { --paper: #f3e1e0; --ink: #593641; --accent: #a56075; }
+	:global(.dark) memory-feature {
+		background-color: color-mix(in srgb, var(--ink) 55%, #101720);
+		color: var(--paper);
+	}
+	.paper {
+		display: flex;
+		flex: 0 0 max(34%, 19rem);
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.45rem;
+		padding: 3.55% 2.7% 3.25% 3.6%;
+		min-width: 0;
+		position: relative;
+		isolation: isolate;
+		background: linear-gradient(132deg, #ffffff24, transparent 70%);
+	}
+	.botanical {
+		position: absolute;
+		width: 36%;
+		top: -1.3%;
+		right: 1%;
+		z-index: -1;
+		color: var(--accent);
+		opacity: .5;
+		pointer-events: none;
+		transition: color .6s;
+	}
+	:global(.dark) .botanical { color: currentColor; opacity: .24; }
+	.folio, .foot, .foot button {
+		display: flex;
+		align-items: center;
+		gap: .95rem;
+	}
+	.folio {
+		letter-spacing: .16em;
+		font-size: .86rem;
+		flex-wrap: wrap;
+	}
+	.folio i {
+		width: clamp(1.35rem, 2.5vw, 2.7rem);
+		height: 1px;
+		background: currentColor;
+		opacity: .45;
+	}
+	.counter {
+		font: italic .92rem Georgia, serif;
+		letter-spacing: .05em;
+	}
+	.counter b { font-size: 1.48rem; font-weight: normal; }
+	.copy { max-width: 100%; }
+	h2 {
+		font: 600 clamp(1.55rem, 2.58vw, 2.5rem)/1.48 "Songti SC", "STSong", serif;
+		letter-spacing: .035em;
+		color: inherit;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	p {
+		margin: .7rem 0 0;
+		font: 1.04rem/1.75 "Songti SC", "STSong", serif;
+		letter-spacing: .045em;
+		overflow-wrap: anywhere;
+		white-space: pre-line;
+	}
+	p:empty { display: none; }
+	.paper > :global(scene-track) { width: 100%; }
+	.paper > :global(scene-track .vinyl) { width: clamp(3.6rem, 5vw, 4.65rem); }
+	.paper > :global(scene-track .vinyl img) { width: 66%; }
+	.paper > :global(scene-track .sound) { border-color: color-mix(in srgb, currentColor 40%, transparent); }
+	.paper > :global(scene-track .song) { margin-right: auto; }
+	.foot {
+		flex-wrap: wrap;
+		justify-content: space-between;
+		width: 100%;
+		padding-top: 1.16rem;
+		border-top: 1px solid color-mix(in srgb, currentColor 21%, transparent);
+	}
+	.foot small { font: .82rem Georgia, serif; letter-spacing: .075em; opacity: .8; }
+	.foot button {
+		color: inherit;
+		cursor: pointer;
+		letter-spacing: .1em;
+		font-size: .96rem;
+	}
+	.foot button :global(svg) { font-size: 1.2em; }
+	.frames {
+		min-width: 0;
+		flex: 1;
+		display: flex;
+		gap: 3px;
+	}
+	.frames button {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		isolation: isolate;
+		overflow: hidden;
+		cursor: pointer;
+		color: white;
+		background: #253233;
+		padding: 0;
+	}
+	.frames img, .frames button::after {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: saturate(.32) brightness(.76);
+	}
+	.frames button::after {
+		content: "";
+		inset: 55% 0 0;
+		height: auto;
+		filter: none;
+		background: linear-gradient(transparent, #050e16a3);
+	}
+	.frames button[aria-pressed=true] { flex: 5; cursor: zoom-in; }
+	.frames button[aria-pressed=true] img { filter: none; }
+	.frames span {
+		position: absolute;
+		bottom: 1.5rem;
+		left: 50%;
+		translate: -50% 0;
+		font: .9rem Georgia, serif;
+		letter-spacing: .06em;
+		text-shadow: 0 1px 4px #132c3e;
+		white-space: nowrap;
+	}
+	.frames i {
+		display: block;
+		font: .8rem Georgia, serif;
+		margin-top: .35rem;
+	}
+	.frames button[aria-pressed=true] span { left: 1.6rem; translate: none; }
+	.frames button[aria-pressed=true] i { display: inline; font-size: inherit; }
+	.frames button[aria-pressed=true] i::before { content: "　/　"; }
+	.frames button:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+	@media (prefers-reduced-motion: no-preference) {
+		.frames button { transition: flex-grow .65s cubic-bezier(.22,.77,.24,1); }
+		.frames img { transition: filter .62s, transform .62s; }
+		.foot button :global(svg) { transition: translate .3s; }
+		.foot button:hover :global(svg) { translate: .25rem; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		memory-feature, .botanical { transition: none; }
+	}
+	@media (hover: hover) {
+		.frames button:hover img { filter: none; transform: scale(1.025); }
+	}
+	@media (max-width: 810px) {
+		memory-feature {
+			flex-direction: column;
+			margin: 0 .65rem 1.55rem;
+			min-height: 0;
+		}
+		.paper { flex: none; gap: 1rem; padding: 1.4rem; }
+		.botanical { width: min(36%, 8.2rem); right: 0; }
+		.frames { flex: none; height: clamp(16rem, 72vw, 26rem); gap: 2px; }
+		.frames button[aria-pressed=true] { flex: 4; }
+		.frames span { bottom: 1rem; font-size: .77rem; letter-spacing: 0; }
+		.frames i { font-size: .74rem; }
+		.frames button[aria-pressed=true] span { left: 1rem; }
+		p { margin-top: .3rem; font-size: 1rem; }
+		.foot { padding-top: .95rem; }
+		.foot small { font-size: .77rem; }
+		.paper > :global(scene-track .vinyl) { width: 3.1rem; }
+	}
+</style>

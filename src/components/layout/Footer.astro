@@ -9,6 +9,8 @@ import "@/styles/footer.css";
 
 const footerSettings = siteAppearance.footer;
 const showAnimals = footerSettings.showAnimals !== false;
+const decoration = footerSettings.decoration?.trim();
+const decorationWidth = Math.min(852, Math.max(360, footerSettings.decorationWidth || 640));
 const showTechStack = footerSettings.showTechStack !== false;
 const copyrightName = footerSettings.copyrightName?.trim() || profileConfig.name;
 const licenseBadge = footerSettings.licenseBadge?.trim() || "BY-NC-SA";
@@ -68,8 +70,13 @@ const techStack = [
 	{(showAnimals || showTechStack) && (
 	<section class="site-footer-kept-layers" aria-label="页脚装饰与技术栈">
 		{showAnimals && (
-		<div class="site-footer-animals" aria-label="一排可爱的动物装饰">
-			<img src={animalsImage.src} alt="一排可爱的动物装饰" width="852" height="109" loading="lazy" />
+		<div
+			class:list={["site-footer-animals", { "has-art": decoration, family: decoration === "/uploads/footer-chibi-family.webp" }]}
+			style={{ "--decoration-width": decorationWidth + "px" }}
+			aria-hidden="true"
+		>
+			{decoration ? <img src={decoration} alt="" loading="lazy" /> :
+				<img src={animalsImage.src} alt="" width="852" height="109" loading="lazy" />}
 		</div>
 		)}
 

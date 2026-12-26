@@ -33,6 +33,18 @@
     "navbarEnableBlur": true,
     "navbarBlur": 5
   },
+  "motion": {
+    "music": "run",
+    "dynamic": "pulse",
+    "timing": "complete",
+    "runDuration": 1900,
+    "pulseDuration": 1450,
+    "roomDuration": 1400,
+    "delay": 500,
+    "room": true,
+    "about": true,
+    "memory": true
+  },
   "effects": {
     "sakuraEnable": true,
     "sakuraSwitchable": true,
@@ -51,6 +63,8 @@
   },
   "footer": {
     "showAnimals": true,
+    "decoration": "/uploads/footer-chibi-family.webp",
+    "decorationWidth": 640,
     "showTechStack": true,
     "copyrightName": "",
     "licenseBadge": "BY-NC-SA",

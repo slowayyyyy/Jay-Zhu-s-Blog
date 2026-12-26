@@ -190,6 +190,8 @@ body:has(.listening-room[data-focus="true"]) #main-content-shell { padding-top:1
 [data-player-variant="mini"] .music-artist { font-size:.65rem; }
 .room-disabled { min-height:50vh;display:grid;place-content:center;gap:1rem; }
 .music-record-transfer { position:fixed;pointer-events:none;z-index:120; }
+.music-record-transfer .music-record>div { border:0;box-shadow:none;background:transparent;overflow:visible; }
+.music-record-transfer .music-cover { width:53%;height:53%;border:0;border-radius:50%; }
 .listening-room :is(button,a,input,summary,.note-body):focus-visible,.music-foyer :is(button,a,input):focus-visible { outline:2px solid var(--room-accent,var(--primary));outline-offset:4px; }
 
 @media(max-width:1000px) {
