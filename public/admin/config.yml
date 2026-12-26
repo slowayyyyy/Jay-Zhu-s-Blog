@@ -574,7 +574,7 @@ collections:
         name: sidebar_widgets
         file: src/data/sidebar-widgets.json
         format: json
-        description: 统一管理左右侧栏的布局、所有小卡片开关，以及公告、今日一言、时段问候卡片、时间进度卡片文案与配图。
+        description: 管理左右侧栏的布局、各卡片开关，以及公告、诗笺、时段问候和时间进度卡片的文案与配图。
         fields:
           - label: 侧栏公告卡片
             name: announcement
@@ -591,21 +591,22 @@ collections:
                   - { label: 按钮文字, name: text, widget: string }
                   - { label: 跳转地址, name: url, widget: string }
                   - { label: 新标签页打开（外链）, name: external, widget: boolean, default: false }
-          - label: 今日一言卡片与词句池
+          - label: 一页诗笺 · 侧栏诗词
             name: dailyQuotes
             widget: object
             collapsed: true
             fields:
-              - { label: 卡片标题, name: title, widget: string, default: 今日一言 }
-              - label: 词句池
+              - { label: 卡片标题, name: title, widget: string, default: 一页诗笺 }
+              - label: 诗词选句
                 name: items
                 widget: list
                 min: 1
                 summary: "{{fields.text}} · {{fields.author}}"
-                hint: 按访客本地日期每天自动轮换一条，与首页横幅短句池独立。
+                hint: 仅一条时固定显示，多条时按读者本地日期每日轮换。全部隐藏时收起卡片。与首页大图字幕独立。
                 fields:
-                  - { label: 句子, name: text, widget: string }
-                  - { label: 作者或出处, name: author, widget: string }
+                  - { label: 诗句, name: text, widget: text, hint: 可以手动换行，前台自动加上「」。 }
+                  - { label: 作品名或作者, name: author, widget: string, required: false, hint: 留空不显示落款，前台自动加上破折号。 }
+                  - { label: 隐藏这句, name: hidden, widget: boolean, default: false, required: false }
           - label: 时段问候卡片（文案与配图）
             name: timeGreeting
             widget: object
@@ -669,7 +670,7 @@ collections:
                 fields:
                   - { label: 个人资料卡片, name: profile, widget: boolean, default: true }
                   - { label: 公告卡片, name: announcement, widget: boolean, default: true }
-                  - { label: 今日一言卡片, name: quoteOfTheDay, widget: boolean, default: true }
+                  - { label: 一页诗笺卡片, name: quoteOfTheDay, widget: boolean, default: true }
                   - { label: 侧栏音乐播放器, name: music, widget: boolean, default: true }
                   - { label: 分类卡片, name: categories, widget: boolean, default: true }
                   - { label: 标签卡片, name: tags, widget: boolean, default: true }

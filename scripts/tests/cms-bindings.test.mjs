@@ -667,6 +667,34 @@ test("optional custom CMS widgets do not block saving empty values and audited b
 	assert.match(read("src/pages/search.astro"), /siteTitle=\{siteConfig\.title\}/);
 });
 
+test("poetry uses one visible selection on desktop and mobile, preserving line breaks", () => {
+	const sw = structuredClone(sidebarWidgetsData);
+	const load = () =>
+		config("src/config/sidebarConfig.ts", { "sidebar-widgets.json": sw });
+	sw.dailyQuotes.items = [
+		{ text: "旧句", hidden: true },
+		{ text: "上句\n下句" },
+		{ text: "  " },
+	];
+	const { dailyPoems, sidebarLayoutConfig } = load();
+	assert.equal(dailyPoems.length, 1);
+	assert.equal(dailyPoems[0].text, "上句\n下句");
+	assert.equal(dailyPoems[0].author, "");
+	const enabled = (layout, group) =>
+		layout[group].find((item) => item.type === "quoteOfTheDay").enable;
+
+	sw.layout.widgets.quoteOfTheDay = false;
+	const switchedOff = load().sidebarLayoutConfig;
+	sw.layout.widgets.quoteOfTheDay = true;
+	sw.dailyQuotes.items[1].hidden = true;
+	const empty = load().sidebarLayoutConfig;
+	for (const group of ["leftComponents", "mobileBottomComponents"]) {
+		assert.equal(enabled(sidebarLayoutConfig, group), true);
+		assert.equal(enabled(switchedOff, group), false);
+		assert.equal(enabled(empty, group), false);
+	}
+});
+
 test("CMS controls permitted effects, snow scope and safe limits, including old data", () => {
 	const sa = structuredClone(siteAppearanceData);
 	const load = () =>

@@ -1,76 +1,95 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
-import type { WidgetComponentConfig } from "@/types/config";
+import type { MobileBottomComponentConfig, WidgetComponentConfig } from "@/types/config";
 import sidebarWidgets from "@/data/sidebar-widgets.json";
-import { profileConfig } from "@/config/profileConfig";
+import { dailyPoems } from "@/config/sidebarConfig";
 
 interface Props {
 	class?: string;
 	style?: string;
-	widgetConfig?: WidgetComponentConfig;
+	widgetConfig?: WidgetComponentConfig | MobileBottomComponentConfig;
 }
 
-const { class: className, style } = Astro.props;
-const quoteTitle = sidebarWidgets.dailyQuotes?.title?.trim() || "今日一言";
-const dailyQuotes = sidebarWidgets.dailyQuotes?.items?.length > 0
-	? sidebarWidgets.dailyQuotes.items
-	: [{ text: "慢一点，也是在向前走。", author: profileConfig.name }];
+const { class: className, style, widgetConfig } = Astro.props;
+const mobile = widgetConfig && !("position" in widgetConfig);
+const quoteTitle = sidebarWidgets.dailyQuotes?.title?.trim() || "一页诗笺";
+const first = dailyPoems[0];
 ---
 
-<WidgetLayout
-	id="quote-of-the-day"
+{first && <WidgetLayout
+	id={mobile ? "mobile-quote-of-the-day" : "quote-of-the-day"}
 	name={quoteTitle}
+	contentPadding={false}
 	class={className}
 	style={style}
 >
-	<daily-quote data-quotes={JSON.stringify(dailyQuotes)}>
+	<daily-quote data-quotes={JSON.stringify(dailyPoems)}>
+		<svg class="landscape" viewBox="0 0 300 116" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+			<path opacity=".055" d="M0 55 14 59 38 48 50 52 90 37 107 44 123 42 170 59 208 52 226 57 266 41 300 49V116H0Z"/>
+			<path opacity=".095" d="M0 73 23 65 30 67 46 62 73 69 108 62 149 71 164 67 185 69 240 53 258 57 300 33V116H0Z"/>
+			<path opacity=".13" d="M0 42 11 50 16 49 31 61 53 66 77 79 121 84 175 88 236 78 260 68 271 69 300 55V116H0Z"/>
+			<path fill="var(--card-bg)" opacity=".45" d="M0 88Q100 79 177 89T300 85V116H0Z"/>
+		</svg>
 		<blockquote>
-			<span class="quote-mark" aria-hidden="true">“</span>
-			<span class="quote-text">{dailyQuotes[0].text}</span>
-			<span class="quote-mark" aria-hidden="true">”</span>
+			<span class="quote-text">{first.text}</span>
+			<cite class="quote-author" hidden={!first.author}>{first.author}</cite>
 		</blockquote>
-		<cite class="quote-author">—— {dailyQuotes[0].author}</cite>
 	</daily-quote>
-</WidgetLayout>
+</WidgetLayout>}
 
 <style>
-	daily-quote {
-		display: block;
-		padding: 0.2rem 0.25rem 0.1rem;
+	:global(#quote-of-the-day), :global(#mobile-quote-of-the-day) {
+		scroll-margin-top: max(9rem, 30vh);
 	}
-
+	daily-quote {
+		position: relative;
+		display: block;
+		isolation: isolate;
+		margin: 0;
+		padding: .6rem 1rem .9rem;
+	}
+	.landscape {
+		position: absolute;
+		inset: auto 0 0;
+		width: 100%;
+		height: 6rem;
+		mask-image: radial-gradient(ellipse 65% 60% at 50% 58%, black 30%, transparent 100%);
+		color: var(--primary);
+		z-index: -1;
+		pointer-events: none;
+	}
 	blockquote {
 		margin: 0;
+		text-align: center;
+		font-style: normal;
+		text-wrap: balance;
+		line-break: strict;
+		overflow-wrap: anywhere;
+	}
+	.quote-text {
 		color: var(--content-regular);
-		font-size: 0.9rem;
-		font-style: italic;
-		line-height: 1.75;
-		transition: color 180ms ease;
+		font-size: 1.12rem;
+		letter-spacing: .055em;
+		line-height: 1.9;
+		white-space: pre-line;
 	}
-
-	daily-quote:hover blockquote {
-		color: var(--primary);
+	.quote-text::before, .quote-text::after {
+		display: inline-block;
+		width: 0;
+		white-space: nowrap;
+		color: color-mix(in srgb, var(--primary) 72%, var(--content-regular));
 	}
-
-	.quote-mark {
-		margin: 0 0.12rem;
-		color: var(--primary);
-		font-family: Georgia, "Times New Roman", serif;
-		font-size: 1.45rem;
-		font-style: normal;
-		line-height: 0;
-		opacity: 0.55;
-		vertical-align: -0.12em;
-	}
-
-	.quote-author {
+	.quote-text::before { content: "「"; position: relative; right: 1em; }
+	.quote-text::after { content: "」"; }
+	.quote-author:not([hidden]) {
 		display: block;
-		margin-top: 0.55rem;
+		margin-top: .78rem;
 		color: var(--content-meta);
-		font-size: 0.75rem;
+		font-size: .8rem;
 		font-style: normal;
-		text-align: right;
+		line-height: 1.6;
 	}
+	.quote-author::before { content: "—— "; }
 </style>
 
 <script>
@@ -85,7 +104,7 @@ const dailyQuotes = sidebarWidgets.dailyQuotes?.items?.length > 0
 				this.quotes = [];
 			}
 			this.showTodayQuote();
-			this.scheduleMidnightRefresh();
+			if (this.quotes.length > 1) this.scheduleMidnightRefresh();
 		}
 
 		disconnectedCallback() {
@@ -106,7 +125,10 @@ const dailyQuotes = sidebarWidgets.dailyQuotes?.items?.length > 0
 				this.querySelector<HTMLElement>(".quote-author");
 
 			if (textElement) textElement.textContent = text;
-			if (authorElement) authorElement.textContent = `—— ${author}`;
+			if (authorElement) {
+				authorElement.hidden = !author;
+				authorElement.textContent = author;
+			}
 		}
 
 		private scheduleMidnightRefresh() {

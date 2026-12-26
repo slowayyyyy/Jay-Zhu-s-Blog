@@ -1,8 +1,17 @@
-import type { SidebarLayoutConfig } from "../types/sidebarConfig";
 import sidebarWidgets from "../data/sidebar-widgets.json";
+import type { SidebarLayoutConfig } from "../types/sidebarConfig";
 
 const layout = sidebarWidgets.layout;
 const widgets = layout.widgets;
+const lines: { text: string; author?: string; hidden?: boolean }[] =
+	sidebarWidgets.dailyQuotes?.items ?? [];
+export const dailyPoems: { text: string; author: string }[] = lines
+	.filter((item) => !item.hidden && item.text?.trim())
+	.map(({ text, author }) => ({
+		text: text.trim(),
+		author: author?.trim() ?? "",
+	}));
+const showPoems = widgets.quoteOfTheDay !== false && dailyPoems.length > 0;
 const buildPlatform =
 	layout.buildPlatform?.trim() || "Cloudflare Pages · Astro 静态构建";
 const categoriesCollapse = Number.isFinite(layout.categoriesCollapseThreshold)
@@ -36,7 +45,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		},
 		{
 			type: "quoteOfTheDay",
-			enable: widgets.quoteOfTheDay !== false,
+			enable: showPoems,
 			position: "top",
 			showOnPostPage: false,
 		},
@@ -169,6 +178,11 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		{
 			type: "announcement",
 			enable: widgets.announcement !== false,
+			showOnPostPage: false,
+		},
+		{
+			type: "quoteOfTheDay",
+			enable: showPoems,
 			showOnPostPage: false,
 		},
 		{

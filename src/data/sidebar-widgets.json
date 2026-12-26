@@ -11,47 +11,62 @@
     }
   },
   "dailyQuotes": {
-    "title": "今日一言",
+    "title": "一页诗笺",
     "items": [
       {
+        "text": "换我心，为你心，\n始知相忆深。",
+        "author": "诉衷情·永夜抛人何处去",
+        "hidden": false
+      },
+      {
         "text": "千里之行，始于足下。",
-        "author": "《道德经》"
+        "author": "《道德经》",
+        "hidden": true
       },
       {
         "text": "知人者智，自知者明。",
-        "author": "《道德经》"
+        "author": "《道德经》",
+        "hidden": true
       },
       {
         "text": "慎终如始，则无败事。",
-        "author": "《道德经》"
+        "author": "《道德经》",
+        "hidden": true
       },
       {
         "text": "学而不思则罔，思而不学则殆。",
-        "author": "《论语》"
+        "author": "《论语》",
+        "hidden": true
       },
       {
         "text": "知者不惑，仁者不忧，勇者不惧。",
-        "author": "《论语》"
+        "author": "《论语》",
+        "hidden": true
       },
       {
         "text": "不患人之不己知，患不知人也。",
-        "author": "《论语》"
+        "author": "《论语》",
+        "hidden": true
       },
       {
         "text": "不积跬步，无以至千里。",
-        "author": "《荀子·劝学》"
+        "author": "《荀子·劝学》",
+        "hidden": true
       },
       {
         "text": "锲而不舍，金石可镂。",
-        "author": "《荀子·劝学》"
+        "author": "《荀子·劝学》",
+        "hidden": true
       },
       {
         "text": "纸上得来终觉浅，绝知此事要躬行。",
-        "author": "陆游"
+        "author": "陆游",
+        "hidden": true
       },
       {
         "text": "路漫漫其修远兮，吾将上下而求索。",
-        "author": "屈原"
+        "author": "屈原",
+        "hidden": true
       }
     ]
   },
