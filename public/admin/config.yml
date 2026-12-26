@@ -252,7 +252,7 @@ collections:
         name: site_core
         file: src/data/site-appearance.json
         format: json
-        description: 控制站点名称、SEO、主题配色、导航栏样式、页面转场、樱花特效、访客欢迎弹窗、文章默认许可协议和底部页脚。
+        description: 控制站点名称、SEO、主题配色、导航栏样式、页面转场、樱花与飘雪、访客欢迎弹窗、文章默认许可协议和底部页脚。
         fields:
           - label: 站点基础与 SEO
             name: site
@@ -360,14 +360,35 @@ collections:
               - { label: 聆听室水波时长（毫秒）, name: roomDuration, widget: number, value_type: int, min: 850, max: 2600, step: 50, default: 1400, required: false, hint: 完整播放模式下，两圈水波先后展开，再渐渐显出聆听室。返回乐境不受影响。 }
               - { label: 关于我开幕, name: about, widget: boolean, default: true }
               - { label: 展开回忆时从照片过渡到相册, name: memory, widget: boolean, default: true }
-          - label: 樱花特效与访客欢迎弹窗
+          - label: 樱花、飘雪与访客欢迎弹窗
             name: effects
             widget: object
             collapsed: true
             fields:
-              - { label: 启用樱花飘落特效, name: sakuraEnable, widget: boolean, default: true }
-              - { label: 允许访客在显示设置里开关樱花, name: sakuraSwitchable, widget: boolean, default: true }
+              - { label: 提供樱花, name: sakuraEnable, widget: boolean, default: true }
+              - { label: 提供飘雪, name: snowEnable, widget: boolean, default: true, required: false }
+              - label: 默认飘落特效
+                name: fallingDefault
+                widget: select
+                default: drift
+                options:
+                  - { label: 关闭, value: "off" }
+                  - { label: 樱花, value: sakura }
+                  - { label: 轻雪 · 清亮的小雪点缓缓落下, value: snow }
+                  - { label: 风雪 · 远处细雪与近处虚化的雪片随风飘动, value: drift }
+                hint: 同时只显示一种。请先打开上方对应开关，否则默认关闭。系统开启减少动态效果时暂停飘落。
+              - { label: 允许访客在显示设置里选择或关闭特效, name: sakuraSwitchable, widget: boolean, default: true, hint: 关闭后所有人都使用站点默认效果。 }
               - { label: 樱花花瓣数量, name: sakuraNum, widget: number, value_type: int, min: 5, max: 60, default: 21 }
+              - label: 飘雪范围
+                name: snowScope
+                widget: select
+                default: hero
+                options:
+                  - { label: 仅首页大图（推荐）, value: hero }
+                  - { label: 全站（独立全屏场景除外）, value: site }
+                hint: 仅首页时，横幅壁纸和全屏壁纸都会飘雪。雪落在字幕和小人物后面，离开大图后暂停。
+              - { label: 飘雪密度（%）, name: snowDensity, widget: number, value_type: int, min: 30, max: 200, step: 10, default: 100, hint: 100 为标准雪量，手机端自动减少。 }
+              - { label: 飘雪速度（%）, name: snowSpeed, widget: number, value_type: int, min: 40, max: 180, step: 10, default: 100 }
               - { label: 开启右下角访客欢迎弹窗, name: welcomeToastEnable, widget: boolean, default: true, hint: 每次浏览器会话首次进入站点时显示一次。 }
               - { label: 欢迎弹窗英文小标, name: welcomeKicker, widget: string, required: false, default: WELCOME }
               - { label: 欢迎弹窗标题后缀, name: welcomeTitleSuffix, widget: string, default: 欢迎来到苍蓝回廊, hint: 前台会自动拼接时段问候，例如“晚上好，欢迎来到苍蓝回廊”。 }
@@ -425,7 +446,7 @@ collections:
             widget: object
             required: false
             fields:
-              - { label: 显示小人物, name: enabled, widget: boolean, default: true }
+              - { label: 显示小人物, name: enabled, widget: boolean, default: true, hint: 在首页横幅壁纸和全屏壁纸上显示。全屏透明和纯色背景模式下隐藏。 }
               - { label: 手机上也显示, name: mobile, widget: boolean, default: true }
               - { label: 人物插画, name: image, widget: image-crop, source_only: true, required: false, crop_hint: 推荐素材库「洛琪希 · 十六帧互动」。兼容旧版六格图，其他插画按单图显示。可以自由拖动，留空隐藏。 }
               - { label: 电脑高度（像素）, name: size, widget: number, value_type: int, min: 64, max: 150, default: 116 }

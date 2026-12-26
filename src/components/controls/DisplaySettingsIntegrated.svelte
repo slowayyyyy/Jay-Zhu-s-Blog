@@ -17,7 +17,6 @@ import {
 	getDefaultOverlayBlur,
 	getDefaultOverlayCardOpacity,
 	getDefaultOverlayOpacity,
-	getDefaultSakuraEnabled,
 	getDefaultWavesEnabled,
 	getHue,
 	getStoredBannerCarouselEnabled,
@@ -26,7 +25,6 @@ import {
 	getStoredOverlayBlur,
 	getStoredOverlayCardOpacity,
 	getStoredOverlayOpacity,
-	getStoredSakuraEnabled,
 	getStoredSelectedWallpaperIndex,
 	getStoredWallpaperMode,
 	getStoredWavesEnabled,
@@ -37,14 +35,15 @@ import {
 	setOverlayBlur,
 	setOverlayCardOpacity,
 	setOverlayOpacity,
-	setSakuraEnabled,
 	setSelectedWallpaperIndex,
 	setWallpaperMode,
 	setWavesEnabled,
 } from "@utils/setting-utils";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
-import { backgroundWallpaper, sakuraConfig, siteConfig } from "@/config";
+import { backgroundWallpaper, fallingConfig, siteConfig } from "@/config";
+import type { FallingMode } from "@/types/effectsConfig";
+import { getFallingMode, setFallingMode } from "@/utils/falling-preference";
 import { homePortfolioIntroSettings } from "@/config/homePortfolioIntro";
 import type { WALLPAPER_MODE } from "@/types/config";
 
@@ -124,8 +123,13 @@ let bannerTitleEnabled = $state(true);
 const defaultBannerTitleEnabled = getDefaultBannerTitleEnabled();
 let bannerCarouselEnabled = $state(true);
 const defaultBannerCarouselEnabled = getDefaultBannerCarouselEnabled();
-let sakuraEnabled = $state(true);
-const defaultSakuraEnabled = getDefaultSakuraEnabled();
+let fallingMode = $state<FallingMode>(fallingConfig.defaultMode);
+const fallingLabels: Record<FallingMode, I18nKey> = {
+	off: I18nKey.fallingOff,
+	sakura: I18nKey.sakuraEffect,
+	snow: I18nKey.snowEffect,
+	drift: I18nKey.driftEffect,
+};
 let selectedWallpaperIndex: number | null = $state(null);
 let overlayOpacity = $state(getDefaultOverlayOpacity());
 const defaultOverlayOpacity = getDefaultOverlayOpacity();
@@ -165,8 +169,6 @@ const isBannerTitleSwitchable =
 const isBannerCarouselSwitchable =
 	backgroundWallpaper.common?.carousel?.switchable ?? false;
 const isBuiltInWallpaperSwitchable = builtInWallpapers.length > 1;
-// 是否允许用户切换樱花特效
-const isSakuraSwitchable = sakuraConfig?.switchable ?? false;
 // 是否有任何横幅设置可显示（后续添加新设置时在此处添加条件）
 const hasBannerSettings =
 	isBuiltInWallpaperSwitchable ||
@@ -219,7 +221,7 @@ const hasAnyContent =
 	allowLayoutSwitch ||
 	hasBannerSettings ||
 	hasOverlaySettings ||
-	isSakuraSwitchable;
+	fallingConfig.switchable;
 
 const introSettingsIsDefault = $derived(
 	introEnabled === defaultIntroEnabled &&
@@ -392,11 +394,6 @@ function toggleBannerCarouselEnabled() {
 	}
 	bannerCarouselEnabled = nextEnabled;
 	setBannerCarouselEnabled(bannerCarouselEnabled);
-}
-
-function toggleSakuraEnabled() {
-	sakuraEnabled = !sakuraEnabled;
-	setSakuraEnabled(sakuraEnabled);
 }
 
 function getStoredIntroEnabled() {
@@ -681,8 +678,11 @@ onMount(() => {
 		clearSelectedWallpaper();
 	}
 
-	// 从localStorage读取樱花特效状态
-	sakuraEnabled = getStoredSakuraEnabled();
+	const syncEffect = () => {
+		fallingMode = getFallingMode();
+	};
+	syncEffect();
+	window.addEventListener("falling-effect-change", syncEffect);
 
 	// 从localStorage读取全屏透明设置状态
 	overlayOpacity = getStoredOverlayOpacity();
@@ -703,6 +703,7 @@ onMount(() => {
 
 	return () => {
 		window.removeEventListener("resize", checkScreenSize);
+		window.removeEventListener("falling-effect-change", syncEffect);
 		cleanupWallpaperPreviewLoading();
 	};
 });
@@ -1142,7 +1143,7 @@ $effect(() => {
     {/if}
 
     <!-- Effects Settings Section -->
-    {#if isSakuraSwitchable}
+    {#if fallingConfig.switchable}
         <div
             class="mt-2 mb-2 mobile-settings-section"
             class:mobile-settings-section-hidden={mobileSettingsTab !== "preferences"}
@@ -1152,32 +1153,39 @@ $effect(() => {
                 before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2"
             >
                 {i18n(I18nKey.effectsSettings)}
-                <button aria-label="Reset to Default" class="btn-regular w-7 h-7 rounded-md  active:scale-90"
-                        class:opacity-0={sakuraEnabled === defaultSakuraEnabled} class:pointer-events-none={sakuraEnabled === defaultSakuraEnabled} onclick={() => { sakuraEnabled = defaultSakuraEnabled; setSakuraEnabled(defaultSakuraEnabled); }}>
-                    <div class="text-(--btn-content)">
+                {#if fallingMode !== fallingConfig.defaultMode}
+                    <button type="button" aria-label={i18n(I18nKey.resetFalling)} class="btn-regular w-7 h-7 rounded-md active:scale-90" onclick={() => setFallingMode()}>
                         <Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
-                    </div>
-                </button>
+                    </button>
+                {/if}
             </div>
-            <div class="space-y-1">
-                <button
-                    type="button"
-                    aria-pressed={sakuraEnabled}
-                    class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 touch-manipulation transition-all relative overflow-hidden"
-                    class:bg-(--btn-regular-bg-hover)={sakuraEnabled}
-                    onclick={toggleSakuraEnabled}
-                >
-                    <Icon icon="mdi:flower-poppy" class="text-[1.25rem] shrink-0"></Icon>
-                    <span class="text-sm flex-1">{i18n(I18nKey.sakuraEffect)}</span>
-                    <div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-                         class:bg-(--primary)={sakuraEnabled}
-                         class:bg-(--btn-regular-bg-active)={!sakuraEnabled}>
-                        <div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-                             class:left-0.5={!sakuraEnabled}
-                             class:left-5={sakuraEnabled}></div>
-                    </div>
-                </button>
+            <div class="falling-choices" role="group" aria-label={i18n(I18nKey.effectsSettings)}>
+                {#each fallingConfig.modes as mode}
+                    <button type="button" class="btn-regular" aria-pressed={fallingMode === mode} onclick={() => setFallingMode(mode)}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                            {#if mode === "off"}
+                                <circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>
+                            {:else if mode === "sakura"}
+                                {#each [0,72,144,216,288] as angle}
+                                    <path transform={`rotate(${angle} 12 12)`} d="M12 12Q6 6 10 2l2 1.6L14 2q4 4-2 10Z"/>
+                                {/each}
+                            {:else if mode === "snow"}
+                                <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.7l4-1.2-1-4M17.5 18.5l-1-4 4-1.2M3.5 13.3l4 1.2-1 4M17.5 5.5l-1 4 4 1.2"/>
+                            {:else}
+                                <path d="M2 9h10a3 3 0 1 0-3-3M5 13h14a2 2 0 1 0-2-2M9 17h4a2 2 0 1 1-2 2"/>
+                                <path d="M4 18h.01M18 5h.01M19 18h.01" stroke-width="2.6"/>
+                            {/if}
+                        </svg>
+                        {i18n(fallingLabels[mode])}
+                    </button>
+                {/each}
             </div>
+            {#if fallingMode !== "off"}
+                <p class="falling-notice reduced">{i18n(I18nKey.fallingReduced)}</p>
+                {#if fallingConfig.snowScope === "hero" && fallingMode !== "sakura"}
+                    <p class="falling-notice scope">{i18n(I18nKey.snowHeroOnly)}</p>
+                {/if}
+            {/if}
         </div>
     {/if}
 
@@ -1242,6 +1250,38 @@ $effect(() => {
         overscroll-behavior none
 
     #display-setting
+        .falling-choices
+            display grid
+            grid-template-columns repeat(2, minmax(0, 1fr))
+            gap .4rem
+
+            button
+                display flex
+                align-items center
+                justify-content center
+                gap .45rem
+                border-radius .6rem
+                min-height 2.6rem
+                padding .4rem
+                font-size .9rem
+
+                &[aria-pressed="true"]
+                    background var(--btn-regular-bg-hover)
+                    box-shadow inset 0 0 0 1.5px var(--primary)
+                    font-weight 700
+
+        .falling-notice
+            font-size .8rem
+            margin-top .4rem
+            color var(--content-meta)
+            &.reduced
+                display none
+            @media (prefers-reduced-motion: reduce)
+                &.reduced
+                    display block
+                &.scope
+                    display none
+
         .mobile-settings-nav
             position sticky
             top -0.5rem

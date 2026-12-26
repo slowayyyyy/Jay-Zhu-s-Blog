@@ -58,12 +58,12 @@ export const ADMIN_SIDEBAR_SECTIONS = [
 export const ADMIN_QUICK_ROUTES = [
 	{
 		group: "首页与全站外观",
-		title: "站点标题、配色主题、欢迎弹窗与页脚",
-		desc: "修改网站名称、SEO、主题色相、导航栏 Logo/样式、樱花特效、欢迎弹窗、版权协议与底部页脚",
+		title: "站点配色、飘落特效、欢迎弹窗与页脚",
+		desc: "修改网站名称、SEO、主题色相、导航栏 Logo/样式、樱花与飘雪、欢迎弹窗、版权协议与底部页脚",
 		path: "首页与全局外观 → 站点信息、主题与页脚",
 		collection: "site_appearance",
 		entry: "site_core",
-		keywords: "标题 副标题 seo 主题色 暗色 亮色 导航栏 logo 樱花 欢迎弹窗 版权 页脚 备案 运行时间",
+		keywords: "标题 副标题 seo 主题色 暗色 亮色 导航栏 logo 樱花 飘雪 下雪 轻雪 风雪 特效 欢迎弹窗 版权 页脚 备案 运行时间",
 	},
 	{
 		group: "首页与全站外观",

@@ -332,3 +332,29 @@ test("cancel, window blur and navigation persist the last valid sample", () => {
 		assert.equal(fromPercent(saved(), room).y, 690);
 	}
 });
+
+test("both homepage wallpaper modes keep the companion visible and its atlas uncropped", () => {
+	const source = (file) =>
+		readFileSync(new URL(`../../src/${file}`, import.meta.url), "utf8");
+	const companion = source("components/features/HeroCompanion.astro");
+	const rules = companion
+		.split("hero-companion {")
+		.filter((_, index, all) =>
+			all[index + 1]?.split("}")[0].includes("height: var("),
+		);
+	assert.equal(rules.length, 2, "desktop and mobile placement rules");
+	for (const rule of rules) {
+		const selector = rule.split("}").at(-1);
+		assert.match(selector, /data-wallpaper-mode="banner"/);
+		assert.match(selector, /data-wallpaper-mode="fullscreen"/);
+		assert.doesNotMatch(selector, /\.enable-banner/);
+	}
+	for (const file of ["layouts/Layout.astro", "styles/layout-styles.css"]) {
+		const styles = source(file);
+		assert.doesNotMatch(styles, /\.wallpaper-fullscreen\s+img\b/);
+		assert.match(
+			styles,
+			/\.wallpaper-fullscreen [^{}]*#banner-images-container[^{}]* img/,
+		);
+	}
+});

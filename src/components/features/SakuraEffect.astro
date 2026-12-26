@@ -170,7 +170,6 @@ const config = sakuraConfig;
 				this.img = null;
 				this.isRunning = false;
 				this.isInitializing = false;
-				this.isPaused = false;
 				this.initToken = 0;
 			}
 
@@ -218,11 +217,14 @@ const config = sakuraConfig;
 				// A previous Swup-rendered script may have lost its manager reference.
 				// Remove any orphaned canvas before creating the single active surface.
 				removeSakuraCanvases();
+				windowWidth = window.innerWidth;
+				windowHeight = window.innerHeight;
 				this.canvas = document.createElement('canvas');
 				this.canvas.height = windowHeight;
 				this.canvas.width = windowWidth;
 				this.canvas.setAttribute('style', `position: fixed; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`);
 				this.canvas.setAttribute('id', 'canvas_sakura');
+				this.canvas.setAttribute('aria-hidden', 'true');
 				document.body.appendChild(this.canvas);
 				this.ctx = this.canvas.getContext('2d');
 
@@ -299,22 +301,6 @@ const config = sakuraConfig;
 			}
 
 			// 停止樱花特效
-			pause() {
-				if (!this.isRunning || this.isPaused) return;
-				if (this.animationId) {
-					cancelAnimationFrame(this.animationId);
-					this.animationId = null;
-				}
-				this.isPaused = true;
-			}
-
-			resume() {
-				if (!this.isRunning || !this.isPaused) return;
-				this.isPaused = false;
-				this.startAnimation();
-			}
-
-			// 停止樱花特效
 			stop() {
 				// 使仍在等待图片加载的初始化失效，避免关闭后又重新创建画布。
 				this.initToken++;
@@ -343,123 +329,22 @@ const config = sakuraConfig;
 				this.sakuraList = null;
 				this.img = null;
 				this.isRunning = false;
-				this.isPaused = false;
 			}
 
-			// 切换樱花特效
-			toggle() {
-				if (this.isRunning || this.isInitializing) {
-					this.config.enable = false;
-					this.stop();
-				} else {
-					this.config.enable = true;
-					this.init();
-				}
-			}
-
-			// 更新配置
-			updateConfig(newConfig) {
-				const wasActive = this.isRunning || this.isInitializing;
-				this.initToken++;
-				this.isInitializing = false;
-				if (wasActive) {
-					this.stop();
-				}
-				this.config = newConfig;
-				if (newConfig.enable) {
-					this.init();
-				}
-			}
-
-			// 获取运行状态
-			getIsRunning() {
-				return this.isRunning;
-			}
 		}
 
-		// 创建全局樱花管理器实例
-		// Inline scripts can run again after Swup navigation. Reuse the live manager
-		// instead of erasing its only public reference while its RAF keeps running.
-		let globalSakuraManager = window.sakuraManager || null;
-
-		// 初始化樱花特效
-		function initSakura(config) {
-			if (globalSakuraManager) {
-				globalSakuraManager.updateConfig(config);
-			} else {
-				removeSakuraCanvases();
-				globalSakuraManager = new SakuraManager(config);
-				window.sakuraManager = globalSakuraManager;
-				if (config.enable) {
-					globalSakuraManager.init();
-				}
-			}
-		}
-
-		// 樱花特效初始化
-		(function() {
-			// 全局标记，确保樱花特效只初始化一次
-			if (window.sakuraInitialized && window.sakuraManager) {
-				return;
-			}
-			
-			// 初始化樱花特效的函数
-			const setupSakura = () => {
-				if (window.sakuraInitialized && window.sakuraManager) return;
-				// 检查用户是否在设置中关闭了樱花特效
-				var storedEnabled = localStorage.getItem("sakuraEnabled");
-				var isEnabled = storedEnabled !== null ? storedEnabled === "true" : sakuraConfig.enable;
-				// 创建管理器并根据用户偏好决定是否启动
-				var cfg = Object.assign({}, sakuraConfig, { enable: isEnabled });
-				initSakura(cfg);
-				window.sakuraInitialized = true;
-			};
-			
-			// 页面加载完成后初始化樱花特效
-			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', setupSakura);
-			} else {
-				setupSakura();
-			}
-		})();
-
-		// 监听设置面板的樱花特效切换事件
-		if (!window.sakuraToggleListenerBound) {
-			window.addEventListener('sakuraToggle', function(e) {
-				var enabled = e.detail.enabled;
-				var mgr = window.sakuraManager;
-
-				if (!mgr) {
-					if (enabled) {
-						initSakura(Object.assign({}, sakuraConfig, { enable: true }));
-					} else {
-						removeSakuraCanvases();
-					}
-					return;
-				}
-
-				// 同步配置后再切换，确保关闭操作也能取消尚未完成的图片加载。
-				mgr.config.enable = enabled;
-				if (enabled && !mgr.getIsRunning()) {
-					mgr.init();
-				} else if (!enabled) {
-					mgr.stop();
-					removeSakuraCanvases();
-				}
+		// The shared controller resolves saved preferences, CMS limits and scene
+		// visibility before starting either canvas. Swup may replay this script.
+		if (!window.sakuraManager && sakuraConfig.enable) {
+			const manager = new SakuraManager({ ...sakuraConfig, enable: false });
+			window.sakuraManager = manager;
+			window.addEventListener("sakuraToggle", (event) => {
+				manager.config.enable = event.detail.enabled;
+				if (manager.config.enable) manager.init();
+				else manager.stop();
 			});
-			window.sakuraToggleListenerBound = true;
 		}
-
-		// 全屏友链漫游打开时暂停樱花 Canvas，避免与 WebGL 隧道争抢帧；关闭后恢复。
-		if (!window.sakuraPortalListenersBound) {
-			window.addEventListener('friends-portal-open', function() {
-				window.__friendsPortalActive = true;
-				window.sakuraManager?.pause?.();
-			});
-			window.addEventListener('friends-portal-close', function() {
-				window.__friendsPortalActive = false;
-				window.sakuraManager?.resume?.();
-			});
-			window.sakuraPortalListenersBound = true;
-		}
-	</script>
+</script>
+<script>
+	import "@/scripts/falling-effects";
+</script>

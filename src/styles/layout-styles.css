@@ -701,7 +701,7 @@ html[data-wallpaper-mode="fullscreen"] .absolute.w-full.z-30.no-banner-layout {
 }
 
 /* Overlay 模式下图片模糊效果 */
-#wallpaper-wrapper.wallpaper-overlay img {
+#wallpaper-wrapper.wallpaper-overlay :where(#banner-images-container) img {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
@@ -742,9 +742,8 @@ html[data-wallpaper-mode="fullscreen"] body:not(.sticky-navbar) #top-row {
     transition: none !important;
 }
 
-/* Fullscreen 模式下图片全屏覆盖，无模糊 */
-#wallpaper-wrapper.wallpaper-fullscreen img,
-#wallpaper-wrapper.wallpaper-fullscreen img[class*="object-cover"] {
+/* 仅处理壁纸层，前景插画必须保留自己的图集尺寸和取景。 */
+#wallpaper-wrapper.wallpaper-fullscreen :where(#banner-images-container) img {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;

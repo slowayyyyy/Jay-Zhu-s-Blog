@@ -50,7 +50,7 @@ const hint = interactive
 <style>
 	hero-companion { display: none; }
 	hero-companion:not(:defined) { visibility: hidden; }
-	:global(body.is-home.immersive-home.enable-banner) hero-companion {
+	:global(html:is([data-wallpaper-mode="banner"], [data-wallpaper-mode="fullscreen"]) body.is-home.immersive-home) hero-companion {
 		position: absolute;
 		z-index: 27;
 		display: block;
@@ -217,7 +217,7 @@ const hint = interactive
 		to { transform: translateY(calc(-39px - var(--index) * 4px)); opacity: 0; }
 	}
 	@media (max-width: 767px) {
-		:global(body.is-home.immersive-home.enable-banner) hero-companion {
+		:global(html:is([data-wallpaper-mode="banner"], [data-wallpaper-mode="fullscreen"]) body.is-home.immersive-home) hero-companion {
 			height: var(--mobile-height);
 		}
 		hero-companion[data-mobile="false"] { display: none !important; }

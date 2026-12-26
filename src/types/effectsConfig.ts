@@ -1,3 +1,14 @@
+export type FallingMode = "off" | "sakura" | "snow" | "drift";
+
+export type FallingConfig = {
+	modes: FallingMode[];
+	defaultMode: FallingMode;
+	switchable: boolean;
+	snowScope: "hero" | "site";
+	density: number;
+	speed: number;
+};
+
 export type SakuraConfig = {
 	enable: boolean; // 是否启用樱花特效
 	switchable?: boolean; // 是否允许用户在设置中切换樱花特效

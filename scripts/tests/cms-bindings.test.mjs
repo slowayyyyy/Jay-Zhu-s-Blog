@@ -666,3 +666,37 @@ test("optional custom CMS widgets do not block saving empty values and audited b
 	);
 	assert.match(read("src/pages/search.astro"), /siteTitle=\{siteConfig\.title\}/);
 });
+
+test("CMS controls permitted effects, snow scope and safe limits, including old data", () => {
+	const sa = structuredClone(siteAppearanceData);
+	const load = () =>
+		config("src/config/effectsConfig.ts", {
+			"site-appearance.json": sa,
+		}).fallingConfig;
+	sa.effects = { sakuraEnable: true, sakuraSwitchable: true };
+	assert.equal(load().defaultMode, "sakura");
+	assert.deepEqual([...load().modes], ["off", "sakura"]);
+	Object.assign(sa.effects, {
+		sakuraEnable: false,
+		snowEnable: true,
+		fallingDefault: "drift",
+		snowDensity: 1000,
+		snowSpeed: -3,
+		snowScope: "site",
+	});
+	const settings = load();
+	assert.deepEqual([...settings.modes], ["off", "snow", "drift"]);
+	assert.equal(settings.defaultMode, "drift");
+	assert.equal(settings.snowScope, "site");
+	assert.equal(settings.density, 2);
+	assert.equal(settings.speed, 0.4);
+	sa.effects.snowEnable = false;
+	assert.equal(load().defaultMode, "off");
+	assert.equal(load().switchable, false);
+	const fields = findCmsFile("site_appearance", "site_core").fields.find(
+		(item) => item.name === "effects",
+	).fields;
+	for (const key of Object.keys(sa.effects)) {
+		assert.ok(fields.some((item) => item.name === key), key);
+	}
+});
