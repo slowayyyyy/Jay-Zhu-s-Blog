@@ -472,11 +472,15 @@ body:not(.is-home) .scroll-down-label { display: none; }
 	body.is-home.immersive-home #wallpaper-wrapper .scroll-down-label { display: none; }
 }
 
-/* Leave the centre cue and caption clear at the trio's default seats.
+/* Leave the centre cue and caption clear at the default seats.
    A saved or dragged position is never pushed out of the caption. */
-@media (min-width: 768px) and (max-width: 103rem) {
-	#banner-overlay-container:has(hero-companion[data-beside="roxy"]):has(hero-companion[data-beside="rudy"]) {
+@media (min-width: 768px) and (max-width: 118rem) {
+	#banner-overlay-container:has(hero-companion[data-beside="roxy"]):has(hero-companion[data-beside="rudy"]),
+	#banner-overlay-container:has(hero-companion[data-actor="sylphy"][data-beside]) {
 		hero-companion { max-height: 11.25vw; }
+		&:has(hero-companion[data-beside="eris"]) hero-companion {
+			max-height: calc(10vw - 12px);
+		}
 		.home-hero-editorial {
 			bottom: max(var(--quote-clearance, 0px), min(13vw, 9rem));
 		}
@@ -490,7 +494,7 @@ body:not(.is-home) .scroll-down-label { display: none; }
 		.home-hero-dock { --dock-bottom: calc(70px + env(safe-area-inset-bottom)); }
 		/* Allow for the companion's default 10% starting position and 64px mobile size. */
 		welcome-toast.welcome-toast { width: min(19.5rem, calc(90% - 64px - var(--toast-right))); }
-		&:has(hero-companion[data-actor="roxy"][data-mobile="true"]):has(hero-companion[data-beside][data-mobile="true"]) {
+		&:has(hero-companion[data-actor="roxy"][data-mobile="true"]):has(hero-companion[data-beside][data-mobile="true"]):not(:has(hero-companion[data-beside="eris"][data-mobile="true"])) {
 			welcome-toast.welcome-toast {
 				width: min(19.5rem, calc(97% - 128px - var(--toast-right)));
 				text-wrap: balance;
@@ -513,6 +517,33 @@ body:not(.is-home) .scroll-down-label { display: none; }
 					.welcome-toast-icon { display: none; }
 					#wallpaper-wrapper .scroll-down-indicator { left: max(0px, 480px - 100%); }
 				}
+			}
+		}
+		/* Reserve the fourth seat even when an earlier companion is hidden.
+		   Use whole CSS pixels so the soles stay aligned at narrow widths. */
+		&:has(hero-companion[data-beside="eris"][data-mobile="true"]) {
+			--companion-limit: clamp(40px, 25vw - 42px, 64px);
+			--row-end: calc(3vw + 4 * var(--companion-limit));
+			&:not(:has(hero-companion[data-actor="roxy"][data-mobile="true"] ~ hero-companion[data-actor="rudy"][data-mobile="true"])) {
+				--row-end: max(3vw + 4 * var(--companion-limit), 55vw + 0.45 * var(--companion-limit));
+			}
+			hero-companion {
+				max-height: var(--companion-limit);
+				max-height: round(down, var(--companion-limit), 1px);
+			}
+			welcome-toast.welcome-toast {
+				width: min(19.5rem, calc(100% - var(--row-end) - var(--toast-right) - 4px));
+				text-wrap: balance;
+			}
+			#wallpaper-wrapper .scroll-down-indicator {
+				left: max(0px, 2 * var(--row-end) + 6rem - 100vw);
+			}
+			@media (max-width: 500px) {
+				welcome-toast.welcome-toast {
+					grid-template-columns: minmax(0, 1fr);
+					padding: 0.65rem 1.8rem 0.65rem 0.7rem;
+				}
+				.welcome-toast-icon { display: none; }
 			}
 		}
 	}

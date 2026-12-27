@@ -85,6 +85,28 @@
       "dragSeconds": 3
     }
   },
+  "sylphy": {
+    "enabled": true,
+    "mobile": true,
+    "image": "/uploads/sylphy-breeze.webp",
+    "size": 126,
+    "mobileSize": 62,
+    "beside": true,
+    "position": 40,
+    "mobilePosition": 55,
+    "positionY": 100,
+    "interactive": true,
+    "sleepAfter": 52,
+    "eggs": {
+      "enabled": true,
+      "brim": true,
+      "rain": true,
+      "book": true,
+      "greet": true,
+      "wind": true,
+      "dragSeconds": 3
+    }
+  },
   "hero": {
     "title": "苍蓝回廊",
     "subtitle": "我是 Jay Zhu。论文、读书与日常，沿着水纹在这里慢慢汇流。",

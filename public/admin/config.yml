@@ -558,6 +558,38 @@ collections:
                   - { label: 守在鲁迪身前, name: greet, widget: boolean, default: true, hint: 拖到鲁迪身旁时伸手护住他。抱着猫时会赶紧把猫藏好。 }
                   - { label: 迎风展臂, name: wind, widget: boolean, default: true, hint: 拖到大图顶部后松手。 }
                   - { label: 拖动多久抱出小猫（秒）, name: dragSeconds, widget: number, value_type: int, min: 0, max: 15, default: 3, required: false, hint: 拖离原位并保持按住，或按 G 试演。填 0 关闭。 }
+          - label: 首页小人物 · 希露菲
+            name: sylphy
+            widget: object
+            required: false
+            collapsed: true
+            hint: 点左右耳让她侧耳听，点披风唤醒白花。长按戴上菲兹的墨镜，拖住一会儿把叶子变成蝴蝶。全程无对白。
+            fields:
+              - { label: 显示希露菲, name: enabled, widget: boolean, default: true }
+              - { label: 手机上也显示, name: mobile, widget: boolean, default: true }
+              - { label: 人物插画, name: image, widget: image-crop, source_only: true, required: false, crop_hint: 选择素材库「希露菲 · 风与白花」启用全套动作。其他单图可以拖动，留空隐藏。 }
+              - { label: 电脑高度（像素）, name: size, widget: number, value_type: int, min: 64, max: 150, default: 126 }
+              - { label: 手机高度（像素）, name: mobileSize, widget: number, value_type: int, min: 40, max: 64, default: 62 }
+              - { label: 默认与同伴并排, name: beside, widget: boolean, default: true, hint: 排在艾莉丝身旁。关闭或没有同伴时使用下方位置。拖动后单独记忆，双击复位。 }
+              - { label: 默认水平位置（%）, name: position, widget: number, value_type: int, min: 0, max: 100, default: 40 }
+              - { label: 手机水平位置（%）, name: mobilePosition, widget: number, value_type: int, min: 0, max: 100, default: 55, required: false }
+              - { label: 默认垂直位置（%）, name: positionY, widget: number, value_type: int, min: 0, max: 100, default: 100 }
+              - { label: 希露菲互动, name: interactive, widget: boolean, default: true, hint: 点耳朵或按 H 倾听，点披风或按回车唤醒白花。关闭后仍能拖动。 }
+              - { label: 无互动后小憩（秒）, name: sleepAfter, widget: number, value_type: int, min: 0, max: 600, default: 52, required: false, hint: 填 0 关闭小憩。 }
+              - label: 希露菲的互动彩蛋
+                name: eggs
+                widget: object
+                collapsed: true
+                required: false
+                hint: 连点彩蛋每次间隔半秒以上，避免双击复位。
+                fields:
+                  - { label: 启用互动彩蛋, name: enabled, widget: boolean, default: true }
+                  - { label: 躲进披风, name: brim, widget: boolean, default: true, hint: 8 秒内点三次耳朵，她会害羞地藏起脸。 }
+                  - { label: 编白花花冠, name: rain, widget: boolean, default: true, hint: 20 秒内点三次披风。 }
+                  - { label: 菲兹的墨镜, name: book, widget: boolean, default: true, hint: 原地长按 0.7 秒或按 B。 }
+                  - { label: 照顾同伴, name: greet, widget: boolean, default: true, hint: 拖到任一同伴旁边为其施放治愈魔法。带着叶蝶时会把它送过去。 }
+                  - { label: 乘风停留, name: wind, widget: boolean, default: true, hint: 拖到大图顶部后松手，借风多停留一会儿。 }
+                  - { label: 拖动多久唤出叶蝶（秒）, name: dragSeconds, widget: number, value_type: int, min: 0, max: 15, default: 3, required: false, hint: 拖离原位后保持按住，松手放飞。也可以按 G 试演。填 0 关闭。 }
           - label: 沉浸首屏、短句池与文章区标题
             name: home
             widget: object

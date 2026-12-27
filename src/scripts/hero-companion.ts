@@ -17,6 +17,12 @@ import {
 	shiftWeight,
 } from "./companion-motion";
 import { erisAtlas, erisSequences, erisWeight } from "./eris-motion";
+import {
+	flyLeaf,
+	sylphyAtlas,
+	sylphySequences,
+	sylphyWeight,
+} from "./sylphy-motion";
 
 type Point = { x: number; y: number };
 type Drag = {
@@ -178,13 +184,20 @@ class HeroCompanion extends HTMLElement {
 		if (!stage || !button || !atlas) return;
 		const rudy = this.dataset.actor === "rudy";
 		const eris = this.dataset.actor === "eris";
+		const sylphy = this.dataset.actor === "sylphy";
+		const sheet = sylphy ? sylphyAtlas : eris ? erisAtlas : undefined;
+		const shifts = sylphy ? sylphyWeight : eris ? erisWeight : undefined;
+		const butterfly =
+			sylphy && this.querySelector<HTMLElement>(".leaf-butterfly");
 		const interactive = this.dataset.interactive === "true";
-		const actions: Partial<Record<Action, Frame[]>> = eris
-			? erisSequences
-			: rudy
-				? rudySequences
-				: roxySequences;
-		const idleActions: Action[] = eris
+		const actions: Partial<Record<Action, Frame[]>> = sylphy
+			? sylphySequences
+			: eris
+				? erisSequences
+				: rudy
+					? rudySequences
+					: roxySequences;
+		const idleActions: Action[] = sheet
 			? ["blink", "inspect", "blink", "breeze"]
 			: rudy
 				? ["blink", "inspect", "breeze", "count", "blink"]
@@ -192,10 +205,10 @@ class HeroCompanion extends HTMLElement {
 		let idleIndex = 0;
 		const dragAfter = Number(this.dataset.dragAfter || 0) * 1000;
 		const story =
-			!eris && dragAfter > 0
+			!sheet && dragAfter > 0
 				? this.querySelector<HTMLImageElement>("img.story")
 				: null;
-		const hasStory = interactive && dragAfter > 0 && (eris || !!story);
+		const hasStory = interactive && dragAfter > 0 && !!(sheet || story);
 		const eggs: Partial<Record<Egg, string>> = JSON.parse(
 			this.dataset.eggs || "{}",
 		);
@@ -211,17 +224,18 @@ class HeroCompanion extends HTMLElement {
 			y: Number(el.dataset.y),
 		});
 		// Keep the original key so existing visitors don't lose Roxy's position.
-		const prefix = rudy || eris ? `${this.dataset.actor}.` : "";
+		const prefix = rudy || sheet ? `${this.dataset.actor}.` : "";
 		const key = `home.companion.${prefix}xy.${this.dataset.x}.${this.dataset.y}`;
 		const sleep = Number(this.dataset.sleep) * 1000;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		const figure =
-			(rudy || eris) && interactive
+			(rudy || sheet) && interactive
 				? this.querySelector<HTMLElement>(".figure")
 				: null;
 		const suspension = figure && this.querySelector<HTMLElement>(".suspension");
 		const swing = suspension ? gripSwing(suspension) : undefined;
 		let weight: Animation | undefined;
+		let flight: Animation | undefined;
 		let preferred = restore(key);
 		let room = { x: 0, y: 0 };
 		let placed: Point = { x: 0, y: 0 };
@@ -252,9 +266,15 @@ class HeroCompanion extends HTMLElement {
 		const defaultSeat = () => {
 			const row: HTMLElement[] = [this];
 			while (row[0].dataset.beside) {
-				const previous = row[0].parentElement?.querySelector<HTMLElement>(
+				let previous = row[0].parentElement?.querySelector<HTMLElement>(
 					`hero-companion[data-actor="${row[0].dataset.beside}"]`,
 				);
+				// On phones the preceding character may be switched off independently.
+				if (sylphy && row[0] === this && !previous?.offsetWidth) {
+					previous = [...stage.querySelectorAll<HTMLElement>("hero-companion")]
+						.reverse()
+						.find((el) => el !== this && el.offsetWidth);
+				}
 				if (!previous?.offsetWidth || row.includes(previous)) break;
 				row.unshift(previous);
 			}
@@ -395,16 +415,21 @@ class HeroCompanion extends HTMLElement {
 		)) {
 			reels.set(image.dataset.reel as Reel, image);
 		}
-		const requested = new Set<HTMLImageElement>();
+		const readiness = new Map<HTMLImageElement, "loading" | "ready">();
 		const prepare = (name: Reel) => {
 			const image = reels.get(name);
-			if (!image?.dataset.src || reduced.matches || requested.has(image))
+			if (!image?.dataset.src || reduced.matches || readiness.has(image))
 				return;
-			requested.add(image);
+			readiness.set(image, "loading");
 			image.src = image.dataset.src;
-			image.decode().catch(() => {
-				if (!signal.aborted && !image.naturalWidth) requested.delete(image);
-			});
+			image.decode().then(
+				() => {
+					if (signal.aborted) return;
+					if (image.naturalWidth) readiness.set(image, "ready");
+					else readiness.delete(image);
+				},
+				() => readiness.delete(image),
+			);
 		};
 		let warmup: number | undefined;
 		const connection = (
@@ -430,18 +455,19 @@ class HeroCompanion extends HTMLElement {
 		}
 		let currentReel: HTMLImageElement | undefined;
 		let currentCel: Cel | undefined;
-		const draw = (frame: number, cel?: Cel) => {
-			if (eris) {
-				this.dataset.frame = String(frame);
-				const { columns, rows } = erisAtlas;
-				const x = (-100 * (frame % columns)) / columns;
-				const y = (-100 * Math.floor(frame / columns)) / rows;
+		const draw = (pose: number, cel?: Cel) => {
+			if (sheet) {
+				this.dataset.frame = String(pose);
+				const { columns, rows } = sheet;
+				const x = (-100 * (pose % columns)) / columns;
+				const y = (-100 * Math.floor(pose / columns)) / rows;
 				atlas.style.transform = `translate3d(${x}%,${y}%,0)`;
 				return;
 			}
 			currentCel = cel;
 			const image = cel && cel.cell >= 0 ? reels.get(cel.reel) : undefined;
-			const insert = image?.complete && image.naturalWidth ? image : undefined;
+			const insert =
+				image && readiness.get(image) === "ready" ? image : undefined;
 			if (insert !== currentReel) {
 				currentReel?.removeAttribute("data-show");
 				currentReel = insert;
@@ -451,8 +477,13 @@ class HeroCompanion extends HTMLElement {
 				} else delete this.dataset.insert;
 			}
 			if (insert && cel) {
+				insert.dataset.strip = cel.cell < 16 ? "first" : "second";
 				insert.style.transform = `translate3d(${-25 * (cel.cell % 4)}%,${-12.5 * Math.floor(cel.cell / 4)}%,0)`;
 			}
+			const detail = insert && cel?.detail;
+			if (detail) this.dataset.detail = detail;
+			else if (this.dataset.detail) delete this.dataset.detail;
+			const frame = detail ? 0 : pose;
 			// The key pose stays underneath so a slow sheet never flashes blank.
 			const keepsake = frame >= 16 && frame < 24;
 			const showStory = keepsake && !!story?.naturalWidth;
@@ -478,6 +509,11 @@ class HeroCompanion extends HTMLElement {
 				: frame >= 24
 					? frame - 8
 					: frame;
+			if (rudy) {
+				// The traveler's last six rows use a brighter palette.
+				if (base >= 16) this.dataset.lightSheet = "true";
+				else delete this.dataset.lightSheet;
+			}
 			if (atlas.parentElement?.classList.contains("legacy")) {
 				const old = [0, 0, 0, 1, 0, 2, 2, 2, 3, 3, 3, 4, 5, 5, 5, 0][base];
 				atlas.style.transform = `translate3d(${(-100 * (old % 3)) / 3}%,${old >= 3 ? -50 : 0}%,0)`;
@@ -500,6 +536,8 @@ class HeroCompanion extends HTMLElement {
 			stopClip = undefined;
 			weight?.cancel();
 			weight = undefined;
+			flight?.cancel();
+			flight = undefined;
 			if (!keepSwing) swing?.stop();
 		};
 		const rest = (restart = true) => {
@@ -527,7 +565,11 @@ class HeroCompanion extends HTMLElement {
 				);
 			}
 		};
-		const play = (action: Action, complete?: () => void) => {
+		const play = (
+			action: Action,
+			complete?: () => void,
+			listenRight = false,
+		) => {
 			const frames = actions[action];
 			if (!interactive || !frames) return;
 			// Keep the last sideways impulse through touchdown. Its pivot stays
@@ -537,20 +579,31 @@ class HeroCompanion extends HTMLElement {
 			if (!idle) hush();
 			this.dataset.pose = action;
 			// Directional reactions face the actual neighbour, even after swapping sides.
-			if (
-				(rudy || eris) &&
-				(action === "share" || action === "reply" || action === "greet") &&
-				nearby()?.right
-			)
-				this.dataset.faceRight = "true";
-			else delete this.dataset.faceRight;
+			const listener =
+				(rudy || sheet) &&
+				(action === "share" ||
+					action === "reply" ||
+					action === "greet" ||
+					(sylphy && action === "craft" && has("greet")))
+					? nearby()
+					: undefined;
+			const releasing = action === "farewell" || action === "share";
+			// Keep the extended hand on the same side even if the drag crossed
+			// another character. Only the butterfly changes course on release.
+			if (!sylphy || !releasing) {
+				const nearEdge =
+					sylphy && action === "craft" && placed.x < this.offsetWidth * 0.6;
+				if (listenRight || (listener?.right ?? nearEdge))
+					this.dataset.faceRight = "true";
+				else delete this.dataset.faceRight;
+			}
 			const end = complete ?? (() => rest(!idle));
 			if (reduced.matches) {
 				const last = frames[frames.length - 1];
 				const [frame, , cue] =
-					action === "craft" || (eris && !last[1])
+					action === "craft" || (sheet && !last[1])
 						? last
-						: eris
+						: sheet
 							? frames.reduce((a, b) => (a[1] >= b[1] ? a : b))
 							: (frames.find((f) => f[2]) ?? last);
 				draw(frame);
@@ -563,8 +616,17 @@ class HeroCompanion extends HTMLElement {
 						figure,
 						action,
 						!!this.dataset.faceRight,
-						eris ? erisWeight : undefined,
+						shifts,
 					);
+				if (butterfly && releasing) {
+					flight = flyLeaf(
+						butterfly,
+						button.getBoundingClientRect(),
+						stage.getBoundingClientRect(),
+						!!this.dataset.faceRight,
+						listener?.other.getBoundingClientRect(),
+					);
+				}
 				for (const [, , , inserts] of frames) {
 					for (const cel of inserts ?? []) prepare(cel.reel);
 				}
@@ -583,20 +645,31 @@ class HeroCompanion extends HTMLElement {
 			return true;
 		};
 		const nearby = () => {
-			const other = peer();
-			if (!other?.offsetWidth) return;
+			// Sylphy can tend to the nearest visible friend. The apprentices'
+			// gifts and Eris's kitten still have their original recipients.
+			const friends = sylphy
+				? stage.querySelectorAll<HeroCompanion>("hero-companion")
+				: [peer()];
 			const a = button.getBoundingClientRect();
-			const b = other.getBoundingClientRect();
-			const distance = Math.hypot(
-				a.left + a.width / 2 - b.left - b.width / 2,
-				a.top + a.height / 2 - b.top - b.height / 2,
-			);
-			if (distance < (a.width + b.width) * 0.82)
-				return { other, right: b.left + b.width / 2 > a.left + a.width / 2 };
+			let closest:
+				| { other: HeroCompanion; right: boolean; distance: number }
+				| undefined;
+			for (const other of friends) {
+				if (other === this || !other?.offsetWidth) continue;
+				const b = other.getBoundingClientRect();
+				const dx = b.left + b.width / 2 - a.left - a.width / 2;
+				const dy = b.top + b.height / 2 - a.top - a.height / 2;
+				const distance = Math.hypot(dx, dy);
+				if (
+					distance < (a.width + b.width) * 0.82 &&
+					(!closest || distance < closest.distance)
+				)
+					closest = { other, right: dx > 0, distance };
+			}
+			return closest;
 		};
 		const putAway = () => {
-			// The kitten is a private reaction, not the apprentices' gift exchange.
-			if (eris) return play(has("greet") && nearby() ? "share" : "farewell");
+			if (sheet) return play(has("greet") && nearby() ? "share" : "farewell");
 			play(nearby()?.other.receive?.() ? "share" : "farewell");
 		};
 		const craft = () => {
@@ -608,7 +681,7 @@ class HeroCompanion extends HTMLElement {
 				else putAway();
 			});
 		};
-		const respond = (which: "hat" | "spell" | "staff") => {
+		const respond = (which: "hat" | "spell" | "staff", listenRight = false) => {
 			if (this.dataset.pose === "sleep") {
 				series = undefined;
 				const hour = new Date().getHours();
@@ -633,7 +706,7 @@ class HeroCompanion extends HTMLElement {
 				series = undefined;
 				return play(special);
 			}
-			play(which);
+			play(which, undefined, listenRight);
 		};
 		const read = () => {
 			tap = series = undefined;
@@ -663,7 +736,7 @@ class HeroCompanion extends HTMLElement {
 			}
 			if (has("wind") && room.y > 0 && placed.y <= room.y * 0.12)
 				return play("wind");
-			play((rudy || eris) && has("greet") && nearby() ? "greet" : "land");
+			play((rudy || sheet) && has("greet") && nearby() ? "greet" : "land");
 		};
 		const reset = () => {
 			tap = series = undefined;
@@ -729,7 +802,11 @@ class HeroCompanion extends HTMLElement {
 				const y = (now.y - box.top) / box.height;
 				// The sapphire sits to the right of his face. Include the edge for thumbs.
 				if (rudy && has("staff") && x >= 0.64 && y <= 0.29) respond("staff");
-				else respond(y < (eris ? 0.44 : rudy ? 0.41 : 0.36) ? "hat" : "spell");
+				else if (sylphy) {
+					if (y < 0.45) respond("hat", x >= 0.5);
+					else respond("spell");
+				} else
+					respond(y < (eris ? 0.44 : rudy ? 0.41 : 0.36) ? "hat" : "spell");
 			} else rest();
 		};
 		button.addEventListener(
@@ -898,6 +975,8 @@ class HeroCompanion extends HTMLElement {
 			clearTimeout(warmup);
 			currentReel?.removeAttribute("data-show");
 			delete this.dataset.insert;
+			delete this.dataset.detail;
+			delete this.dataset.lightSheet;
 			cancelHold();
 			clearTimeout(dragTimer);
 			hush();

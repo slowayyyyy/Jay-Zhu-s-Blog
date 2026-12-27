@@ -22,7 +22,12 @@ export const rudySheets = {
 };
 
 export type Reel = keyof typeof rudySheets;
-export type Cel = { at: number; reel: Reel; cell: number };
+export type Cel = {
+	at: number;
+	reel: Reel;
+	cell: number;
+	detail?: "eyes" | "hem";
+};
 export type Frame = [pose: number, holdMs: number, cue?: Cue, inserts?: Cel[]];
 
 // Each numbered strip is one 4×4 drawing sheet. 1…16 follow reading order.
@@ -49,7 +54,23 @@ const impact = strip("flight", 4, 20);
 const map = strip("journal", 0, 12);
 const clay = strip("journal", 4, 12);
 
-const blink: Frame = [1, 200, undefined, idle(0, 2, 0, 2)];
+// Keep the standing silhouette still during tiny gestures. The intermediate
+// drawings have different framing, even where the clothes don't move.
+const blink: Frame = [
+	1,
+	200,
+	undefined,
+	idle(0, 2, 3, 2).map((cel) => ({ ...cel, detail: "eyes" })),
+];
+const breeze: Frame = [
+	0,
+	840,
+	undefined,
+	[...idle(0, 1, 4), ...idle(570, 1, 0)].map((cel) => ({
+		...cel,
+		detail: "hem",
+	})),
+];
 const sheepish = (ms: number, cue?: Cue): Frame => [
 	3,
 	ms,
@@ -107,7 +128,7 @@ export type CompanionAction =
 	| "reply";
 export const rudySequences: Record<CompanionAction, Frame[]> = {
 	blink: [blink],
-	breeze: [[0, 840, undefined, [...idle(0, 1, 4), ...eye(570, 1, 0)]]],
+	breeze: [breeze],
 	inspect: [glance, [2, 630], lookBack, blink],
 	count: [
 		[12, 580, undefined, idle(0, 5, 6, 0)],

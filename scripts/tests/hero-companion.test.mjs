@@ -69,6 +69,8 @@ const animationCode = compile("companion-motion");
 const code = compile("hero-companion");
 const erisMotion = {};
 vm.runInNewContext(compile("eris-motion"), { exports: erisMotion });
+const sylphyMotion = {};
+vm.runInNewContext(compile("sylphy-motion"), { exports: sylphyMotion });
 function mount({
 	eggs,
 	speech = true,
@@ -77,6 +79,7 @@ function mount({
 	name = "roxy",
 	dragAfter = 0,
 	partner,
+	friends = partner ? [partner] : [],
 	writer,
 	visible = false,
 	reels = [],
@@ -109,6 +112,21 @@ function mount({
 		throw new Error("capture unavailable");
 	};
 	const image = { style: {} };
+	const flights = [];
+	const butterfly = {
+		animate(keys, ms) {
+			const clip = {
+				keys,
+				ms,
+				cancelled: false,
+				cancel() {
+					this.cancelled = true;
+				},
+			};
+			flights.push(clip);
+			return clip;
+		},
+	};
 	const story = Object.assign(new EventTarget(), {
 		dataset: { src: "/uploads/apprentice-keepsakes.webp" },
 		style: {},
@@ -131,11 +149,11 @@ function mount({
 	const motion = {};
 	const context = {
 		require: (name) =>
-			name === "./eris-motion"
-				? erisMotion
-				: name === "./companion-motion"
-					? motion
-					: math,
+			({
+				"./eris-motion": erisMotion,
+				"./sylphy-motion": sylphyMotion,
+				"./companion-motion": motion,
+			})[name] ?? math,
 		exports: {},
 		AbortController,
 		CustomEvent,
@@ -202,6 +220,13 @@ function mount({
 		parentElement: {
 			clientWidth: 390,
 			clientHeight: 844,
+			getBoundingClientRect: () => ({
+				left: 0,
+				top: 0,
+				width: 390,
+				height: 844,
+			}),
+			querySelectorAll: () => [...friends, actor],
 			style: {
 				setProperty: vars.set.bind(vars),
 				removeProperty: vars.delete.bind(vars),
@@ -229,11 +254,13 @@ function mount({
 				? button
 				: sel === "img"
 					? image
-					: sel === "img.story" && name !== "eris"
-						? story
-						: sel === ".speech" && !speech
-							? null
-							: bubble,
+					: sel === ".leaf-butterfly"
+						? butterfly
+						: sel === "img.story" && !["eris", "sylphy"].includes(name)
+							? story
+							: sel === ".speech" && !speech
+								? null
+								: bubble,
 	});
 	button.getBoundingClientRect = () => {
 		const [, x, y] = actor.style.transform.match(
@@ -276,6 +303,7 @@ function mount({
 	return {
 		actor,
 		image,
+		flights,
 		story,
 		vars,
 		key: (key) =>
@@ -998,7 +1026,7 @@ function mockReel(name) {
 	};
 }
 
-test("map drawings get a head start for a hold, but not for a tap or cancelled press", () => {
+test("map drawings get a head start for a hold, but not for a tap or cancelled press", async () => {
 	const reel = mockReel("journal");
 	const r = traveler({ reels: [reel] });
 	r.tap();
@@ -1013,6 +1041,7 @@ test("map drawings get a head start for a hold, but not for a tap or cancelled p
 	r.step(210);
 	assert.equal(reel.src, reel.dataset.src);
 	reel.complete = true;
+	await Promise.resolve();
 	r.step(489);
 	assert.notEqual(r.actor.dataset.pose, "book");
 	r.step(1);
@@ -1023,8 +1052,13 @@ test("map drawings get a head start for a hold, but not for a tap or cancelled p
 	r.actor.disconnectedCallback();
 });
 
-test("missing or incomplete art keeps the original key pose, then the right drawing replaces it", () => {
+test("a downloaded sheet keeps the key pose until decoding finishes", async () => {
 	const reel = mockReel("magic");
+	let finishDecode;
+	reel.decode = () =>
+		new Promise((resolve) => {
+			finishDecode = resolve;
+		});
 	const r = traveler({ reels: [reel] });
 	assert.equal(reel.src, undefined);
 	r.key("h");
@@ -1033,9 +1067,13 @@ test("missing or incomplete art keeps the original key pose, then the right draw
 	assert.equal(r.actor.dataset.frame, "4");
 	reel.complete = true;
 	r.step(75);
+	assert.equal(r.actor.dataset.insert, undefined);
+	finishDecode();
+	await Promise.resolve();
+	r.step(70);
 	assert.equal(r.actor.dataset.insert, "magic");
 	assert.equal(reel.dataset.show, "true");
-	assert.equal(reel.style.transform, "translate3d(-75%,0%,0)");
+	assert.equal(reel.style.transform, "translate3d(0%,-12.5%,0)");
 	r.key("Escape");
 	assert.equal(r.actor.dataset.insert, undefined);
 	assert.equal(reel.dataset.show, undefined);
@@ -1048,6 +1086,36 @@ test("missing or incomplete art keeps the original key pose, then the right draw
 	assert.equal(still.actor.dataset.frame, "5");
 	assert.equal(reel.src, undefined);
 	still.actor.disconnectedCallback();
+});
+
+test("Rudy keeps the standing silhouette throughout blinks and cape movement", async () => {
+	const reel = mockReel("everyday");
+	const r = traveler({ visible: true, reels: [reel] });
+	r.step(1000);
+	reel.complete = true;
+	await Promise.resolve();
+	const seen = new Set();
+	for (let time = 0; time < 26000; time += 20) {
+		r.step(20);
+		const { pose, frame, detail, insert } = r.actor.dataset;
+		if (pose === "blink" || pose === "breeze") {
+			assert.equal(frame, "0");
+			assert.equal(r.image.style.transform, "translate3d(0%,0%,0)");
+			if (insert) {
+				assert.equal(detail, pose === "blink" ? "eyes" : "hem");
+				assert.equal(insert, "everyday");
+				assert.equal(reel.dataset.strip, "first");
+				seen.add(detail);
+			}
+		}
+		if (!insert) assert.equal(detail, undefined);
+		if (detail === "hem") break;
+	}
+	assert.deepEqual(seen, new Set(["eyes", "hem"]));
+	r.key("h");
+	assert.equal(r.actor.dataset.detail, undefined);
+	assert.equal(r.actor.dataset.insert, undefined);
+	r.actor.disconnectedCallback();
 });
 
 const erisSettings = JSON.parse(
@@ -1211,5 +1279,177 @@ test("Eris honours disabled eggs, reduced motion, sleep and wake", () => {
 	assert.equal(still.actor.dataset.frame, "57");
 	still.key("Escape");
 	assert.equal(still.actor.dataset.frame, "0");
+	still.actor.disconnectedCallback();
+});
+
+const sylphySettings = JSON.parse(
+	readFileSync(
+		new URL("../../src/data/home-banner.json", import.meta.url),
+		"utf8",
+	),
+).sylphy;
+const healer = (options = {}) =>
+	mount({
+		name: "sylphy",
+		speech: false,
+		dragAfter: sylphySettings.eggs.dragSeconds,
+		eggs: sylphySettings.eggs,
+		...options,
+	});
+
+test("Sylphy listens on the tapped side, hides her blush, blooms a crown and puts on Fitz's glasses", () => {
+	const s = healer();
+	const d = s.actor.dataset;
+	for (const x of [45, 83, 45]) {
+		s.send("pointerdown", x, 797);
+		s.send("pointerup", x, 797);
+		s.step(750);
+		if (x === 83) assert.equal(d.faceRight, "true");
+		else assert.equal(d.faceRight, undefined);
+	}
+	assert.equal(d.pose, "brim");
+	assert.equal(d.frame, "12");
+	for (let i = 1; i <= 3; i++) {
+		s.tap(820);
+		assert.equal(d.pose, i === 3 ? "rain" : "spell");
+		s.step(i === 3 ? 3400 : 2700);
+		assert.equal(d.frame, i === 3 ? "31" : "27");
+	}
+	s.send("pointerdown", 63, 820);
+	s.step(701);
+	s.send("pointerup", 63, 820);
+	s.step(2200);
+	assert.equal(d.pose, "book");
+	assert.equal(d.frame, "60");
+	assert.equal(
+		s.image.style.transform,
+		`translate3d(-50%,${-700 / sylphyMotion.sylphyAtlas.rows}%,0)`,
+	);
+	assert.equal(s.story.src, undefined);
+	assert.equal(s.bubble.textContent, "");
+	s.actor.disconnectedCallback();
+});
+
+test("the fourth seat is independent and a spin near a friend finishes with healing", () => {
+	const storage = new Map();
+	const roxy = mount({ storage });
+	const rudy = traveler({ storage, partner: roxy.actor });
+	const eris = swordswoman({ storage, partner: rudy.actor });
+	const friends = [roxy.actor, rudy.actor, eris.actor];
+	const start = friends.map((f) => f.style.transform);
+	const s = healer({ storage, partner: eris.actor, friends });
+	const home = s.actor.style.transform;
+	assert.equal(
+		s.actor.getBoundingClientRect().left,
+		eris.actor.getBoundingClientRect().right,
+	);
+	// Between the first two, closer to Rudy on the right.
+	s.send("pointerdown", 255, 812);
+	s.send("pointerup", 105, 812);
+	assert.equal(s.actor.dataset.faceRight, "true");
+	assert.equal(s.actor.dataset.pose, "greet");
+	s.step(400);
+	assert.equal(s.actor.dataset.frame, "44");
+	s.step(1450);
+	assert.equal(s.actor.dataset.frame, "94");
+	assert.deepEqual(
+		friends.map((f) => f.style.transform),
+		start,
+	);
+	assert.ok(storage.has("home.companion.sylphy.xy.10.100"));
+	const reload = healer({ storage, partner: eris.actor, friends });
+	assert.equal(reload.actor.style.transform, s.actor.style.transform);
+	reload.key("Home");
+	assert.equal(reload.actor.style.transform, home);
+	assert.equal(storage.size, 0);
+	for (const actor of [...friends, s.actor, reload.actor])
+		actor.disconnectedCallback();
+});
+
+test("a leaf waits on her finger, flies to the nearest visible companion and can be interrupted", () => {
+	const roxy = mount();
+	const e = swordswoman({ partner: roxy.actor });
+	const s = healer({ partner: e.actor, friends: [roxy.actor, e.actor] });
+	s.send("pointerdown", 193, 812);
+	s.send("pointermove", 250, 470);
+	s.step(2999);
+	assert.equal(s.actor.dataset.frame, "39");
+	s.step(4000);
+	assert.equal(s.actor.dataset.frame, "75");
+	assert.equal(s.flights.length, 0);
+	s.send("pointerup", 194, 812);
+	const position = s.actor.style.transform;
+	assert.equal(s.actor.dataset.pose, "share");
+	assert.equal(s.flights.length, 1);
+	assert.ok(s.flights[0].keys[4].transform.startsWith("translate3d(-33px,"));
+	assert.equal(s.flights[0].cancelled, false);
+	s.step(250);
+	s.key("b");
+	assert.equal(s.flights[0].cancelled, true);
+	assert.equal(s.actor.style.transform, position);
+	assert.equal(e.actor.dataset.pose, undefined);
+	assert.equal(s.story.src, undefined);
+	// Move away from friends and release during the fold. Complete at the real drop.
+	s.send("pointerdown", 194, 812);
+	s.send("pointermove", 210, 520);
+	s.step(3300);
+	const facing = s.actor.dataset.faceRight;
+	s.send("pointerup", 40, 410);
+	const dropped = s.actor.style.transform;
+	s.step(2700);
+	assert.equal(s.actor.dataset.pose, "farewell");
+	assert.equal(s.actor.dataset.faceRight, facing);
+	assert.equal(s.flights.length, 2);
+	const flightX = s.flights[1].keys.map(({ transform }) =>
+		Number.parseFloat(transform.slice("translate3d(".length)),
+	);
+	assert.ok(flightX[4] > flightX[0], "the butterfly leaves the screen edge");
+	s.step(2400);
+	assert.equal(s.actor.style.transform, dropped);
+	for (const p of [s, e, roxy]) p.actor.disconnectedCallback();
+});
+
+test("crossing a companion does not switch hands when the butterfly takes off", () => {
+	const e = swordswoman();
+	const s = healer({ partner: e.actor });
+	s.send("pointerdown", 128, 812);
+	s.send("pointermove", 147, 812);
+	s.step(6550);
+	assert.equal(s.actor.dataset.frame, "75");
+	assert.equal(s.actor.dataset.faceRight, undefined);
+	s.send("pointerup", 32, 812);
+	assert.equal(s.actor.dataset.pose, "share");
+	assert.equal(s.actor.dataset.faceRight, undefined);
+	const x = s.flights[0].keys.map(({ transform }) =>
+		Number.parseFloat(transform.slice("translate3d(".length)),
+	);
+	assert.ok(x[0] < 32 && x[4] > 32);
+	e.actor.disconnectedCallback();
+	s.actor.disconnectedCallback();
+});
+
+test("Sylphy's reduced-motion holds and disabled extras still respect high drops, sleep and waking", () => {
+	const off = healer({ eggs: {}, dragAfter: 0, visible: true });
+	off.key("g");
+	off.key("b");
+	assert.equal(off.actor.dataset.pose, "rest");
+	off.send("pointerdown", 60, 820);
+	off.send("pointerup", 120, 45);
+	assert.equal(off.actor.dataset.pose, "land");
+	off.step(53000);
+	assert.equal(off.actor.dataset.frame, "87");
+	off.key("h");
+	assert.equal(off.actor.dataset.frame, "88");
+	off.actor.disconnectedCallback();
+	const still = healer({ reduced: true });
+	still.send("pointerdown", 65, 810);
+	still.send("pointerup", 222, 60);
+	assert.equal(still.actor.dataset.pose, "wind");
+	assert.equal(still.actor.dataset.frame, "38");
+	still.key("g");
+	assert.equal(still.actor.dataset.frame, "75");
+	still.step(2850);
+	assert.equal(still.actor.dataset.pose, "farewell");
+	assert.equal(still.flights.length, 0);
 	still.actor.disconnectedCallback();
 });
