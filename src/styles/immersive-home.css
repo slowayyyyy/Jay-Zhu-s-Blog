@@ -472,6 +472,17 @@ body:not(.is-home) .scroll-down-label { display: none; }
 	body.is-home.immersive-home #wallpaper-wrapper .scroll-down-label { display: none; }
 }
 
+/* Leave the centre cue and caption clear at the trio's default seats.
+   A saved or dragged position is never pushed out of the caption. */
+@media (min-width: 768px) and (max-width: 103rem) {
+	#banner-overlay-container:has(hero-companion[data-beside="roxy"]):has(hero-companion[data-beside="rudy"]) {
+		hero-companion { max-height: 11.25vw; }
+		.home-hero-editorial {
+			bottom: max(var(--quote-clearance, 0px), min(13vw, 9rem));
+		}
+	}
+}
+
 /* Leave room along the bottom edge for the draggable illustration. */
 @media (max-width: 767px) {
 	html:is([data-wallpaper-mode="banner"], [data-wallpaper-mode="fullscreen"]) body.is-home.immersive-home:has(hero-companion[data-mobile="true"]) {
@@ -487,6 +498,21 @@ body:not(.is-home) .scroll-down-label { display: none; }
 			@media (max-width: 405px) {
 				welcome-toast.welcome-toast { grid-template-columns: minmax(0, 1fr); }
 				.welcome-toast-icon { display: none; }
+			}
+			/* Three 64px hit targets at most, starting at 3% on phones. */
+			&:has(hero-companion[data-beside="roxy"][data-mobile="true"]):has(hero-companion[data-beside="rudy"][data-mobile="true"]) {
+				welcome-toast.welcome-toast {
+					width: min(19.5rem, calc(97% - min(192px, 48vw) - var(--toast-right)));
+				}
+				@media (max-width: 480px) {
+					hero-companion { max-height: 16vw; }
+					welcome-toast.welcome-toast {
+						grid-template-columns: minmax(0, 1fr);
+						padding: 0.65rem 1.8rem 0.65rem 0.7rem;
+					}
+					.welcome-toast-icon { display: none; }
+					#wallpaper-wrapper .scroll-down-indicator { left: max(0px, 480px - 100%); }
+				}
 			}
 		}
 	}

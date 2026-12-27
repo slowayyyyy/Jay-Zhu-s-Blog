@@ -63,6 +63,28 @@
       "reply": "师父，尾巴摆动的时候，您是怎么让水不散开的？\n等、等一下！尾鳍我还没画完！"
     }
   },
+  "eris": {
+    "enabled": true,
+    "mobile": true,
+    "image": "/uploads/eris-cat-hood.webp",
+    "size": 126,
+    "mobileSize": 62,
+    "beside": true,
+    "position": 30,
+    "mobilePosition": 38,
+    "positionY": 100,
+    "interactive": true,
+    "sleepAfter": 68,
+    "eggs": {
+      "enabled": true,
+      "brim": true,
+      "rain": true,
+      "book": true,
+      "greet": true,
+      "wind": true,
+      "dragSeconds": 3
+    }
+  },
   "hero": {
     "title": "苍蓝回廊",
     "subtitle": "我是 Jay Zhu。论文、读书与日常，沿着水纹在这里慢慢汇流。",

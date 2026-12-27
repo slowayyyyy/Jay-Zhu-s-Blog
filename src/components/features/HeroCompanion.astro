@@ -1,35 +1,39 @@
 ---
 import banner from "@/data/home-banner.json";
 import { rudySheets } from "@/scripts/companion-motion";
+import { erisAtlas } from "@/scripts/eris-motion";
 
 const people = [
 	{ actor: "roxy", settings: banner.companion, name: "洛琪希" },
 	{ actor: "rudy", settings: banner.rudy, name: "鲁迪" },
+	{ actor: "eris", settings: banner.eris, name: "艾莉丝" },
 ] as const;
 ---
 
 {people.map(({ actor, settings, name }) => {
 	if (!settings?.enabled || !settings.image) return null;
 	const rudy = actor === "rudy";
+	const eris = actor === "eris";
 	const legacy = settings.image === "/uploads/roxy-reactions.webp";
 	const traveler = settings.image === "/uploads/rudy-traveler.webp";
 	const roxy = settings.image === "/uploads/roxy-moments.webp";
-	const modern = rudy ? traveler : roxy;
-	const atlas = legacy || roxy || traveler;
+	const hood = settings.image === "/uploads/eris-cat-hood.webp";
+	const modern = eris ? hood : rudy ? traveler : roxy;
+	const atlas = legacy || roxy || traveler || hood;
 	const interactive = (modern || (actor === "roxy" && legacy)) && settings.interactive !== false;
-	const speech = interactive && settings.showSpeech === true;
+	const speech = interactive && !eris && settings.showSpeech === true;
 	const eggs = interactive && settings.eggs?.enabled ? settings.eggs : undefined;
 	// Keep the configured gestures available without sending hidden lines to visitors.
 	const actions = Object.entries(eggs ?? {})
-		.filter(([, value]) => typeof value === "string" && value.trim())
+		.filter(([key, value]) => key !== "enabled" && (value === true || (typeof value === "string" && value.trim())))
 		.map(([key]) => key);
 	const staff = rudy && actions.includes("staff");
 	const dragSeconds = modern && eggs ? Math.max(0, Math.min(15, eggs.dragSeconds ?? 3)) : 0;
 	const hint = [
 		name + "。",
-		interactive && (rudy ? "点额头或按 H 使用预知眼，点衣服或按回车施放岩炮。" : "点帽檐或按 H，点衣服或按回车施法。"),
+		interactive && (eris ? "点猫耳或按 H 护住兜帽，点斗篷或按回车练剑。" : rudy ? "点额头或按 H 使用预知眼，点衣服或按回车施放岩炮。" : "点帽檐或按 H，点衣服或按回车施法。"),
 		staff && "点杖尖或按 S 查看宝石。",
-		actions.includes("book") && (rudy ? "长按或按 B 看地图。" : "长按或按 B 翻书。"),
+		actions.includes("book") && (eris ? "长按或按 B 热身。" : rudy ? "长按或按 B 看地图。" : "长按或按 B 翻书。"),
 		dragSeconds > 0 && `拖动并按住${dragSeconds}秒，或按 G 看彩蛋。`,
 		"拖动或按方向键移动，双击或按 Home 复位。",
 	].filter(Boolean).join("");
@@ -41,7 +45,7 @@ const people = [
 			data-x={settings.position ?? 10}
 			data-mobile-x={settings.mobilePosition}
 			data-y={settings.positionY ?? 100}
-			data-beside={actor === "rudy" && settings.beside ? "roxy" : undefined}
+			data-beside={actor !== "roxy" && settings.beside ? (eris ? "rudy" : "roxy") : undefined}
 			data-interactive={String(interactive)}
 			data-sleep={settings.sleepAfter ?? 45}
 			data-actions={actions.length ? actions.join(" ") : undefined}
@@ -58,12 +62,13 @@ const people = [
 			<button type="button" aria-label={hint} aria-keyshortcuts={keys}>
 				<span class="suspension" aria-hidden="true">
 					<span class="figure">
-						<span class:list={["portrait", { atlas, legacy, traveler }]}>
-							<img src={settings.image} alt="" draggable="false" decoding="async" loading="lazy" />
+						<span class:list={["portrait", { atlas, legacy, traveler, hood }]}>
+							<img src={settings.image} alt="" draggable="false" decoding="async" loading="lazy"
+								style={hood ? { width: erisAtlas.columns * 100 + "%", height: erisAtlas.rows * 100 + "%" } : undefined} />
 							{interactive && rudy && Object.entries(rudySheets).map(([reel, src]) =>
 								<img class="reel" data-reel={reel} data-src={src} alt="" draggable="false" decoding="async" fetchpriority="low" />
 							)}
-							{dragSeconds > 0 && <img class="story" data-src="/uploads/apprentice-keepsakes.webp" alt="" draggable="false" decoding="async" />}
+							{!eris && dragSeconds > 0 && <img class="story" data-src="/uploads/apprentice-keepsakes.webp" alt="" draggable="false" decoding="async" />}
 						</span>
 						{interactive && rudy && <span class="traveler-fx" aria-hidden="true">
 							<span class="foresight" />
@@ -75,7 +80,7 @@ const people = [
 						</span>}
 					</span>
 				</span>
-				{interactive && !rudy && <>
+				{interactive && actor === "roxy" && <>
 					<span class="glint" aria-hidden="true">✦</span>
 					<span class="water" aria-hidden="true">
 						{Array.from({ length: 10 }, (_, i) => <i style={{ "--index": i }} />)}
@@ -138,7 +143,7 @@ const people = [
 	}
 	/* Cast the shadow outside the animated drawing to avoid resampling
 	   a low-resolution, pre-filtered face on every small rotation. */
-	[data-actor="roxy"] .portrait, [data-actor="rudy"] .suspension {
+	[data-actor="roxy"] .portrait, :is([data-actor="rudy"], [data-actor="eris"]) .suspension {
 		filter: drop-shadow(0 2px 4px #0a183b45);
 	}
 	.portrait img {
@@ -161,7 +166,7 @@ const people = [
 	}
 	.legacy img { width: 300%; height: 200%; }
 	.traveler img:first-child { height: 1000%; }
-	[data-face-right] .traveler { scale: -1 1; }
+	[data-face-right] :is(.traveler, .hood) { scale: -1 1; }
 	.portrait .story,
 	[data-story] .portrait img:first-child { visibility: hidden; }
 	[data-story] .portrait .story { visibility: visible; }
@@ -227,6 +232,9 @@ const people = [
 		.glint { transition: opacity .18s; }
 		[data-frame="3"] .glint, [data-frame="7"] .glint { animation: glimmer .54s ease-out; }
 		[data-actor="roxy"][data-frame="14"] .portrait { animation: doze 3.6s ease-in-out infinite; }
+		[data-pose="sleep"][data-frame="66"] .hood { animation: doze 4.2s ease-in-out infinite; }
+		[data-pose="lift"][data-frame="39"] .hood { animation: doze 1.7s ease-in-out infinite; }
+		[data-pose="craft"][data-frame="57"] .hood { animation: present 2.8s ease-in-out infinite; }
 		[data-actor="roxy"][data-pose="land"] .portrait { animation: settle .26s ease-out; }
 		.speech:not(:empty) { animation: speak .17s ease-out; }
 		.speech[data-lift-dock]:not(:empty) {

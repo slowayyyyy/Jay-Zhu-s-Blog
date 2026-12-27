@@ -52,30 +52,23 @@ test("saved position survives resize, including transient zero-sized stages", ()
 
 // Exercise the shipped event handlers. In particular, pointerup can be delivered
 // on window with no final move, and cancel events can contain (0, 0).
-const animationCode = ts.transpileModule(
-	readFileSync(
-		new URL("../../src/scripts/companion-motion.ts", import.meta.url),
-		"utf8",
-	),
-	{
-		compilerOptions: {
-			module: ts.ModuleKind.CommonJS,
-			target: ts.ScriptTarget.ES2022,
+const compile = (file) =>
+	ts.transpileModule(
+		readFileSync(
+			new URL(`../../src/scripts/${file}.ts`, import.meta.url),
+			"utf8",
+		),
+		{
+			compilerOptions: {
+				module: ts.ModuleKind.CommonJS,
+				target: ts.ScriptTarget.ES2022,
+			},
 		},
-	},
-).outputText;
-const code = ts.transpileModule(
-	readFileSync(
-		new URL("../../src/scripts/hero-companion.ts", import.meta.url),
-		"utf8",
-	),
-	{
-		compilerOptions: {
-			module: ts.ModuleKind.CommonJS,
-			target: ts.ScriptTarget.ES2022,
-		},
-	},
-).outputText;
+	).outputText;
+const animationCode = compile("companion-motion");
+const code = compile("hero-companion");
+const erisMotion = {};
+vm.runInNewContext(compile("eris-motion"), { exports: erisMotion });
 function mount({
 	eggs,
 	speech = true,
@@ -94,7 +87,9 @@ function mount({
 	let now = 0;
 	const timers = new Map();
 	win.setTimeout = (fn, ms) => {
-		timers.set(fn, now + ms);
+		// A fractional idle deadline can leave a sub-millisecond remainder.
+		// Even that timer must advance the simulated clock.
+		timers.set(fn, now + Math.max(1, Math.ceil(ms)));
 		return fn;
 	};
 	const step = (ms) => {
@@ -135,7 +130,12 @@ function mount({
 	};
 	const motion = {};
 	const context = {
-		require: (name) => (name === "./companion-motion" ? motion : math),
+		require: (name) =>
+			name === "./eris-motion"
+				? erisMotion
+				: name === "./companion-motion"
+					? motion
+					: math,
 		exports: {},
 		AbortController,
 		CustomEvent,
@@ -178,14 +178,18 @@ function mount({
 		style: {},
 		dataset: {
 			actor: name,
-			beside: partner && name === "rudy" ? "roxy" : undefined,
+			beside: partner ? partner.dataset.actor : undefined,
 			dragAfter: String(dragAfter),
 			x: "10",
 			y: "100",
 			interactive: "true",
 			sleep: "45",
 			actions: Object.entries(eggs ?? {})
-				.filter(([, value]) => typeof value === "string" && value.trim())
+				.filter(
+					([key, value]) =>
+						key !== "enabled" &&
+						(value === true || (typeof value === "string" && value.trim())),
+				)
 				.map(([key]) => key)
 				.join(" "),
 			eggs: speech ? JSON.stringify(eggs) : undefined,
@@ -225,7 +229,7 @@ function mount({
 				? button
 				: sel === "img"
 					? image
-					: sel === "img.story"
+					: sel === "img.story" && name !== "eris"
 						? story
 						: sel === ".speech" && !speech
 							? null
@@ -1043,5 +1047,169 @@ test("missing or incomplete art keeps the original key pose, then the right draw
 	still.key("h");
 	assert.equal(still.actor.dataset.frame, "5");
 	assert.equal(reel.src, undefined);
+	still.actor.disconnectedCallback();
+});
+
+const erisSettings = JSON.parse(
+	readFileSync(
+		new URL("../../src/data/home-banner.json", import.meta.url),
+		"utf8",
+	),
+).eris;
+const swordswoman = (options = {}) =>
+	mount({
+		name: "eris",
+		speech: false,
+		dragAfter: erisSettings.eggs.dragSeconds,
+		eggs: erisSettings.eggs,
+		...options,
+	});
+
+test("Eris has an independent sheet for her hood, blade and warm-up without speech", () => {
+	const e = swordswoman();
+	const { actor, step, tap, key, image } = e;
+	for (const y of [790, 826]) {
+		const head = y === 790;
+		for (let n = 1; n <= 3; n++) {
+			tap(y);
+			assert.equal(
+				actor.dataset.pose,
+				head ? (n === 3 ? "brim" : "hat") : n === 3 ? "rain" : "spell",
+			);
+			if (!head && n === 1) {
+				// Sword cells 16…23 must not show the apprentices' shared sheet.
+				assert.equal(
+					image.style.transform,
+					`translate3d(0%,${-200 / erisMotion.erisAtlas.rows}%,0)`,
+				);
+				assert.equal(actor.dataset.story, undefined);
+			}
+			step(860);
+		}
+		step(3200);
+		assert.equal(actor.dataset.pose, "rest");
+	}
+	e.send("pointerdown", 63, 812);
+	step(715);
+	e.send("pointerup", 63, 812);
+	assert.equal(actor.dataset.pose, "book");
+	step(460);
+	assert.equal(actor.dataset.frame, "72");
+	key("Home");
+	assert.equal(actor.dataset.pose, "smile");
+	assert.equal(e.story.src, undefined);
+	assert.equal(e.bubble.textContent, "");
+	actor.disconnectedCallback();
+});
+
+test("Eris slides into a sword guard on both regular and high drops without moving the anchor", () => {
+	for (const [y, pose, delay] of [
+		[510, "land", 0],
+		[50, "wind", 1035],
+	]) {
+		const e = swordswoman();
+		e.send("pointerdown", 63, 810);
+		e.send("pointermove", 185, y);
+		e.step(1200);
+		const here = e.actor.style.transform;
+		e.send("pointerup", 185, y);
+		assert.equal(e.actor.dataset.pose, pose);
+		e.step(delay + 550);
+		assert.equal(e.actor.dataset.frame, "80");
+		assert.equal(
+			e.image.style.transform,
+			`translate3d(0%,${-1000 / erisMotion.erisAtlas.rows}%,0)`,
+		);
+		e.step(1000);
+		assert.equal(e.actor.dataset.frame, pose === "land" ? "87" : "8");
+		e.step(800);
+		assert.equal(e.actor.dataset.pose, "rest");
+		assert.equal(e.actor.style.transform, here);
+		e.actor.disconnectedCallback();
+	}
+});
+
+test("the three default seats, facing and saved drops are independent", () => {
+	const storage = new Map();
+	const roxy = mount({ storage });
+	const rudy = traveler({ storage, partner: roxy.actor });
+	const e = swordswoman({ storage, partner: rudy.actor });
+	assert.equal(
+		e.actor.getBoundingClientRect().left,
+		rudy.actor.getBoundingClientRect().right,
+	);
+	const start = e.actor.style.transform;
+	const rudyPosition = rudy.actor.style.transform;
+	e.send("pointerdown", 190, 810);
+	e.send("pointerup", 74, 810);
+	assert.equal(e.actor.dataset.pose, "greet");
+	assert.equal(e.actor.dataset.faceRight, "true");
+	e.step(550);
+	assert.equal(e.actor.dataset.frame, "80");
+	e.step(890);
+	assert.equal(e.actor.dataset.frame, "70");
+	assert.equal(rudy.actor.style.transform, rudyPosition);
+	assert.ok(storage.has("home.companion.eris.xy.10.100"));
+	const reload = swordswoman({ storage, partner: rudy.actor });
+	assert.equal(reload.actor.style.transform, e.actor.style.transform);
+	reload.key("Home");
+	assert.equal(reload.actor.style.transform, start);
+	assert.equal(storage.size, 0);
+	for (const item of [reload, e, rudy, roxy]) item.actor.disconnectedCallback();
+});
+
+test("the kitten follows the drop, hides by Rudy and never triggers a gift exchange", () => {
+	const rudy = traveler();
+	const e = swordswoman({ partner: rudy.actor });
+	const { actor, send, step } = e;
+	send("pointerdown", 127, 810);
+	send("pointermove", 214, 449);
+	step(2990);
+	assert.equal(actor.dataset.pose, "lift");
+	step(30);
+	assert.equal(actor.dataset.pose, "craft");
+	step(3200);
+	assert.equal(actor.dataset.frame, "57");
+	send("pointerup", 130, 810);
+	const atDrop = actor.style.transform;
+	assert.equal(actor.dataset.pose, "share");
+	assert.equal(actor.dataset.frame, "59");
+	assert.notEqual(rudy.actor.dataset.pose, "reply");
+	step(2300);
+	assert.equal(actor.style.transform, atDrop);
+	send("pointerdown", 130, 810);
+	send("pointermove", 235, 446);
+	step(3200);
+	send("pointerup", 235, 446);
+	const onCaption = actor.style.transform;
+	step(3000);
+	assert.equal(actor.dataset.pose, "farewell");
+	step(2500);
+	assert.equal(actor.style.transform, onCaption);
+	assert.equal(e.story.src, undefined);
+	rudy.actor.disconnectedCallback();
+	actor.disconnectedCallback();
+});
+
+test("Eris honours disabled eggs, reduced motion, sleep and wake", () => {
+	const e = swordswoman({ eggs: {}, dragAfter: 0, visible: true });
+	e.key("g");
+	e.key("b");
+	assert.equal(e.actor.dataset.pose, "rest");
+	for (let i = 0; i < 3; i++) {
+		e.key("h");
+		e.step(700);
+	}
+	assert.equal(e.actor.dataset.pose, "hat");
+	e.step(52000);
+	assert.equal(e.actor.dataset.pose, "sleep");
+	e.key("h");
+	assert.equal(e.actor.dataset.pose, "wake");
+	e.actor.disconnectedCallback();
+	const still = swordswoman({ reduced: true });
+	still.key("g");
+	assert.equal(still.actor.dataset.frame, "57");
+	still.key("Escape");
+	assert.equal(still.actor.dataset.frame, "0");
 	still.actor.disconnectedCallback();
 });

@@ -81,7 +81,7 @@ const foldMap: Frame = [32, 300, undefined, map(0, 6, 3, 1)];
 const hideGift: Frame = [23, 520, undefined, clay(0, 9, 12, 13, 0)];
 
 // Keep dialogue on the narrative beats, independent of fast drawings inside them.
-export type RudyAction =
+export type CompanionAction =
 	| "blink"
 	| "inspect"
 	| "breeze"
@@ -105,7 +105,7 @@ export type RudyAction =
 	| "farewell"
 	| "share"
 	| "reply";
-export const rudySequences: Record<RudyAction, Frame[]> = {
+export const rudySequences: Record<CompanionAction, Frame[]> = {
 	blink: [blink],
 	breeze: [[0, 840, undefined, [...idle(0, 1, 4), ...eye(570, 1, 0)]]],
 	inspect: [glance, [2, 630], lookBack, blink],
@@ -304,8 +304,9 @@ export function runCompanionClip(
 // A rigid figure can shift its weight between drawings. The stage, hit target
 // and speech bubble never change scale or follow the secondary movement.
 // [time in ms, horizontal %, vertical %, angle in degrees]
-type Key = [number, number, number, number];
-const landWeight: Key[] = [
+export type WeightKey = [number, number, number, number];
+export type WeightShifts = Partial<Record<CompanionAction, WeightKey[]>>;
+const landWeight: WeightKey[] = [
 	[0, 0, -2.75, -1.6],
 	[95, 0, -3.2, -2.1],
 	[155, 0, 1.3, 0.8],
@@ -313,7 +314,7 @@ const landWeight: Key[] = [
 	[495, 0, -0.7, 0.65],
 	[620, 0, 0, 0],
 ];
-const weight: Partial<Record<RudyAction, Key[]>> = {
+const weight: WeightShifts = {
 	lift: [
 		[0, 0, 0, 0],
 		[205, 0, -1.8, -1.5],
@@ -482,10 +483,11 @@ const weight: Partial<Record<RudyAction, Key[]>> = {
 
 export function shiftWeight(
 	figure: HTMLElement,
-	action: RudyAction,
+	action: CompanionAction,
 	right: boolean,
+	shifts: WeightShifts = weight,
 ): Animation | undefined {
-	const keys = weight[action];
+	const keys = shifts[action];
 	if (!keys || !figure.animate) return;
 	const duration = keys[keys.length - 1][0];
 	const direction = right ? -1 : 1;

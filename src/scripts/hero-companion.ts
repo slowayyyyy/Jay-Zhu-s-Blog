@@ -16,6 +16,7 @@ import {
 	runCompanionClip,
 	shiftWeight,
 } from "./companion-motion";
+import { erisAtlas, erisSequences, erisWeight } from "./eris-motion";
 
 type Point = { x: number; y: number };
 type Drag = {
@@ -176,17 +177,25 @@ class HeroCompanion extends HTMLElement {
 		const atlas = this.querySelector("img");
 		if (!stage || !button || !atlas) return;
 		const rudy = this.dataset.actor === "rudy";
+		const eris = this.dataset.actor === "eris";
 		const interactive = this.dataset.interactive === "true";
-		const actions: Partial<Record<Action, Frame[]>> = rudy
-			? rudySequences
-			: roxySequences;
-		const idleActions: Action[] = rudy
-			? ["blink", "inspect", "breeze", "count", "blink"]
-			: ["blink"];
+		const actions: Partial<Record<Action, Frame[]>> = eris
+			? erisSequences
+			: rudy
+				? rudySequences
+				: roxySequences;
+		const idleActions: Action[] = eris
+			? ["blink", "inspect", "blink", "breeze"]
+			: rudy
+				? ["blink", "inspect", "breeze", "count", "blink"]
+				: ["blink"];
 		let idleIndex = 0;
 		const dragAfter = Number(this.dataset.dragAfter || 0) * 1000;
 		const story =
-			dragAfter > 0 ? this.querySelector<HTMLImageElement>("img.story") : null;
+			!eris && dragAfter > 0
+				? this.querySelector<HTMLImageElement>("img.story")
+				: null;
+		const hasStory = interactive && dragAfter > 0 && (eris || !!story);
 		const eggs: Partial<Record<Egg, string>> = JSON.parse(
 			this.dataset.eggs || "{}",
 		);
@@ -202,11 +211,14 @@ class HeroCompanion extends HTMLElement {
 			y: Number(el.dataset.y),
 		});
 		// Keep the original key so existing visitors don't lose Roxy's position.
-		const key = `home.companion.${rudy ? "rudy." : ""}xy.${this.dataset.x}.${this.dataset.y}`;
+		const prefix = rudy || eris ? `${this.dataset.actor}.` : "";
+		const key = `home.companion.${prefix}xy.${this.dataset.x}.${this.dataset.y}`;
 		const sleep = Number(this.dataset.sleep) * 1000;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		const figure =
-			rudy && interactive ? this.querySelector<HTMLElement>(".figure") : null;
+			(rudy || eris) && interactive
+				? this.querySelector<HTMLElement>(".figure")
+				: null;
 		const suspension = figure && this.querySelector<HTMLElement>(".suspension");
 		const swing = suspension ? gripSwing(suspension) : undefined;
 		let weight: Animation | undefined;
@@ -235,19 +247,35 @@ class HeroCompanion extends HTMLElement {
 					? 'hero-companion[data-actor="roxy"]'
 					: 'hero-companion[data-actor="rudy"]',
 			);
-		// Seat the two by their configured defaults, never by the other's live position.
+		// Follow configured neighbours back to the first seat. Never follow a
+		// visitor's drag or use another actor's saved position as the anchor.
 		const defaultSeat = () => {
-			const teacher = this.dataset.beside ? peer() : null;
-			if (!teacher?.offsetWidth) return fromPercent(initial(this), room);
-			const seat = fromPercent(initial(teacher), {
-				x: Math.max(0, stage.clientWidth - teacher.offsetWidth),
-				y: Math.max(0, stage.clientHeight - teacher.offsetHeight),
+			const row: HTMLElement[] = [this];
+			while (row[0].dataset.beside) {
+				const previous = row[0].parentElement?.querySelector<HTMLElement>(
+					`hero-companion[data-actor="${row[0].dataset.beside}"]`,
+				);
+				if (!previous?.offsetWidth || row.includes(previous)) break;
+				row.unshift(previous);
+			}
+			const first = row[0];
+			const seat = fromPercent(initial(first), {
+				x: Math.max(0, stage.clientWidth - first.offsetWidth),
+				y: Math.max(0, stage.clientHeight - first.offsetHeight),
 			});
-			const right = seat.x + teacher.offsetWidth;
-			return {
-				x: right <= room.x ? right : seat.x - this.offsetWidth,
-				y: seat.y + teacher.offsetHeight - this.offsetHeight,
-			};
+			let x = seat.x;
+			let left = seat.x;
+			let right = seat.x + first.offsetWidth;
+			for (const actor of row.slice(1)) {
+				if (right + actor.offsetWidth <= stage.clientWidth) {
+					x = right;
+					right += actor.offsetWidth;
+				} else {
+					left -= actor.offsetWidth;
+					x = left;
+				}
+			}
+			return { x, y: seat.y + first.offsetHeight - this.offsetHeight };
 		};
 		const clearance = rudy ? "--rudy-clearance" : "--roxy-clearance";
 		let speechSize: { width: number; height: number } | undefined;
@@ -403,6 +431,14 @@ class HeroCompanion extends HTMLElement {
 		let currentReel: HTMLImageElement | undefined;
 		let currentCel: Cel | undefined;
 		const draw = (frame: number, cel?: Cel) => {
+			if (eris) {
+				this.dataset.frame = String(frame);
+				const { columns, rows } = erisAtlas;
+				const x = (-100 * (frame % columns)) / columns;
+				const y = (-100 * Math.floor(frame / columns)) / rows;
+				atlas.style.transform = `translate3d(${x}%,${y}%,0)`;
+				return;
+			}
 			currentCel = cel;
 			const image = cel && cel.cell >= 0 ? reels.get(cel.reel) : undefined;
 			const insert = image?.complete && image.naturalWidth ? image : undefined;
@@ -500,9 +536,9 @@ class HeroCompanion extends HTMLElement {
 			const idle = idleActions.includes(action);
 			if (!idle) hush();
 			this.dataset.pose = action;
-			// Bow, offer the figurine and sketch the whale toward the actual teacher.
+			// Directional reactions face the actual neighbour, even after swapping sides.
 			if (
-				rudy &&
+				(rudy || eris) &&
 				(action === "share" || action === "reply" || action === "greet") &&
 				nearby()?.right
 			)
@@ -510,17 +546,25 @@ class HeroCompanion extends HTMLElement {
 			else delete this.dataset.faceRight;
 			const end = complete ?? (() => rest(!idle));
 			if (reduced.matches) {
+				const last = frames[frames.length - 1];
 				const [frame, , cue] =
-					action === "craft"
-						? frames[frames.length - 1]
-						: (frames.find((f) => f[2]) ?? frames[frames.length - 1]);
+					action === "craft" || (eris && !last[1])
+						? last
+						: eris
+							? frames.reduce((a, b) => (a[1] >= b[1] ? a : b))
+							: (frames.find((f) => f[2]) ?? last);
 				draw(frame);
 				if (cue) say(cue);
 				if (frames[frames.length - 1][1])
 					timer = window.setTimeout(end, complete ? 2400 : 1600);
 			} else {
 				if (figure)
-					weight = shiftWeight(figure, action, !!this.dataset.faceRight);
+					weight = shiftWeight(
+						figure,
+						action,
+						!!this.dataset.faceRight,
+						eris ? erisWeight : undefined,
+					);
 				for (const [, , , inserts] of frames) {
 					for (const cel of inserts ?? []) prepare(cel.reel);
 				}
@@ -551,6 +595,8 @@ class HeroCompanion extends HTMLElement {
 				return { other, right: b.left + b.width / 2 > a.left + a.width / 2 };
 		};
 		const putAway = () => {
+			// The kitten is a private reaction, not the apprentices' gift exchange.
+			if (eris) return play(has("greet") && nearby() ? "share" : "farewell");
 			play(nearby()?.other.receive?.() ? "share" : "farewell");
 		};
 		const craft = () => {
@@ -617,7 +663,7 @@ class HeroCompanion extends HTMLElement {
 			}
 			if (has("wind") && room.y > 0 && placed.y <= room.y * 0.12)
 				return play("wind");
-			play(rudy && has("greet") && nearby() ? "greet" : "land");
+			play((rudy || eris) && has("greet") && nearby() ? "greet" : "land");
 		};
 		const reset = () => {
 			tap = series = undefined;
@@ -638,7 +684,7 @@ class HeroCompanion extends HTMLElement {
 				cancelHold();
 				tap = series = undefined;
 				play("lift");
-				if (interactive && story) {
+				if (hasStory) {
 					prepareStory();
 					prepare("journal");
 					dragTimer = window.setTimeout(craft, dragAfter);
@@ -683,7 +729,7 @@ class HeroCompanion extends HTMLElement {
 				const y = (now.y - box.top) / box.height;
 				// The sapphire sits to the right of his face. Include the edge for thumbs.
 				if (rudy && has("staff") && x >= 0.64 && y <= 0.29) respond("staff");
-				else respond(y < (rudy ? 0.41 : 0.36) ? "hat" : "spell");
+				else respond(y < (eris ? 0.44 : rudy ? 0.41 : 0.36) ? "hat" : "spell");
 			} else rest();
 		};
 		button.addEventListener(
@@ -783,13 +829,7 @@ class HeroCompanion extends HTMLElement {
 					rest();
 				} else if (e.key.toLowerCase() === "b" && has("book") && !e.repeat)
 					read();
-				else if (
-					e.key.toLowerCase() === "g" &&
-					interactive &&
-					story &&
-					!e.repeat
-				)
-					craft();
+				else if (e.key.toLowerCase() === "g" && hasStory && !e.repeat) craft();
 				else if (e.key.toLowerCase() === "h" && interactive && !e.repeat)
 					respond("hat");
 				else if (
